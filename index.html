@@ -320,7 +320,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R555 MY DTR SHOWS 2 MIN WHEN THE PUNCH ARRIVES • WEEK DROPDOWN • AUTO-SAVE</title>
+<title>Rustica RCADS App — R556 NO GUARD ON DUTY: APPROVERS SCAN TIME IN / OUT (100 m)</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -26189,7 +26189,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
   document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-r479-retry]')){GEO505={at:0,res:null,busy:false};Object.keys(ONES).forEach(k=>delete ONES[k]);ONE=null;renderPassAll();try{renderBorrow()}catch(_){}}});
 
   /* ---------------- GUARD: scan the employee PASS ---------------- */
-  function guardLabel(){if(window.__r335HrMode)return window.rcadsR335Label;try{return getLoggedGuardLabel()||''}catch(e){return ''}}
+  function guardLabel(){try{const a556=window.rcadsR556&&window.rcadsR556.label();if(a556)return a556}catch(e){}if(window.__r335HrMode)return window.rcadsR335Label;try{return getLoggedGuardLabel()||''}catch(e){return ''}}
   function guardTokens(){if(window.__r335HrMode&&window.rcadsR335Tokens)return window.rcadsR335Tokens();const t=[];try{t.push(rcadsGuardCurrentToken(new Date()));t.push(rcadsGuardCurrentToken(new Date(Date.now()-PASS_MS)))}catch(e){}return t.filter(Boolean)}
   function resultBox(id,html,cls){if(window.__r335HrMode&&id==='r181GuardRes'&&document.getElementById('r335Res'))id='r335Res';if(Math.abs(window.__r301skew||0)>120000&&(id==='r181GuardRes'||id==='r181BreakRes'))html='<span class="r301-clock">⚠ This phone\'s clock is wrong by '+Math.abs(Math.round((window.__r301skew||0)/60000))+' min. RCADS used the correct internet time. HR can see this.</span>'+html;if(r287Off&&(id==='r181GuardRes'||id==='r181BreakRes'))html='<span class="r287off">📴 OFFLINE MODE — records are saved on this phone and will sync automatically when internet returns. Do not clear browser data.</span>'+html;const b=document.getElementById(id);if(b){b.className='r181-result '+(cls||'');b.innerHTML=html;b.scrollIntoView({block:'nearest',behavior:'smooth'})}}
   async function guardHandle(raw){
@@ -26199,19 +26199,19 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     if(!(await refreshAttendanceStatus('r181GuardRes')))return;
     const gl=guardLabel();if(!gl){alert('Log in as a Guard first.');return}
     const v=await verifyPayload(raw);if(!v.ok){resultBox('r181GuardRes','<b>✗ NOT RECORDED</b><span>'+esc(v.msg)+'</span>','bad');return}
-    const p=v.p;if(p.t==='GO')goMark(p);
+    const p=v.p;try{if(window.rcadsR556&&window.rcadsR556.label()===gl&&U(p.c)===window.rcadsR556.code()){resultBox('r181GuardRes','<b>✗ NOT RECORDED — YOUR OWN QR</b><span>You cannot TIME IN / OUT yourself. Another approver (Kitchen or Dining) must scan your QR.</span>','bad');return}}catch(e){}if(p.t==='GO')goMark(p);
     if(p.t!=='PASS'&&p.t!=='GO'){resultBox('r181GuardRes','<b>✗ INCOMPLETE SCAN</b><span>'+esc(v.emp.name)+': THEY must first scan your QR (Guard) before you scan their QR.</span>','bad');return}
     if(p.t==='PASS'&&!guardTokens().includes(p.g)){resultBox('r181GuardRes','<b>✗ THEY DID NOT SCAN YOUR QR</b><span>What they scanned is another guard’s QR or an old one. Have them scan your QR again ('+esc(gl)+').</span>','bad');return}
     // R283: the recording Guard must pass a fresh location check too.
     let guardGeo=null;
-    try{guardGeo=await window.rcadsR159VerifyLocation({id:'GUARD_'+gl,name:gl,role:'GUARD'})}catch(e){}
+    try{guardGeo=(window.rcadsR556&&window.rcadsR556.label()===gl)?await window.rcadsR556.geo():await window.rcadsR159VerifyLocation({id:'GUARD_'+gl,name:gl,role:'GUARD'})}catch(e){}
     if(!guardGeo||guardGeo.ok!==true){resultBox('r181GuardRes','<b>✗ NOT RECORDED</b><span>Guard: '+esc(guardGeo&&guardGeo.state||'Location is OFF or unavailable. Allow location and scan again.')+'</span>','bad');return}
     if(guardLabel()!==gl||(p.t==='PASS'&&!guardTokens().includes(p.g))||Date.now()-Number(p.ts)>MAX_AGE){resultBox('r181GuardRes','<b>✗ SCAN AGAIN</b><span>The Guard session or QR expired during the location check.</span>','bad');return}
     const st=shiftState(p.c);const name=v.emp.name||p.c;
     const flags=[p.t==='GO'?'✓ Scanned by the Guard at the branch':(p.geo==='OUT'?'⚠ GPS: OUTSIDE THE BRANCH':(p.geo==='OK'?'✓ GPS: at the branch':'GPS: not checked')),String(p.ph||'').indexOf('BORROWED')===0?'👥 BORROWED PHONE ('+esc(p.ph.split(':')[1]||'')+')':'',v.branch&&curBranch()&&v.branch!==curBranch()?'🚨 URGENT DUTY from '+bName(v.branch)+' — goes to their own DTR':'',v.loan?'👥 TEMPORARY TRANSFER from '+bName(v.loan.from)+' until '+(window.rcadsR185?rcadsR185.fmt(v.loan.until):v.loan.until):'',v.loanEnded&&v.loanEnded.to===curBranch()?'⚠ TEMPORARY TRANSFER ENDED ('+(window.rcadsR185?rcadsR185.fmt(rcadsR185.loanEnd(v.loanEnded)):v.loanEnded.until)+') — should be at '+bName(v.loanEnded.from)+' now':''].filter(Boolean);
     const noBreak=st.state==='WORKING'?'<div class="r181-warn">Employee is currently on duty. Choose BREAK OUT for a personal break, ERRAND OUT for an authorized work errand, or TIME OUT to end duty.</div>':'';
     const head=noBreak+'<div class="r181-who"><b>'+esc(name)+'</b><span>'+esc(p.c)+(rustId(p.c)?' • '+esc(rustId(p.c)):'')+' • '+esc(bName(v.branch))+'</span><em>'+flags.map(esc).join(' • ').replace(/&amp;/g,'&')+'</em></div>';
-    const base={handshake:p.t==='GO'?'ONE SCAN (QR 1 s, employee at the branch)':'MUTUAL QR',guardToken:p.g||'',geo:p.geo,guardGeo:'OK',guardGeoCheckedAt:guardGeo.at||new Date().toISOString(),phone:p.ph||'OWN',authorizedBy:gl,authorizedDepartment:'Security / Guard',dutyBranch:curBranch()};
+    const base={handshake:p.t==='GO'?'ONE SCAN (QR 1 s, employee at the branch)':'MUTUAL QR',guardToken:p.g||'',geo:p.geo,guardGeo:'OK',guardGeoCheckedAt:guardGeo.at||new Date().toISOString(),phone:p.ph||'OWN',authorizedBy:gl,authorizedDepartment:'Security / Guard',dutyBranch:curBranch()};try{if(window.rcadsR556&&window.rcadsR556.label()===gl)Object.assign(base,window.rcadsR556.base())}catch(e){}
     pendingOut={p,name,base,emp:v.emp,head};
     if(storeClosedTime()&&canGuardAction('TIME_OUT',st)){await commitGuardAction('TIME_OUT');return;}
     resultBox('r181GuardRes',guardActionMenu(head,st),'');
@@ -26430,7 +26430,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
   function mountBreak(){
     const a=breakAuthority();let c=document.getElementById('r181Break');
     if(!a){if(c)c.remove();return}
-    if(!c){c=document.createElement('div');c.id='r181Break';c.className='r181-card brk';c.innerHTML='<div class="r181-h">☕ BREAK OUT / BREAK IN</div><div class="r181-sub" id="r181BreakWho"></div><button type="button" class="r181-big" data-r181-scanbreak>📷 SCAN THE EMPLOYEE’S QR</button><div id="r181BreakRes" class="r181-result"></div><small class="r181-note">Prioritize Department Head 1 and Managers under HR internal rules. Authorized assistants may also record breaks and approved undertime while on duty together. Regular TIME IN / TIME OUT requires the Guard.</small>'}
+    if(!c){c=document.createElement('div');c.id='r181Break';c.className='r181-card brk';c.innerHTML='<div class="r181-h">☕ BREAK OUT / BREAK IN</div><div class="r181-sub" id="r181BreakWho"></div><button type="button" class="r181-big" data-r181-scanbreak>📷 SCAN THE EMPLOYEE’S QR</button><div id="r181BreakRes" class="r181-result"></div><small class="r181-note">Prioritize Department Head 1 and Managers under HR internal rules. Authorized assistants may also record breaks and approved undertime while on duty together. Regular TIME IN / TIME OUT requires the Guard — if NO guard is on duty, use 🛂 NO GUARD below.</small>'}
     if(a.tab)c.setAttribute('data-r162-tab',a.tab);else c.removeAttribute('data-r162-tab');
     if(a.after&&a.after.parentElement===a.host){if(a.after.nextElementSibling!==c)a.after.insertAdjacentElement('afterend',c)}
     else if(c.parentElement!==a.host){const nav=a.host.querySelector(':scope > .r162-nav');a.host.insertBefore(c,nav||null)}
@@ -26508,7 +26508,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
   }
   setInterval(()=>{try{hrCard()}catch(e){}},1500);
 
-  window.rcadsR181={guardHandle,breakHandle,onGuardScanned,makePayload,verifyPayload,shiftState,openBorrow,borrowLogin,_pass:()=>PASS,_one:()=>ONE,_meta:()=>({BORROW})};
+  window.rcadsR181={guardHandle,breakHandle,breakAuthority,onGuardScanned,makePayload,verifyPayload,shiftState,openBorrow,borrowLogin,_pass:()=>PASS,_one:()=>ONE,_meta:()=>({BORROW})};
 })();
 </script>
 
@@ -37403,6 +37403,99 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     const w=function(emp,dk){try{if(!acsReady(emp,dk))return true}catch(e){}return cur.apply(this,arguments)};w._r550=true;window.rcadsR515Free=w}
   install();setInterval(install,2000);
   window.rcadsR550={acsReady,hasAcs,dueEnd};
+})();
+</script>
+<style id="rcadsR556Css">
+#r556Card .r556-off{font-size:13px;color:#5b3519;background:#f3ead9;border-radius:12px;padding:10px;line-height:1.4}
+#r556Card .r181-big.r556{background:#2f6b3a}
+#r556Card .r556-note{display:block;font-size:12px;color:#5b3519;margin-top:8px;line-height:1.4}
+</style>
+<script id="rcadsR556Script">
+/* R556 — NO GUARD ON DUTY → APPROVERS SCAN TIME IN / TIME OUT (Nov 30, 2026)
+   • Who: every approver who may do BREAK OUT / IN — Kitchen: Deputy Chef, Asst. Deputy Chefs; Dining: Managers,
+     Asst. Manager, Supervisor / Trainee Supervisor (Dining Head 1), Captain Waiter. All 5 branches.
+   • When: ONLY while NO Guard is ON DUTY at that branch. Once a Guard TIMES IN (Table QR / handover / HR),
+     this button closes by itself and approvers go back to BREAK OUT / IN only.
+   • How: same one scan as the Guard (the employee's 1-second QR), same action menu and CONFIRM / CANCEL.
+     Approvers may scan any staff and each other (Kitchen ↔ Dining) — but NEVER their own QR.
+   • Location: the approver's phone must be within 100 m of the branch (Guard stays 50 m). Kitchen / dining is fine.
+   • The record shows the approver's name (not a Guard), so HR can see who scanned. */
+(function(){
+  'use strict';
+  const RADIUS=100,MODE_MS=10*60000,STALE_MS=24*3600000,GEO_KEY='rcads_r159_branch_geo_v1';
+  const U=c=>String(c||'').trim().toUpperCase();
+  function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+  function branches(){let s={};try{s=window.RUSTICA_BRANCHES||(typeof RUSTICA_BRANCHES!=='undefined'?RUSTICA_BRANCHES:{})}catch(e){}return Object.values(s||{}).filter(b=>b&&b.code)}
+  function bName(c){const b=branches().find(x=>x.code===c);return b?b.name:String(c||'').replace(/_/g,' ')}
+  function curBranch(){try{return U(rusticaGetCurrentBranchCode())}catch(e){return ''}}
+  function deviceGuard(){try{return getLoggedGuardLabel()||''}catch(e){return ''}}
+  function auth(){try{return window.rcadsR181&&window.rcadsR181.breakAuthority&&window.rcadsR181.breakAuthority()}catch(e){return null}}
+  function branchOf(a){if(!a)return '';if(a.scope&&a.scope!=='ALL')return U(a.scope);   /* Managers: the branch where they are on duty */
+    try{if(window.rcadsR409Duty){const d=window.rcadsR409Duty();if(d)return U(d)}}catch(e){}return curBranch()}
+  /* ---- which Guards are ON DUTY at a branch (last punch IN, less than 24 h old) ---- */
+  function guardLogs(b){let all=[];
+    try{const a=JSON.parse(localStorage.getItem('rustica_srf_guard_duty_logs')||'[]');if(Array.isArray(a))all=all.concat(a.filter(r=>r&&U(r.branch||'SAN_RAFAEL')===b))}catch(e){}
+    try{const a=JSON.parse(localStorage.getItem('rustica_guard_duty_logs_'+b)||'[]');if(Array.isArray(a))all=all.concat(a.filter(r=>r&&(!r.branch||U(r.branch)===b)))}catch(e){}
+    return all.filter(r=>/^Guard \d+$/.test(String(r.guard||''))&&Number.isFinite(Date.parse(r.timestamp)))}
+  function onDuty(b){const last={};guardLogs(b).forEach(r=>{const t=Date.parse(r.timestamp);const p=last[r.guard];if(!p||t>p.t||(t===p.t&&r.type==='OUT'))last[r.guard]={t,type:r.type}});
+    return Object.keys(last).filter(g=>last[g].type==='IN'&&Date.now()-last[g].t<STALE_MS).map(g=>({guard:g,since:last[g].t}))}
+  /* ---- approver mode (only after the approver presses the button) ---- */
+  let MODE=null;   /* {code,label,branch,dept,until} */
+  function label(){
+    if(!MODE||Date.now()>MODE.until)return '';
+    if(deviceGuard())return '';                       /* a Guard is logged in on this phone → Guard rules */
+    if(onDuty(MODE.branch).length)return '';          /* a Guard is on duty → Guard only */
+    const a=auth();if(!a||U(a.code)!==MODE.code)return '';
+    return MODE.label}
+  async function geo(){
+    const b=MODE&&MODE.branch,res={at:new Date().toISOString(),branch:b,role:'APPROVER',ok:false,state:''};
+    let cfg=null;try{cfg=(JSON.parse(localStorage.getItem(GEO_KEY)||'{}')||{})[b]}catch(e){}
+    if(!cfg||!isFinite(cfg.lat)||!isFinite(cfg.lng)){res.state='LOCATION NOT SET for '+bName(b)+' — see HR';return res}
+    try{const p=await new Promise((ok,no)=>{if(!navigator.geolocation)return no({code:-1});navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000,maximumAge:0})});
+      const R=6371000,t=x=>x*Math.PI/180,dl=t(p.coords.latitude-cfg.lat),dn=t(p.coords.longitude-cfg.lng),h=Math.sin(dl/2)**2+Math.cos(t(cfg.lat))*Math.cos(t(p.coords.latitude))*Math.sin(dn/2)**2,d=2*R*Math.asin(Math.sqrt(h)),acc=p.coords.accuracy||0;
+      res.distance=Math.round(d);res.accuracy=Math.round(acc);res.ok=d<=RADIUS+Math.min(acc,20);
+      res.state=res.ok?'INSIDE '+bName(b).toUpperCase()+' ✓ ('+res.distance+' m)':'OUTSIDE '+bName(b).toUpperCase()+' ('+res.distance+' m away, limit '+RADIUS+' m)'+(acc>RADIUS?' • weak GPS ±'+res.accuracy+' m — step near a door / window and scan again':'');
+    }catch(e){res.state=e&&e.code===1?'Location is BLOCKED for this app — allow Location, then scan again':'Location is OFF / not available — turn ON Location, then scan again'}
+    return res}
+  function base(){return {authorizedDepartment:'Approver — '+(MODE.dept||'')+' (no guard on duty)',approverScan:true,noGuardOnDuty:true,approverCode:MODE.code,handshake:'ONE SCAN by APPROVER (no guard on duty)',dutyBranch:MODE.branch,guardGeoRadius:RADIUS}}
+  window.rcadsR556={label,code:()=>MODE?MODE.code:'',geo,base,onDuty,_mode:()=>MODE};
+
+  /* ---- the card in the approver / manager app ---- */
+  const HOLD='r181GuardRes__r556hold';
+  function claimRes(){const mine=document.getElementById('r556Res');if(!mine)return;
+    const other=document.getElementById('r181GuardRes');if(other&&other!==mine)other.id=HOLD;mine.id='r181GuardRes'}
+  function releaseRes(){const mine=document.querySelector('#r556Card .r181-result');if(mine&&mine.id==='r181GuardRes')mine.id='r556Res';const h=document.getElementById(HOLD);if(h&&!document.getElementById('r181GuardRes'))h.id='r181GuardRes'}
+  function cardHtml(a,b,duty){
+    if(duty.length)return '<div class="r181-h">🛂 TIME IN / TIME OUT</div><div class="r556-off">🛡 '+esc(duty.map(x=>x.guard).join(', '))+' is ON DUTY at '+esc(bName(b))+'. TIME IN / OUT is done by the Guard.<br><small>This button opens only when NO guard is on duty.</small></div>';
+    return '<div class="r181-h">🛂 NO GUARD ON DUTY — TIME IN / TIME OUT</div><div class="r181-sub">'+esc(a.label)+' • '+esc(bName(b))+'</div>'
+      +'<button type="button" class="r181-big r556" data-r556-scan>📷 SCAN THE EMPLOYEE’S QR (TIME IN / OUT)</button><div id="r556Res" class="r181-result"></div>'
+      +'<small class="r556-note">• For approvers only, while NO guard is on duty. Once a Guard TIMES IN (Table QR), this closes by itself.<br>• You may scan Kitchen and Dining staff and other approvers — <b>not your own QR</b>. Another approver scans you.<br>• Location ON, within '+RADIUS+' m of the branch (kitchen / dining is OK).</small>'}
+  function mount(){
+    const a=auth();let c=document.getElementById('r556Card');
+    if(!a||deviceGuard()){if(c){releaseRes();c.remove()}MODE=null;return}
+    const brk=document.getElementById('r181Break');if(!brk||!brk.parentElement)return;
+    const b=branchOf(a),duty=onDuty(b);
+    if(MODE&&(U(a.code)!==MODE.code||duty.length||Date.now()>MODE.until)){MODE=null;releaseRes()}
+    if(!c){c=document.createElement('div');c.id='r556Card';c.className='r181-card brk'}
+    if(brk.nextElementSibling!==c)brk.insertAdjacentElement('afterend',c);
+    const tab=brk.getAttribute('data-r162-tab');if(tab)c.setAttribute('data-r162-tab',tab);else c.removeAttribute('data-r162-tab');
+    const key=a.code+'|'+b+'|'+duty.map(x=>x.guard).join(',');
+    if(c.dataset.k!==key){const keep=c.querySelector('.r181-result');const kept=keep&&!duty.length&&c.dataset.k&&c.dataset.k.split('|')[2]===''?keep.innerHTML:'';
+      releaseRes();c.dataset.k=key;c.innerHTML=cardHtml(a,b,duty);if(kept){const r=c.querySelector('.r181-result');if(r)r.innerHTML=kept}}
+    if(MODE)claimRes();
+  }
+  setInterval(()=>{try{mount()}catch(e){console.warn('R556',e)}},1000);
+  document.addEventListener('click',e=>{
+    const t=e.target;if(!t||!t.closest)return;
+    if(t.closest('#r556Card')&&MODE)MODE.until=Date.now()+MODE_MS;   /* any tap in the card keeps the approver mode open */
+    if(!t.closest('[data-r556-scan]'))return;
+    const a=auth();if(!a){alert('Only approvers (Heads, assistants, Managers) can use this.');return}
+    const b=branchOf(a);const duty=onDuty(b);
+    if(duty.length){alert(duty.map(x=>x.guard).join(', ')+' is ON DUTY. TIME IN / OUT is done by the Guard.');mount();return}
+    if(typeof window.rcadsR181Scan!=='function'||!window.rcadsR181){alert('Scanner not available.');return}
+    MODE={code:U(a.code),label:'APPROVER • '+a.label,branch:b,dept:a.department||'',until:Date.now()+MODE_MS};claimRes();
+    window.rcadsR181Scan('SCAN THE EMPLOYEE’S QR — TIME IN / OUT',raw=>{if(MODE)MODE.until=Date.now()+MODE_MS;claimRes();window.rcadsR181.guardHandle(raw)});
+  });
 })();
 </script>
 </body></html>
