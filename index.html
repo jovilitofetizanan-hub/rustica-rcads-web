@@ -320,7 +320,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R557 FASTER APPROVER SCAN (NO GUARD ON DUTY)</title>
+<title>Rustica RCADS App — R558 LIGHTER ON PHONES (CAMERA SCAN + QR)</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -20711,7 +20711,11 @@ SCOPE: QR only. Existing R141 Guard display/PIN/access/duty/camera/attendance lo
     if(typeof window.rcadsEmployeeHashText==='function')return window.rcadsEmployeeHashText(value);
     let h=2166136261>>>0;for(const ch of String(value||'')){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36).toUpperCase();
   }
+  const R558Q=new Map();   /* R558: the same QR text is drawn only once (it was re-made every second on the HR screen) */
   function qrSvg(data,label){
+    const qk=String(data||'')+'\u0000'+String(label||'');if(R558Q.has(qk))return R558Q.get(qk);
+    const out=qrSvg0(data,label);R558Q.set(qk,out);if(R558Q.size>24)R558Q.delete(R558Q.keys().next().value);return out}
+  function qrSvg0(data,label){
     const QR=window.RCADSQRCode,E=window.RCADSQRErrorCorrectLevel;
     if(!QR||!E)throw new Error('Embedded QR encoder unavailable');
     const q=new QR(-1,E.M);q.addData(String(data||''));q.make();
@@ -25962,36 +25966,38 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     /* R424: phones whose browser has no built-in QR reader — a sharp PHOTO of the QR is read instead of the live video */
     o.querySelector('#r424Photo').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;msg('Reading the photo…');
       try{const fn=await loadJsQR();const txt=await r424ReadPhoto(f,fn);if(txt&&!stopped){closeScanner();onText(txt);return}msg('No QR found in the photo. Take it again: the WHOLE QR, close and sharp, no glare.')}catch(e){msg(e.message||'Could not read the photo.')}ev.target.value=''};
-    let stream=null,timer=null,stopped=false,misses=0,det=null,jq=null,fallbackError='';
+    let stream=null,timer=null,stopped=false,misses=0,det=null,jq=null,fallbackError='',detFails=0,frameN=0;
     const stop=()=>{stopped=true;clearTimeout(timer);try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}};
     scanStop=stop;
     const msg=t=>{if(!stopped){const m=o.querySelector('#r181ScanMsg');if(m)m.textContent=t}};
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('No camera access in this browser. Open RCADS in Chrome/Safari using the HTTPS link.');return}
-    try{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}catch(e1){if(e1&&e1.name==='NotAllowedError')throw e1;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}   /* R424: higher resolution */
+    try{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}catch(e1){if(e1&&e1.name==='NotAllowedError')throw e1;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}   /* R424: higher resolution */
       try{const tr=stream.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.focusMode&&cap.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(_){}}catch(e){msg(e&&e.name==='NotAllowedError'?'Camera not allowed. Allow it in the browser settings.':'Cannot open the camera. Close other camera apps and reopen the scanner.');return}
     if(stopped){stop();return}
     const v=o.querySelector('#r181Video');v.srcObject=stream;try{await v.play()}catch(e){msg('Camera preview could not start. Close and reopen the scanner.');return}
     if(stopped)return;
     if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['qr_code']})}catch(e){}}
     const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
+    const cv2=document.createElement('canvas'),g2=cv2.getContext('2d',{willReadFrequently:true});   /* R558: two fixed canvases — no new picture memory every frame */
     let backup=null;
     const enableBackup=()=>{if(jq||backup||fallbackError)return;msg('Trying the backup QR reader…');backup=loadJsQR().then(fn=>{if(!stopped){jq=fn;msg('Backup reader ready. Hold the whole QR steady and avoid glare.')}}).catch(e=>{fallbackError=e.message;msg(fallbackError)}).finally(()=>{backup=null})};
     if(!det)enableBackup();else msg('Point the camera at the QR…');
     const tick=async()=>{
       if(stopped)return;let txt='';
       if(v.readyState>=2){
-        if(det){let deadline;try{const codes=await Promise.race([det.detect(v),new Promise((_,reject)=>{deadline=setTimeout(()=>reject(new Error('QR detector timeout')),800)})]);if(codes&&codes.length)txt=String(codes[0].rawValue||'')}
-          catch(e){det=null;enableBackup()}finally{clearTimeout(deadline)}}
+        if(det){let deadline;try{const codes=await Promise.race([det.detect(v),new Promise((_,reject)=>{deadline=setTimeout(()=>reject(new Error('QR detector timeout')),1500)})]);detFails=0;if(codes&&codes.length)txt=String(codes[0].rawValue||'')}
+          catch(e){if(++detFails>=3){det=null;enableBackup()}}finally{clearTimeout(deadline)}}   /* R558: slow phones — the built-in reader is kept unless it fails 3 times in a row */
         if(stopped)return;
         if(!txt){misses++;if(misses>=6)enableBackup();
           if(jq&&g){try{const w=v.videoWidth,h=v.videoHeight;if(w&&h){
-              if(misses%2===0){const sz=Math.round(Math.min(w,h)*0.75),sx=Math.round((w-sz)/2),sy=Math.round((h-sz)/2),out=Math.min(sz,1000);cv.width=out;cv.height=out;g.drawImage(v,sx,sy,sz,sz,0,0,out,out)}   /* R424: centre crop, sharp */
-              else{const sc=Math.min(1,1280/Math.max(w,h));cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);g.drawImage(v,0,0,cv.width,cv.height)}
-              const d=g.getImageData(0,0,cv.width,cv.height);const r=jq(d.data,cv.width,cv.height,{inversionAttempts:'attemptBoth'});if(r)txt=String(r.data||'')}}catch(e){msg('QR image could not be read. Hold the QR steady or reopen the scanner.')}}
+              frameN++;let C,G;
+              if(misses%2===0){const sz=Math.round(Math.min(w,h)*0.75),sx=Math.round((w-sz)/2),sy=Math.round((h-sz)/2),out=Math.min(sz,640);if(cv.width!==out||cv.height!==out){cv.width=out;cv.height=out}g.drawImage(v,sx,sy,sz,sz,0,0,out,out);C=cv;G=g}   /* R424: centre crop, sharp (R558: max 640) */
+              else{const sc=Math.min(1,800/Math.max(w,h)),cw=Math.round(w*sc),ch=Math.round(h*sc);if(cv2.width!==cw||cv2.height!==ch){cv2.width=cw;cv2.height=ch}g2.drawImage(v,0,0,cw,ch);C=cv2;G=g2}   /* R558: whole frame max 800 */
+              const d=G.getImageData(0,0,C.width,C.height);const r=jq(d.data,C.width,C.height,{inversionAttempts:frameN%4===0?'attemptBoth':'dontInvert'});if(r)txt=String(r.data||'')}}catch(e){msg('QR image could not be read. Hold the QR steady or reopen the scanner.')}}
         }
         if(txt.trim()&&!stopped){closeScanner();onText(txt.trim());return}
       }
-      if(!stopped)timer=setTimeout(tick,250);
+      if(!stopped)timer=setTimeout(tick,(jq&&!det)||document.hidden?350:250);   /* R558: backup reader rests a little between frames */
     };tick();
   }
   function closeScanner(){if(scanStop){scanStop();scanStop=null}const o=document.getElementById('r181Scan');if(o)o.remove()}
