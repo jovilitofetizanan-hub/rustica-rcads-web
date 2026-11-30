@@ -320,7 +320,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R556 NO GUARD ON DUTY: APPROVERS SCAN TIME IN / OUT (100 m)</title>
+<title>Rustica RCADS App — R557 FASTER APPROVER SCAN (NO GUARD ON DUTY)</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -37411,7 +37411,8 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
 #r556Card .r556-note{display:block;font-size:12px;color:#5b3519;margin-top:8px;line-height:1.4}
 </style>
 <script id="rcadsR556Script">
-/* R556 — NO GUARD ON DUTY → APPROVERS SCAN TIME IN / TIME OUT (Nov 30, 2026)
+/* R557: faster approver scan — location fetched once when SCAN is pressed and reused 2 min; lighter 3-second check.
+   R556 — NO GUARD ON DUTY → APPROVERS SCAN TIME IN / TIME OUT (Nov 30, 2026)
    • Who: every approver who may do BREAK OUT / IN — Kitchen: Deputy Chef, Asst. Deputy Chefs; Dining: Managers,
      Asst. Manager, Supervisor / Trainee Supervisor (Dining Head 1), Captain Waiter. All 5 branches.
    • When: ONLY while NO Guard is ON DUTY at that branch. Once a Guard TIMES IN (Table QR / handover / HR),
@@ -37437,23 +37438,32 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     try{const a=JSON.parse(localStorage.getItem('rustica_srf_guard_duty_logs')||'[]');if(Array.isArray(a))all=all.concat(a.filter(r=>r&&U(r.branch||'SAN_RAFAEL')===b))}catch(e){}
     try{const a=JSON.parse(localStorage.getItem('rustica_guard_duty_logs_'+b)||'[]');if(Array.isArray(a))all=all.concat(a.filter(r=>r&&(!r.branch||U(r.branch)===b)))}catch(e){}
     return all.filter(r=>/^Guard \d+$/.test(String(r.guard||''))&&Number.isFinite(Date.parse(r.timestamp)))}
-  function onDuty(b){const last={};guardLogs(b).forEach(r=>{const t=Date.parse(r.timestamp);const p=last[r.guard];if(!p||t>p.t||(t===p.t&&r.type==='OUT'))last[r.guard]={t,type:r.type}});
+  let DC={};function onDuty(b){const c=DC[b];if(c&&Date.now()-c.t<3000)return c.v;const v=onDuty0(b);DC[b]={t:Date.now(),v};return v}
+  function onDuty0(b){const last={};guardLogs(b).forEach(r=>{const t=Date.parse(r.timestamp);const p=last[r.guard];if(!p||t>p.t||(t===p.t&&r.type==='OUT'))last[r.guard]={t,type:r.type}});
     return Object.keys(last).filter(g=>last[g].type==='IN'&&Date.now()-last[g].t<STALE_MS).map(g=>({guard:g,since:last[g].t}))}
   /* ---- approver mode (only after the approver presses the button) ---- */
   let MODE=null;   /* {code,label,branch,dept,until} */
   function label(){
     if(!MODE||Date.now()>MODE.until)return '';
     if(deviceGuard())return '';                       /* a Guard is logged in on this phone → Guard rules */
-    if(onDuty(MODE.branch).length)return '';          /* a Guard is on duty → Guard only */
+    if(onDuty0(MODE.branch).length)return '';         /* a Guard is on duty → Guard only (fresh check) */
     const a=auth();if(!a||U(a.code)!==MODE.code)return '';
     return MODE.label}
+  /* R557: location is fetched ONCE when SCAN is pressed (while the camera opens) and reused for 2 minutes — no 15-second GPS wait on every scan */
+  let FIX=null,FIXP=null;   /* FIX = {at,lat,lng,acc} • FIXP = pending request */
+  function getFix(){
+    if(FIX&&Date.now()-FIX.at<120000)return Promise.resolve(FIX);
+    if(FIXP)return FIXP;
+    FIXP=new Promise((ok,no)=>{if(!navigator.geolocation)return no({code:-1});navigator.geolocation.getCurrentPosition(p=>{FIX={at:Date.now(),lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0};ok(FIX)},no,{enableHighAccuracy:true,timeout:10000,maximumAge:60000})})
+      .finally(()=>{FIXP=null});
+    return FIXP}
   async function geo(){
     const b=MODE&&MODE.branch,res={at:new Date().toISOString(),branch:b,role:'APPROVER',ok:false,state:''};
     let cfg=null;try{cfg=(JSON.parse(localStorage.getItem(GEO_KEY)||'{}')||{})[b]}catch(e){}
     if(!cfg||!isFinite(cfg.lat)||!isFinite(cfg.lng)){res.state='LOCATION NOT SET for '+bName(b)+' — see HR';return res}
-    try{const p=await new Promise((ok,no)=>{if(!navigator.geolocation)return no({code:-1});navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000,maximumAge:0})});
-      const R=6371000,t=x=>x*Math.PI/180,dl=t(p.coords.latitude-cfg.lat),dn=t(p.coords.longitude-cfg.lng),h=Math.sin(dl/2)**2+Math.cos(t(cfg.lat))*Math.cos(t(p.coords.latitude))*Math.sin(dn/2)**2,d=2*R*Math.asin(Math.sqrt(h)),acc=p.coords.accuracy||0;
-      res.distance=Math.round(d);res.accuracy=Math.round(acc);res.ok=d<=RADIUS+Math.min(acc,20);
+    try{const p=await getFix();
+      const R=6371000,t=x=>x*Math.PI/180,dl=t(p.lat-cfg.lat),dn=t(p.lng-cfg.lng),h=Math.sin(dl/2)**2+Math.cos(t(cfg.lat))*Math.cos(t(p.lat))*Math.sin(dn/2)**2,d=2*R*Math.asin(Math.sqrt(h)),acc=p.acc||0;
+      res.distance=Math.round(d);res.accuracy=Math.round(acc);res.ok=d<=RADIUS+Math.min(acc,20);if(!res.ok)FIX=null;   /* outside → ask the GPS again next scan */
       res.state=res.ok?'INSIDE '+bName(b).toUpperCase()+' ✓ ('+res.distance+' m)':'OUTSIDE '+bName(b).toUpperCase()+' ('+res.distance+' m away, limit '+RADIUS+' m)'+(acc>RADIUS?' • weak GPS ±'+res.accuracy+' m — step near a door / window and scan again':'');
     }catch(e){res.state=e&&e.code===1?'Location is BLOCKED for this app — allow Location, then scan again':'Location is OFF / not available — turn ON Location, then scan again'}
     return res}
@@ -37484,7 +37494,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
       releaseRes();c.dataset.k=key;c.innerHTML=cardHtml(a,b,duty);if(kept){const r=c.querySelector('.r181-result');if(r)r.innerHTML=kept}}
     if(MODE)claimRes();
   }
-  setInterval(()=>{try{mount()}catch(e){console.warn('R556',e)}},1000);
+  setInterval(()=>{try{mount()}catch(e){console.warn('R556',e)}},3000);
   document.addEventListener('click',e=>{
     const t=e.target;if(!t||!t.closest)return;
     if(t.closest('#r556Card')&&MODE)MODE.until=Date.now()+MODE_MS;   /* any tap in the card keeps the approver mode open */
@@ -37493,7 +37503,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     const b=branchOf(a);const duty=onDuty(b);
     if(duty.length){alert(duty.map(x=>x.guard).join(', ')+' is ON DUTY. TIME IN / OUT is done by the Guard.');mount();return}
     if(typeof window.rcadsR181Scan!=='function'||!window.rcadsR181){alert('Scanner not available.');return}
-    MODE={code:U(a.code),label:'APPROVER • '+a.label,branch:b,dept:a.department||'',until:Date.now()+MODE_MS};claimRes();
+    MODE={code:U(a.code),label:'APPROVER • '+a.label,branch:b,dept:a.department||'',until:Date.now()+MODE_MS};claimRes();getFix().catch(()=>{});
     window.rcadsR181Scan('SCAN THE EMPLOYEE’S QR — TIME IN / OUT',raw=>{if(MODE)MODE.until=Date.now()+MODE_MS;claimRes();window.rcadsR181.guardHandle(raw)});
   });
 })();
