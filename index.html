@@ -320,7 +320,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R558 LIGHTER ON PHONES (CAMERA SCAN + QR)</title>
+<title>Rustica RCADS App — R559 201 FILES REMOVED (PAYROLL PASSWORD KEPT)</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -24940,8 +24940,8 @@ body.r162-has-nav{padding-bottom:78px!important}
     if(data&&data.ok===false){const em=String(data.error||'Request failed');if(/^NOT_READY/.test(em))throw new Error('Your PIN is being activated for 201 / Payroll. It turns on automatically while HR has RCADS 201 Files open — try again in a few minutes.');throw new Error(em.replace(/^[A-Z_]+:\s*/,''))}
     return data;
   }
-  window.rcads201Put=async function(code,type,name,mime,b64){if(!PASS)throw new Error('Open 🗂 201 Files first and enter the 201 password, then press ACCEPT again.');const f=findEmp(code);await rpc('rustica_201_put',{p_pass:PASS,p_emp_code:U(code),p_rustica_id:rustId(code)||null,p_emp_name:f?f.emp.name:null,p_doc_type:type,p_file_name:name,p_mime:mime,p_data_b64:b64});await refreshAll();return true};
-  window.rcads201Rpc=rpc;window.rcads201Unlocked=()=>!!PASS;window.rcads201Staff=()=>SF;window.rcads201PassRpc=async(name,body)=>{if(!PASS)throw new Error('Open 🗂 201 Files first and enter the 201 password.');return rpc(name,Object.assign({p_pass:PASS},body||{}))};
+  window.rcads201Put=async function(code,type,name,mime,b64){if(!PASS)throw new Error('Open 🔑 Payroll Password first and enter the password, then press ACCEPT again.');const f=findEmp(code);await rpc('rustica_201_put',{p_pass:PASS,p_emp_code:U(code),p_rustica_id:rustId(code)||null,p_emp_name:f?f.emp.name:null,p_doc_type:type,p_file_name:name,p_mime:mime,p_data_b64:b64});await refreshAll();return true};
+  window.rcads201Rpc=rpc;window.rcads201Unlocked=()=>!!PASS;window.rcads201Staff=()=>SF;window.rcads201PassRpc=async(name,body)=>{if(!PASS)throw new Error('Open 🔑 Payroll Password first and enter the password.');return rpc(name,Object.assign({p_pass:PASS},body||{}))};
   async function refreshAll(){const d=await rpc('rustica_201_list',{p_pass:PASS,p_emp_code:null});ALL=d.rows||[];try{USAGE=await rpc('rustica_201_usage',{p_pass:PASS})}catch(e){USAGE=null}try{const i=await rpc('rustica_201_info_list',{p_pass:PASS});INFO=infoMap(i.info);STAFFL=(i.staff||[]).map(x=>({code:U(x.emp_code),role:x.role,name:x.emp_name||''}));lsSet(STAFF_KEY,STAFFL)}catch(e){console.warn('R175 info',e)}branchList().forEach(b=>saveFlags(b.code,ALL,INFO));return ALL}
   function filesOf(code){return (ALL||[]).filter(f=>f.emp_code===U(code))}
   function completeness(code){const have=new Set(filesOf(code).map(f=>f.doc_type));const n=REQUIRED.filter(t=>have.has(t)).length;return {n,total:REQUIRED.length,missing:REQUIRED.filter(t=>!have.has(t))}}
@@ -25009,7 +25009,7 @@ body.r162-has-nav{padding-bottom:78px!important}
 
   /* ---------- UI ---------- */
   function lockedHtml(msg){
-    return '<div class="r173-lock"><div class="r173-lock-i">🔒</div><b>201 FILES — HR ONLY</b><p>Enter the <b>201 PASSWORD</b>. 201 files are stored on the Supabase server, not on this device. Internet required.</p>'
+    return '<div class="r173-lock"><div class="r173-lock-i">🔒</div><b>PAYROLL PASSWORD — HR ONLY</b><p>Enter the <b>PAYROLL PASSWORD</b> (the same password as the old 201 password). It opens 💰 Payroll Files, staff access and PIN sync. Internet required.</p>'
       +'<div class="r173-row"><input type="password" id="r173Pass" placeholder="201 password" autocomplete="off"><button type="button" class="r160-btn" id="r173Unlock">UNLOCK</button></div>'
       +'<div class="r173-msg" id="r173Msg">'+esc(msg||'')+'</div>'
       +'<details class="r173-help"><summary>First time? How to set up</summary><ol><li>Open Supabase → project RUSTICA-RCADS → <b>SQL Editor</b> → New query.</li><li>Paste the whole content of <b>RCADS_201_FILES_SUPABASE_SETUP.sql</b>.</li><li>Change the <b>CHANGE-THIS-201-PASSWORD</b> with your own 201 password (10+ letters and numbers).</li><li>Press <b>RUN</b>. Then enter that password here.</li></ol></details></div>';
@@ -25107,6 +25107,7 @@ body.r162-has-nav{padding-bottom:78px!important}
     try{await rpc('rustica_201_check',{p_pass:p});PASS=p;await refreshAll();render(sec);syncPins(true);staffDraft=null;renderSettings()}
     catch(e){PASS='';if(m){m.className='r173-msg bad';m.textContent=e.message}}
   }
+  window.rcads201UnlockWith=async function(p){const i=document.getElementById('r173Pass');if(!i)throw new Error('Please wait a second and try again.');i.value=p;await unlock();if(!PASS){const m=document.getElementById('r173Msg');throw new Error((m&&m.textContent)||'Wrong password.')}return true};   /* R559: unlock from 💰 PAYROLL FILES */
   function lock(msg){PASS='';ALL=null;sel='';INFO={};const sec=document.getElementById('r173HrSection');if(sec)render(sec,msg);dashCard(true)}
   function dashCard(force){
     const dash=document.getElementById('r173DashCard');if(!dash)return;const fc=flagCounts(cachedFlags());const red=fc.req+fc.ending+fc.ended>0;
@@ -25159,11 +25160,11 @@ body.r162-has-nav{padding-bottom:78px!important}
     if(!open&&PASS)lock(); // auto-lock when HR dashboard closes
     if(open){dashCard(false);hrDailyAlert()}
     const nav=admin.querySelector('.rcads-hr-nav');
-    if(nav&&!document.getElementById('r173HrNavBtn')){const bt=document.createElement('button');bt.id='r173HrNavBtn';bt.textContent='🗂 201 Files';bt.onclick=()=>rcadsHrGo('r173HrSection');nav.appendChild(bt)}
+    if(nav&&!document.getElementById('r173HrNavBtn')){const bt=document.createElement('button');bt.id='r173HrNavBtn';bt.textContent='🔑 Payroll Password';bt.onclick=()=>rcadsHrGo('r173HrSection');nav.appendChild(bt)}
     const top=document.getElementById('rcadsHrDashboardTop');
     if(top&&!document.getElementById('r173DashCard')){const c=document.createElement('div');c.id='r173DashCard';c.innerHTML='<b>🗂 201 FILES</b><span>Locked • HR only</span><button type="button" onclick="rcadsHrGo(\'r173HrSection\')">OPEN</button>';top.appendChild(c)}
     let sec=document.getElementById('r173HrSection');
-    if(!sec){sec=document.createElement('div');sec.id='r173HrSection';sec.className='rcads-dashboard-section r160-hr r173-hr';sec.innerHTML='<div class="r160-hr-title">🗂 201 FILES — HR (all) • EMPLOYEE (own 201 only)</div><div id="r173Body"></div>';
+    if(!sec){sec=document.createElement('div');sec.id='r173HrSection';sec.className='rcads-dashboard-section r160-hr r173-hr';sec.innerHTML='<div class="r160-hr-title">🔑 PAYROLL PASSWORD • STAFF ACCESS • PIN SYNC</div><div id="r173Body"></div>';
       const before=document.getElementById('r170HrSection')||document.getElementById('r159HrSection');if(before)main.insertBefore(sec,before);else main.appendChild(sec);render(sec)}
   }
   setInterval(()=>{try{ensureHr()}catch(e){console.warn('R173',e)}},1500);
@@ -25551,7 +25552,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     return {total,sep,withPin,setup,noPin:Math.max(0,total-withPin-setup),req,ending,ended,ids};
   }
   window.rcadsR177Kpis=kpis;
-  const LINKS=[['r160HrSection','🔐','Personal PIN & QR','Setup codes • everyone’s PIN'],['r173HrSection','🗂','201 Files','Requirements • contracts'],['r167HrSection','🪪','Rustica ID','Create / renew ID'],['r159HrSection','📢','Notice Board / Memo','Memo • COD • Core Values'],['hrApprovalAttendanceControl','✓','Attendance Control','Approvals • summary'],['hrDtrExportPanel','▤','DTR / Export','Excel • cutoff DTR'],['r170HrSection','🚪','Separated','Resigned • AWOL • last pay'],['centralDbStatus','●','Database','Supabase • test connection']];
+  const LINKS=[['r160HrSection','🔐','Personal PIN & QR','Setup codes • everyone’s PIN'],['r173HrSection','🔑','Payroll Password','Password • staff access • PIN sync'],['r167HrSection','🪪','Rustica ID','Create / renew ID'],['r159HrSection','📢','Notice Board / Memo','Memo • COD • Core Values'],['hrApprovalAttendanceControl','✓','Attendance Control','Approvals • summary'],['hrDtrExportPanel','▤','DTR / Export','Excel • cutoff DTR'],['r170HrSection','🚪','Separated','Resigned • AWOL • last pay'],['centralDbStatus','●','Database','Supabase • test connection']];
   function topHtml(){
     const k=kpis();const d=new Date();
     const tile=(n,l,cls,go)=>'<button type="button" class="r177-kpi '+(cls||'')+'"'+(go?' data-r177-go="'+go+'"':'')+'><b>'+n+'</b><span>'+l+'</span></button>';
@@ -25701,7 +25702,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
   function pref(){try{return localStorage.getItem('rcads_r377_device_view')||''}catch(e){return ''}}
   function wantMobile(){const p=pref();if(p==='mobile')return true;if(p==='desktop')return false;return window.innerWidth<=760}
   let tab='home',section='',q='';
-  const SECTIONS=[['r335Sec','🛂','HR Time In / Out','Scan any employee'],['r218HrSection','⏱','Overtime','Head 1 • ACS • Management'],['r173HrSection','🗂','201 Files','Requirements • contracts'],['r160HrSection','🔐','Personal PIN & QR','Setup codes • PIN'],['r167HrSection','🪪','Rustica ID','ID cards'],['r159HrSection','📢','Notice / Memo','COD • Core Values'],['hrApprovalAttendanceControl','✓','Attendance Control','Approvals'],['hrDtrExportPanel','▤','DTR / Export','Excel'],['hrScheduleUploadPanel','▦','Schedule Upload','Weekly schedule'],['hrCutoffArchiveMaintenancePanel','◷','Cutoff / Archive','Maintenance'],['rcadsApproverAccessSection','⚙','Approver / Guard Access','Accounts'],['r170HrSection','🚪','Separated','Last pay • 13th'],['centralDbStatus','●','Database','Test connection'],['rcadsCentralHrIdentityCard','👤','HR Identity','Profile'],['rcadsBiometricHrTopBlock','◫','Biometric Import','Deli E3765'],['rcadsR132CameraPanel','🧪','Camera / QR Tools','Tests']];
+  const SECTIONS=[['r335Sec','🛂','HR Time In / Out','Scan any employee'],['r218HrSection','⏱','Overtime','Head 1 • ACS • Management'],['r173HrSection','🔑','Payroll Password','Password • staff access • PIN sync'],['r160HrSection','🔐','Personal PIN & QR','Setup codes • PIN'],['r167HrSection','🪪','Rustica ID','ID cards'],['r159HrSection','📢','Notice / Memo','COD • Core Values'],['hrApprovalAttendanceControl','✓','Attendance Control','Approvals'],['hrDtrExportPanel','▤','DTR / Export','Excel'],['hrScheduleUploadPanel','▦','Schedule Upload','Weekly schedule'],['hrCutoffArchiveMaintenancePanel','◷','Cutoff / Archive','Maintenance'],['rcadsApproverAccessSection','⚙','Approver / Guard Access','Accounts'],['r170HrSection','🚪','Separated','Last pay • 13th'],['centralDbStatus','●','Database','Test connection'],['rcadsCentralHrIdentityCard','👤','HR Identity','Profile'],['rcadsBiometricHrTopBlock','◫','Biometric Import','Deli E3765'],['rcadsR132CameraPanel','🧪','Camera / QR Tools','Tests']];
   const LIVE=[['hrSharedMonitoringPanel','🟢','Approvers in today / All employees','Live attendance of all branches'],['rcadsApprovalTimerBox','🚩','Red flag monitoring','Late • undertime • absent per branch'],['rcadsR97HrLivePanel','👔','Managers today','Live management status'],['rcadsR110HrOwnerMonitor','👑','Top Management online','Owners / Managers online']];
   function flagsList(){
     const out=[];const t=new Date();t.setHours(0,0,0,0);
@@ -28193,8 +28194,8 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     // temporary transfers (R185)
     try{const T=window.rcadsR185?window.rcadsR185.live():[];T.forEach(x=>{if(x.type!=='LOAN'||x.status!=='ACTIVE')return;const left=daysTo(x.until);const w=x.name+' • '+bName(x.from)+' → '+bName(x.to);
       if(left!=null&&left<0)add('red','Temporary transfer OVERDUE by '+(-left)+' day(s)',w,'r185HrSection');else if(left!=null&&left<=5)add('yellow','Temporary transfer ends in '+left+' day(s) ('+fmt(x.until)+')',w,'r185HrSection')})}catch(e){}
-    // 201: contracts + requirements (R175 flags)
-    branches().forEach(b=>{const f=lsGet('rcads_r175_201flags_'+b.code,null);(f&&f.emps||[]).forEach(e=>{if(sep(e.c))return;const w=(e.n||e.c)+' • '+b.name;
+    // 201: contracts + requirements (R175 flags) — R559: 201 removed
+    if(false)branches().forEach(b=>{const f=lsGet('rcads_r175_201flags_'+b.code,null);(f&&f.emps||[]).forEach(e=>{if(sep(e.c))return;const w=(e.n||e.c)+' • '+b.name;
       if(e.ct&&e.ct!=='REGULAR'&&e.e){const d=daysTo(e.e);if(d!=null&&d<0)add('red','Contract ENDED '+fmt(e.e)+' — renew, regularize or separate',w,'r173HrSection');else if(d!=null&&d<=5)add('yellow','Contract ends in '+d+' day(s) ('+fmt(e.e)+')',w,'r173HrSection')}
       const m=(e.m||[]).filter(t=>t!=='CONTRACT');if(m.length&&!/EXTRAEMP|TRN/.test(U(e.c)))add('green','201 — '+m.length+' requirement(s) missing',w,'r173HrSection');
     })});
@@ -28624,7 +28625,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     const nHeld=(HR.rows||[]).filter(r=>r.released_at===null).length;
     const head='<div class="r160-hr-title">💰 PAYROLL FILES</div><div class="r160-hr-note"><b>From RCPS:</b> 📤 SEND LATEST TO RCADS in RCPS → 📥 GET LATEST FROM RCPS here → the Payroll and Payslips PDF of each branch arrive <b>⏸ HELD</b> (only HR sees them). Check them, then press <b>✅ RELEASE</b> → the <b>DINING HEAD 1</b> and the <b>MANAGERS</b> of that branch only can open and 🖨 PRINT them in their RCADS (own PIN). The <b>HR ASSISTANT</b> sees the payroll of all branches (no payslips). Files you upload by hand below are released right away. Everything stays on the Supabase server — not in the RCADS file, not on phones.</div>'
       +(nHeld?'<div class="r407-wait">⏸ '+nHeld+' payroll file'+(nHeld>1?'s':'')+' from RCPS waiting for ✅ RELEASE</div>':'');
-    if(!unlocked)return head+'<div class="r202-lock">🔒 Unlock <b>🗂 201 Files</b> first (same 201 password), then come back here. <button type="button" class="r160-mini" onclick="rcadsHrGo(\'r173HrSection\')">OPEN 201 FILES</button></div>';
+    if(!unlocked)return head+'<div class="r202-lock">🔒 Enter the <b>PAYROLL PASSWORD</b> (the same password as the old 201 password).<div class="r173-row" style="margin-top:8px"><input type="password" id="r559Pass" placeholder="password" autocomplete="off"><button type="button" class="r160-btn" id="r559Unlock">UNLOCK</button></div><div class="r173-msg" id="r559Msg"></div></div>';
     const bo='<option value="ALL">ALL BRANCHES</option>'+branches().map(b=>'<option value="'+esc(b.code)+'">'+esc(b.name)+'</option>').join('');
     return head+'<div class="r202-up"><label>CUTOFF<input id="r202Period" value="'+esc(cutoffLabel())+'" placeholder="e.g. OCT 11-25, 2026"></label><label>BRANCH<select id="r202Branch">'+bo+'</select></label><label>WHAT<select id="r202Kind">'+KINDS.filter(k=>k[0]!=='GOV').map(k=>'<option value="'+k[0]+'">'+esc(k[1])+'</option>').join('')+'</select></label><label>NOTE (optional)<input id="r202Note" placeholder="e.g. for SSS holder"></label><label class="w">FILE(S)<input type="file" id="r202File" multiple accept="application/pdf,.pdf,.xlsx,image/*"></label><button type="button" class="r160-btn" id="r202Upload">UPLOAD PAYROLL FILE</button><div class="r173-msg" id="r202Msg">'+esc(HR.msg)+'</div><small>PDF, Excel (.xlsx), JPG or PNG • up to 6 MB per file.</small></div>'
       +'<div class="r202-top"><b>Files on the server</b><button type="button" class="r160-mini light" id="r202Refresh">↻ REFRESH</button></div><div id="r202List">'+(HR.rows?rowsHtml(HR.rows,'hr'):'<div class="r160-empty">Loading…</div>')+'</div>';
@@ -32098,7 +32099,7 @@ body.r330-locked #employeeSimplePanel .r162-nav [data-r162-go]:not([data-r162-go
         try{if(window.Notification&&Notification.permission==='granted')new Notification('RCADS — HR Assistant request',{body:P.map(x=>(x.name||x.emp_code)+' is asking to open 201 FILES').join('\n')})}catch(e){}}
       if(!baseTitle)baseTitle=document.title.replace(/^🔔 \(\d+\) /,'');document.title='🔔 ('+P.length+') '+baseTitle;
     }else{if(b)b.remove();if(baseTitle){document.title=baseTitle;baseTitle=''}lastSeenReq=''}
-    const nb=[...document.querySelectorAll('#simpleHrAdminModal .rcads-hr-nav button')].find(x=>/201 Files/i.test(x.textContent));if(nb)nb.dataset.r330=P.length?'🔔 '+P.length:'';
+    const nb=[...document.querySelectorAll('#simpleHrAdminModal .rcads-hr-nav button')].find(x=>/201 Files|Payroll Password/i.test(x.textContent));if(nb)nb.dataset.r330=P.length?'🔔 '+P.length:'';
     paintCard()}
   function cardHtml(){const un=window.rcads201Unlocked&&window.rcads201Unlocked();
     return '<div class="r330-ch">👩‍💼 HR ASSISTANT — 201 ACCESS</div><div class="r330-cs">The HR Assistant opens 201 FILES with her own PIN <b>only after you ALLOW it here</b>. She must open it within 15 minutes; it closes by itself after <b>2 minutes with no activity</b>, then she must ask again.'
@@ -34731,7 +34732,7 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
       if(/\.pdf$/i.test(it.name)){ /* R407: Payroll + Payslips PDF from RCPS → 💰 Payroll Files (HELD until HR presses ✅ RELEASE) */
         const e=(man&&man.files||[]).find(x=>x.file===it.name)||payFromName(it.name,it.u8.length);
         if(!e||!/^(PAYROLL|PAYSLIP)$/.test(e.kind)){res.push({it,ok:false,why:'not an RCPS payroll file — left in the folder'});continue}
-        if(!(window.rcads201Unlocked&&window.rcads201Unlocked())){res.push({it,ok:false,why:'payroll — open 🗂 201 Files and enter the 201 password first, then press 📥 GET LATEST again (the file stays in the folder)'});continue}
+        if(!(window.rcads201Unlocked&&window.rcads201Unlocked())){res.push({it,ok:false,why:'payroll — open 💰 Payroll Files and enter the payroll password first, then press 📥 GET LATEST again (the file stays in the folder)'});continue}
         const br=branchFromRcps(e.branch,e.branchName);if(!br){res.push({it,ok:false,why:'branch not recognized'});continue}
         try{report&&report('Uploading '+it.name+' …');
           const d=await window.rcads201PassRpc('rustica_payroll_put_rcps',{p_period:String(e.period||''),p_branch:br,p_kind:e.kind,p_file_name:it.name,p_data_b64:b64(it.u8),p_prefix:U(e.branch),p_sig:String(e.sig||''),p_note:'From RCPS'});
@@ -37512,6 +37513,37 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     MODE={code:U(a.code),label:'APPROVER • '+a.label,branch:b,dept:a.department||'',until:Date.now()+MODE_MS};claimRes();getFix().catch(()=>{});
     window.rcadsR181Scan('SCAN THE EMPLOYEE’S QR — TIME IN / OUT',raw=>{if(MODE)MODE.until=Date.now()+MODE_MS;claimRes();window.rcadsR181.guardHandle(raw)});
   });
+})();
+</script>
+<!-- RCADS PATCH: R559 201 FILES REMOVED from the screens (no data deleted; the password stays for 💰 PAYROLL FILES) -->
+<style id="rcadsR559Css">
+[data-r162-go="f201"],#r174My,.r175-card,#r175Alert,#r173DashCard,.r178-alert,
+[data-r177-go="r173HrSection"].r177-kpi,[data-r178-sec="r173HrSection"].r178-kpi,
+#r173HrSection #r173Summary,#r173HrSection .r167-find,#r173HrSection .r160-hr-bar,#r173HrSection .r160-hr-grid,
+#r173HrSection .r174-hid,#r173HrSection #r174SaveHidden,#r173HrSection .r559-hide,#r173HrSection details.r173-help{display:none!important}
+</style>
+<script id="rcadsR559Script">
+/* R559 — 201 FILES REMOVED (Dec 1, 2026). Jovi does not use 201 (nothing was uploaded).
+   Hidden: employee MY 201 tab, STAFF 201 card (Heads / Managers / HR Assistant), contract pop-up, 201 / contract tiles and signals.
+   Kept (payroll needs it): the same password — now "🔑 Payroll Password" — staff access (Dining Head 1 / Managers / HR Assistant),
+   employee PIN sync and 💰 PAYROLL FILES. Nothing is deleted from the phones or the server. */
+(function(){
+  'use strict';
+  function tidy(){
+    /* an employee who was on the MY 201 tab goes back HOME */
+    document.querySelectorAll('[data-r162-root][data-r162-active="f201"]').forEach(r=>{const h=r.querySelector(':scope > .r162-nav [data-r162-go="home"]');if(h)h.click()});
+    /* Payroll Password screen: hide the 201 documents label */
+    const hid=document.querySelector('#r173HrSection .r174-hid');if(hid){const l=hid.previousElementSibling;if(l&&l.tagName==='LABEL')l.classList.add('r559-hide')}
+    const set=document.querySelector('#r173HrSection #r174Set > summary');if(set&&!/STAFF ACCESS/.test(set.textContent))set.textContent='⚙ STAFF ACCESS (Dining Head 1 • Managers • HR Assistant) • EMPLOYEE PIN SYNC';
+    const nb=document.getElementById('r173HrNavBtn');if(nb&&/201/.test(nb.textContent))nb.textContent='🔑 Payroll Password';
+  }
+  setInterval(()=>{try{tidy()}catch(e){}},1500);
+  async function go(){const i=document.getElementById('r559Pass'),m=document.getElementById('r559Msg');const p=i?i.value:'';
+    if(!p){if(m){m.className='r173-msg bad';m.textContent='Enter the password.'}return}
+    if(m){m.className='r173-msg';m.textContent='Checking…'}
+    try{await window.rcads201UnlockWith(p);if(m){m.className='r173-msg ok';m.textContent='✓ Unlocked'}}catch(e){if(m){m.className='r173-msg bad';m.textContent=e.message}}}
+  document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#r559Unlock'))go()});
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='r559Pass')go()});
 })();
 </script>
 </body></html>
