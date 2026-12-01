@@ -320,7 +320,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R561 APPROVERS SEE GUARD TIME OUT (CLOUD CHECK EVERY MINUTE)</title>
+<title>Rustica RCADS App — R562 3-WEEK SCHEDULE VIEW + WEEKLY ACS + AUTOMATIC LONG BREAK</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -5238,6 +5238,8 @@ function parseScheduleRange(cell){
   if(!raw) return {type:"EMPTY"};
   // R405: "DAY-OFF", "DAY -OFF", "DAYOFF", "D/O" written by the Heads = DAY OFF
   if(/^DAY\s*-?\s*OFF\b|^DAYOFF\b|^D\s*\/\s*O$/i.test(raw)) raw="DAY OFF";
+  // R562: "10:00 AM TO 9:00 PM" = "10:00 AM - 9:00 PM"
+  raw=raw.replace(/^(\s*\d{1,2}(?::\d{2})?\s*(?:[AP]\.?\s*M\.?)?)\s*\bTO\b\s*(?=\d)/i,'$1 - ');
   const upper=raw.toUpperCase();
   // R405: CATERING (worked outside, from the ACS) and separated staff are statuses, never times
   /* R515: the word CATERING anywhere in the ACS cell ("CATERING", "Nov. 24, 2026 Catering", "9:00-21:00 CATERING") = a CATERING day:
@@ -29097,7 +29099,7 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
 <script id="rcadsR215Script">
 /* R215 — SCHEDULE UPLOAD BY KITCHEN HEAD 1 / DINING HEAD 1 (separate files, separate departments)
    • ORIGINAL SCHEDULE — every SUNDAY, for the coming week (Mon–Sun). Kitchen Head 1 = Kitchen only, Dining Head 1 = Dining only.
-   • ACS (Approved Change of Schedule) — every SATURDAY and on the CUT-OFF day. Only the changed days need to be filled.
+   • ACS (Approved Change of Schedule) — every SUNDAY (weekly) and on the CUT-OFF day. Only the changed days need to be filled.
    • RCADS reads ACS first, then the ORIGINAL → late / undertime / overtime / opening alarm use the corrected schedule.
    • Schedules are read per employee's own branch (all branches work on HR / Manager devices).
    • HR gets 🔴🟡🟢 reminders when a department has no schedule yet. */
@@ -29141,7 +29143,7 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
       if(tin&&tout){const p=fixPair(tin,tout);return {type:'TIME',in:p.tin,out:p.tout,status:''}}
       /* R525: ACS "New Sched" = the new TIME IN only ("8:00", "8:00-21") → new IN + the ORIGINAL TIME OUT of that day.
          Only a full second time with minutes ("8:00-17:00") is read as a new TIME OUT. */
-      if(acsLay&&tin&&!/[-–—]\s*\d{1,2}:\d{2}/.test(String(rawIn||''))&&!/\b(CATER|OFF|LEAVE|ABSENT|SUSPEN|VL|SL)/i.test(String(rawIn||''))){let o=origOut(x.branch,code,dk);
+      if(acsLay&&tin&&!/(?:[-–—]|\bTO\b)\s*\d{1,2}(?::\d{2}|\s*[AP]\.?\s*M)/i.test(String(rawIn||''))&&!/\b(CATER|OFF|LEAVE|ABSENT|SUSPEN|VL|SL)/i.test(String(rawIn||''))){let o=origOut(x.branch,code,dk);
         /* R527: no Original Schedule for that day → TIME OUT = new TIME IN + 8 hours + the ACS LONG BREAK (or 1 hour) */
         if(!o){let lb=null;try{lb=lbMinutes(row[acsLay.lb])}catch(_){}if(lb==null)lb=60;const m=/^(\d{1,2}):(\d{2})/.exec(tin);if(m){const t=(+m[1]*60+ +m[2]+480+lb)%1440;o=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}}
         if(o){const q=fixPair(tin,o);return {type:'TIME',in:q.tin,out:q.tout,status:'',acsNewIn:true}}}
@@ -29201,7 +29203,7 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
     const acs=L.filter(x=>cat(x)===dept+' ACS').sort((a,c)=>String(c.savedAt).localeCompare(String(a.savedAt)))[0]||null;
     let cutTo='';try{const c=getSavedHrCutoffPeriod();cutTo=c&&c.to||''}catch(e){}
     const acsToday=!!(acs&&String(acs.savedAt||'').slice(0,10)===t);
-    return {b,dept,mon,nextMon,cur:origFor(mon),next:origFor(nextMon),acs,acsDue:(dow()===6||cutTo===t)&&!acsToday,cutDay:cutTo===t,used:L.some(x=>cat(x)===dept||cat(x)===dept+' ACS')};
+    return {b,dept,mon,nextMon,cur:origFor(mon),next:origFor(nextMon),acs,acsDue:(dow()===0||cutTo===t)&&!acsToday,cutDay:cutTo===t,used:L.some(x=>cat(x)===dept||cat(x)===dept+' ACS')};
   }
 
   /* ---------- Excel template (Kitchen or Dining only) ---------- */
@@ -29249,11 +29251,11 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
   function line(x){return x?'✓ '+esc(x.fileName||'')+' • '+esc(new Date(x.savedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+(x.uploadedBy?' • '+esc(x.uploadedBy):''):'❌ not uploaded yet'}
   function cardHtml(c,s,msg){
     const sun=dow()===0;
-    return '<div class="r215-h">📅 SCHEDULE — '+esc(c.dept)+' • '+esc(bName(c.b))+'</div><div class="r215-n">Separate file for '+esc(c.dept)+' only • ORIGINAL every SUNDAY • ACS every SATURDAY and on the CUT-OFF day</div>'+(()=>{try{const r=window.rcadsFormRoster&&window.rcadsFormRoster(c.b,staff(c.b));if(!r)return '';const n=r.list.filter(e=>(window.rcadsFormDept?window.rcadsFormDept(e):deptOf(e))===c.dept).length;const i=window.rcadsRosterInfo&&window.rcadsRosterInfo(c.b);return '<div class="r215-n" style="color:#21683a;font-weight:800">👥 '+n+' names in the form — '+(r.basis==='DTR'?'staff with TIME IN in the last 3 weeks (active) + new employees':(r.basis==='PAYROLL'?'from the LAST PAYROLL'+(i&&i.basis?' ('+esc(i.basis)+')':'')+' (no DTR in RCADS yet)':'from the employee list (no DTR / payroll list yet)'))+'</div>'}catch(_){return ''}})()
+    return '<div class="r215-h">📅 SCHEDULE — '+esc(c.dept)+' • '+esc(bName(c.b))+'</div><div class="r215-n">Separate file for '+esc(c.dept)+' only • ORIGINAL every SUNDAY • ACS every SUNDAY (weekly) and on the CUT-OFF day</div>'+(()=>{try{const r=window.rcadsFormRoster&&window.rcadsFormRoster(c.b,staff(c.b));if(!r)return '';const n=r.list.filter(e=>(window.rcadsFormDept?window.rcadsFormDept(e):deptOf(e))===c.dept).length;const i=window.rcadsRosterInfo&&window.rcadsRosterInfo(c.b);return '<div class="r215-n" style="color:#21683a;font-weight:800">👥 '+n+' names in the form — '+(r.basis==='DTR'?'staff with TIME IN in the last 3 weeks (active) + new employees':(r.basis==='PAYROLL'?'from the LAST PAYROLL'+(i&&i.basis?' ('+esc(i.basis)+')':'')+' (no DTR in RCADS yet)':'from the employee list (no DTR / payroll list yet)'))+'</div>'}catch(_){return ''}})()
       +'<div class="r215-box '+(s.cur?'ok':'bad')+'"><b>THIS WEEK '+fmt(s.mon)+' – '+fmt(addD(s.mon,6))+'</b><small>'+line(s.cur)+'</small></div>'
       +'<div class="r215-box '+(s.next?'ok':(sun?'bad':'wait'))+'"><b>NEXT WEEK '+fmt(s.nextMon)+' – '+fmt(addD(s.nextMon,6))+(sun&&!s.next?' • DUE TODAY (Sunday)':'')+'</b><small>'+line(s.next)+'</small></div>'
       +'<div class="r215-row"><button type="button" data-r215-t="ORIGINAL">⬇ TEMPLATE</button><label class="r215-up">📤 UPLOAD ORIGINAL SCHEDULE<input type="file" accept=".xlsx,.xls" data-r215-up="ORIGINAL" hidden></label></div>'
-      +'<div class="r215-box '+(s.acsDue?'bad':'ok')+'"><b>ACS — Approved Change of Schedule'+(s.acsDue?' • DUE TODAY ('+(s.cutDay?'cut-off':'Saturday')+')':'')+'</b><small>Last: '+(s.acs?line(s.acs):'none yet')+'</small></div>'
+      +'<div class="r215-box '+(s.acsDue?'bad':'ok')+'"><b>ACS — Approved Change of Schedule'+(s.acsDue?' • DUE TODAY ('+(s.cutDay?'cut-off':'Sunday')+')':'')+'</b><small>Last: '+(s.acs?line(s.acs):'none yet')+'</small></div>'
       +'<div class="r215-row"><button type="button" data-r215-t="ACS">⬇ ACS TEMPLATE</button><label class="r215-up acs">📤 UPLOAD ACS<input type="file" accept=".xlsx,.xls" data-r215-up="ACS" hidden></label></div>'
       +'<div class="r215-msg" id="r215Msg">'+esc(msg||'')+'</div>';
   }
@@ -29275,7 +29277,7 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
     branches().forEach(b=>['KITCHEN','DINING'].forEach(dept=>{const s=status(b.code,dept);if(!s.used)return;const who=bName(b.code)+' • '+dept;
       if(!s.cur)o.push({lvl:'red',txt:'No ORIGINAL schedule for this week ('+fmt(s.mon)+')',who,go:'hrScheduleUploadPanel'});
       if(d===0&&!s.next)o.push({lvl:'yellow',txt:'ORIGINAL schedule for next week due today (Sunday)',who,go:'hrScheduleUploadPanel'});
-      if(s.acsDue)o.push({lvl:'green',txt:'ACS due today ('+(s.cutDay?'cut-off':'Saturday')+')',who,go:'hrScheduleUploadPanel'});
+      if(s.acsDue)o.push({lvl:'green',txt:'ACS due today ('+(s.cutDay?'cut-off':'Sunday')+')',who,go:'hrScheduleUploadPanel'});
     }));return o}
   window.rcadsR215={status,flags,template,acsOtMinutes,acsLongBreakMinutes,upload};
   setInterval(()=>{try{tick()}catch(e){console.warn('R215',e)}},2500);
@@ -29356,7 +29358,7 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
 <script id="rcadsR218Script">
 /* R218 — OVERTIME APPROVED BY KITCHEN / DINING HEAD 1 (whole hours only, with reason) + MATCH WITH THE ACS
    • In the Head 1 app (APPROVALS): ⏱ APPROVE OVERTIME → employee of own department, date, hours (1, 2, 3 … no half hour), reason.
-   • The ACS sent every Saturday / cut-off has the APRVD OT (hrs) column → RCADS checks both: ✓ match or ⚠ mismatch (Head + HR).
+   • The ACS sent every Sunday / cut-off has the APRVD OT (hrs) column → RCADS checks both: ✓ match or ⚠ mismatch (Head + HR).
    • R332: DTR approved OT counts ONLY when the app approval and the ACS APRVD OT are the SAME (else INVALID = 0); then whole hours, up to the actual extra time. */
 (function(){
   'use strict';
@@ -29418,7 +29420,7 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
     const emps=staff(c.b).filter(e=>deptOf(e)===c.dept&&!isSep(e.code)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
     const cc=cut();const mine=all().filter(r=>!r.voided&&r.branch===c.b&&(!cc||(r.date>=cc.from&&r.date<=cc.to))&&emps.some(e=>U(e.code)===U(r.code))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.at).localeCompare(String(a.at)));
     const mm=mismatches(c.b,c.dept);
-    return '<div class="r218-h">⏱ OVERTIME — '+esc(c.dept)+' • '+esc(bName(c.b))+'</div><div class="r218-n">TODAY ONLY — overtime is approved on the same day (no late entry). Whole hours only. It must MATCH the APRVD OT in the ACS you send every Saturday and on cut-off — <b>if not the same, the OT is INVALID (not paid)</b>.</div>'
+    return '<div class="r218-h">⏱ OVERTIME — '+esc(c.dept)+' • '+esc(bName(c.b))+'</div><div class="r218-n">TODAY ONLY — overtime is approved on the same day (no late entry). Whole hours only. It must MATCH the APRVD OT in the ACS you send every Sunday and on cut-off — <b>if not the same, the OT is INVALID (not paid)</b>.</div>'
       +'<div class="r218-f"><label>EMPLOYEE<select id="r218Emp"><option value="">— choose —</option>'+emps.map(e=>'<option value="'+esc(U(e.code))+'">'+esc(e.name)+' • '+esc(U(e.code))+'</option>').join('')+'</select></label>'
       +'<label>DATE<input id="r218Date" value="'+esc(fmt(today()))+' (today only)" readonly></label>'
       +'<label>HOURS<select id="r218Hrs">'+[1,2,3,4,5,6].map(h=>'<option value="'+h+'">'+h+' hour'+(h>1?'s':'')+'</option>').join('')+'</select></label>'
@@ -34498,8 +34500,12 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
   const localDay=t=>{try{return ymd(new Date(t))}catch(e){return ''}};
   function acsState(rec,mon,cut){if(!rec)return 'NO';return localDay(rec.at)>=lastIn(mon,cut)?'OK':'AGAIN'}
   const cutLbl=cut=>fmtD(cut.from)+' – '+fmtD(cut.to)+', '+cut.to.slice(0,4);
-  function acsDueText(st,cut,t){if(st==='OK')return '';const why=st==='AGAIN'?'🔁 send again (new days) — ':'';
-    if(t>cut.to)return '⚠ LATE — '+why+'was due '+fmtDay(cut.to);if(t===cut.to)return '🔴 '+why+'DUE TODAY (cut-off '+fmtDay(cut.to)+')';return '🔴 '+why+'send by '+fmtDay(cut.to)+' (cut-off)'}
+  /* R562 RULE: the ACS goes to HR EVERY WEEK — on the SUNDAY of that week — and BEFORE THE CUT-OFF: when the cut-off day (10th / 25th)
+     falls inside the week, the days up to the cut-off are due ON the cut-off day, the rest of the week on Sunday. */
+  const ACS_WEEKLY='2026-11-30';   /* R562: the weekly rule starts with the week of Nov 30; earlier weeks keep the cut-off due date */
+  const acsDue=(mon,cut)=>mon&&mon>=ACS_WEEKLY?lastIn(mon,cut):cut.to;
+  function acsDueText(st,cut,t,mon){if(st==='OK')return '';const why=st==='AGAIN'?'🔁 send again (new days) — ':'';const due=acsDue(mon,cut);const lb=due===cut.to?' (cut-off)':' (Sunday)';
+    if(t>due)return '⚠ LATE — '+why+'was due '+fmtDay(due)+lb;if(t===due)return '🔴 '+why+'DUE TODAY'+lb;return '🔴 '+why+'send by '+fmtDay(due)+lb}
   /* R404 — HOLIDAY REMINDER for the Dept. Head 1 (no change in the Excel): national holidays from the proclamations
      (2026: Proclamation No. 1006 • 2027: Proclamation No. 1427) + holidays HR adds (local / sudden ones, per branch). */
   const HOL_BUILTIN=[
@@ -34783,7 +34789,7 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
   function newHtml(){
     if(!isHrDevice())return '';
     const c=cycle();const sentThisCycle=lastGet()>=c.sat;
-    const sat=(c.t===c.sat&&!sentThisCycle)?'<div class="r399-new on" style="border-color:#c8862a;background:#fff3dc;color:#5b3519">📅 <b>TODAY IS SATURDAY — send the Original Schedule + ACS to the branches.</b><br>RCPS → <b>Send Latest to RCADS</b>, then here → <b>📥 GET LATEST FROM RCPS</b>. The Dept. Head 1 send the ORIGINAL SCHEDULE back tomorrow (Sunday); the ACS on the cut-off (10th / 25th).</div>':'';
+    const sat=(c.t===c.sat&&!sentThisCycle)?'<div class="r399-new on" style="border-color:#c8862a;background:#fff3dc;color:#5b3519">📅 <b>TODAY IS SATURDAY — send the Original Schedule + ACS to the branches.</b><br>RCPS → <b>Send Latest to RCADS</b>, then here → <b>📥 GET LATEST FROM RCPS</b>. The Dept. Head 1 send the ORIGINAL SCHEDULE of next week and the ACS of this week back tomorrow (Sunday); the ACS also on the cut-off day (10th / 25th).</div>':'';
     if(!folderOK())return sat;
     return sat+newHtml0();
   }
@@ -34851,17 +34857,20 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
     if(FL.msg)return '<div class="r399-msg err">'+esc(FL.msg)+'</div>';
     if(!FL.rows)return '<div class="r399-n">Loading…</div>';
     const c=cycle();const cur=cutoffOf(c.t),prev=cutoffOf(addD(cur.from,-1));const acsCut=c.t===cur.from?prev:cur;   /* on the 11th / 26th HR still sees the cut-off that just closed */
-    const want=[[c.orig,'ORIG','ORIGINAL SCHEDULE']];[...new Set(FL.rows.filter(x=>x.kind==='ORIG').map(x=>String(x.week).slice(0,10)))].filter(m=>m>c.orig).sort().forEach(m=>want.push([m,'ORIG','ORIGINAL SCHEDULE']));   /* R482 */
+    /* R562: HR always sees 3 weeks of Original Schedule — LAST WEEK • THIS WEEK • NEXT WEEK (plus any later week already filled) */
+    const nxt=addD(c.orig,7);const want=[[addD(c.orig,-7),'ORIG','ORIGINAL SCHEDULE','LAST WEEK'],[c.orig,'ORIG','ORIGINAL SCHEDULE','THIS WEEK'],[nxt,'ORIG','ORIGINAL SCHEDULE','NEXT WEEK']];[...new Set(FL.rows.filter(x=>x.kind==='ORIG').map(x=>String(x.week).slice(0,10)))].filter(m=>m>nxt).sort().forEach(m=>want.push([m,'ORIG','ORIGINAL SCHEDULE','LATER']));   /* R482 */
     const depts=['KITCHEN','DINING','ADMIN'];
     const weeks=acsWeeks(acsCut).filter(m=>m<=c.t&&m>=ACS_START);
-    let h='<div class="r399-n" style="margin:0 0 4px"><b>ORIGINAL SCHEDULE</b>: sent <b>'+esc(fmtDay(c.sat))+'</b> • due back <b>'+esc(fmtDay(c.due))+'</b>. <b>ACS</b>: cut-off <b>'+esc(cutLbl(acsCut))+'</b> • due <b>'+esc(fmtDay(acsCut.to))+'</b>.</div><table class="r399-t"><thead><tr><th>BRANCH</th>'+want.map(w=>'<th>'+esc(w[2])+'<br><small>'+esc(fmtWk(w[0]))+'</small></th>').join('')+'<th>ACS • CUT-OFF<br><small>'+esc(cutLbl(acsCut))+'</small></th></tr></thead><tbody>';
-    branches().forEach(b=>{h+='<tr><td><b>'+esc(b.name)+'</b></td>'+want.map(w=>'<td>'+depts.map(d=>{const r=FL.rows.find(x=>x.branch===b.code&&x.dept===d&&x.kind===w[1]&&String(x.week).slice(0,10)===w[0]);
-      if(!r)return d==='ADMIN'?'':'<div class="r399-no">'+(w[0]>c.orig?'⏳ ':c.sat<RULE_SAT?'— ':c.t>c.due?'⚠ LATE ':'🔴 ')+d+'</div>';if(isMgrEdit(r))return '<div class="r442-pend">✏ '+d+' — edited by the Manager, waiting for the Dining Head 1 to CONFIRM <button type="button" class="r399-btn l" data-r399-get="'+r.id+'">⬇ VIEW</button><br><small>'+esc(fmtAt(r.at))+'</small></div>';
+    let h='<div class="r399-n" style="margin:0 0 4px"><b>ORIGINAL SCHEDULE</b>: sent <b>'+esc(fmtDay(c.sat))+'</b> • due back <b>'+esc(fmtDay(c.due))+'</b>. <b>ACS</b>: weekly — due every <b>Sunday</b>, and on the cut-off day (<b>'+esc(fmtDay(acsCut.to))+'</b>) for the days before it • cut-off <b>'+esc(cutLbl(acsCut))+'</b>.</div><table class="r399-t"><thead><tr><th>BRANCH</th>'+want.map(w=>'<th'+(w[0]===c.orig?' style="background:#fff3c4"':'')+'>'+(w[3]?'<span style="font-size:11px;letter-spacing:.5px">'+esc(w[3])+'</span><br>':'')+esc(w[2])+'<br><small>'+esc(fmtWk(w[0]))+'</small></th>').join('')+'<th>ACS • WEEKLY<br><small>cut-off '+esc(cutLbl(acsCut))+'</small></th></tr></thead><tbody>';
+    branches().forEach(b=>{h+='<tr><td><b>'+esc(b.name)+'</b></td>'+want.map(w=>'<td'+(w[0]===c.orig?' style="background:#fffbe6"':'')+'>'+depts.map(d=>{const r=FL.rows.find(x=>x.branch===b.code&&x.dept===d&&x.kind===w[1]&&String(x.week).slice(0,10)===w[0]);
+      if(!r)return d==='ADMIN'?'':'<div class="r399-no">'+(w[0]<c.orig?'— NONE ':w[0]>c.orig?'⏳ ':c.sat<RULE_SAT?'— ':c.t>c.due?'⚠ LATE ':'🔴 ')+d+'</div>';if(isMgrEdit(r))return '<div class="r442-pend">✏ '+d+' — edited by the Manager, waiting for the Dining Head 1 to CONFIRM <button type="button" class="r399-btn l" data-r399-get="'+r.id+'">⬇ VIEW</button><br><small>'+esc(fmtAt(r.at))+'</small></div>';
         return isOk(r.id)?'<div class="r399-ok">✅ '+d+' <button type="button" class="r399-btn l" data-r399-get="'+r.id+'">⬇</button><br><small>'+esc(fmtAt(r.at))+(r.by?' • '+esc(r.by):'')+' • approved</small></div>'
         :'<div class="r442-pend">🟡 '+d+' — FOR APPROVAL <button type="button" class="r399-btn l" data-r399-get="'+r.id+'">⬇ VIEW</button><button type="button" class="r399-btn ok" data-r442-ok="'+r.id+'">✅ APPROVE</button><br><small>'+esc(fmtAt(r.at))+(r.by?' • '+esc(r.by):'')+'</small></div>'}).join('')+'</td>').join('')+
       '<td>'+depts.map(d=>{const recs=weeks.map(m=>({m,r:FL.rows.find(x=>x.branch===b.code&&x.dept===d&&x.kind==='ACS'&&String(x.week).slice(0,10)===m)}));const ok=recs.filter(x=>acsState(x.r,x.m,acsCut)==='OK'&&isOk(x.r.id)).length;const pend=recs.filter(x=>x.r&&!isOk(x.r.id)&&!isMgrEdit(x.r));const mge=recs.filter(x=>x.r&&isMgrEdit(x.r));
         if(d==='ADMIN'&&!recs.some(x=>x.r))return '';const all=ok===recs.length&&recs.length;
-        return '<div class="'+(all?'r399-ok':'r399-no')+'">'+(all?'✅ ':(c.t>acsCut.to?'⚠ LATE ':'🔴 '))+d+' '+ok+'/'+recs.length+' '+recs.filter(x=>x.r).map(x=>'<button type="button" class="r399-btn l" title="'+esc(fmtWk(x.m))+'" data-r399-get="'+x.r.id+'">⬇ '+esc(fmtD(x.m))+'</button>').join(' ')+(mge.length?'<div class="r442-pend">✏ edited by the Manager — waiting for the Dining Head 1: '+mge.map(x=>esc(fmtD(x.m))).join(', ')+'</div>':'')+(pend.length?'<div class="r442-pend">🟡 FOR APPROVAL: '+pend.map(x=>'<button type="button" class="r399-btn ok" data-r442-ok="'+x.r.id+'">✅ APPROVE '+esc(fmtD(x.m))+'</button>').join(' ')+'</div>':'')+'</div>'}).join('')+'</td></tr>'});
+        const notYet=recs.filter(x=>acsState(x.r,x.m,acsCut)!=='OK'),late=notYet.filter(x=>c.t>acsDue(x.m,acsCut));   /* R562: due per WEEK */
+        const dueL=notYet.length?'<br><small>'+notYet.map(x=>{const du=acsDue(x.m,acsCut);return (c.t>du?'⚠ week '+esc(fmtD(x.m))+' was due '+esc(fmtD(du)):'week '+esc(fmtD(x.m))+' due '+esc(fmtD(du)))+(du===acsCut.to?' (cut-off)':'')}).join(' • ')+'</small>':'';
+        return '<div class="'+(all?'r399-ok':'r399-no')+'">'+(all?'✅ ':(late.length?'⚠ LATE ':'🔴 '))+d+' '+ok+'/'+recs.length+' '+recs.filter(x=>x.r).map(x=>'<button type="button" class="r399-btn l" title="'+esc(fmtWk(x.m))+'" data-r399-get="'+x.r.id+'">⬇ '+esc(fmtD(x.m))+'</button>').join(' ')+dueL+(mge.length?'<div class="r442-pend">✏ edited by the Manager — waiting for the Dining Head 1: '+mge.map(x=>esc(fmtD(x.m))).join(', ')+'</div>':'')+(pend.length?'<div class="r442-pend">🟡 FOR APPROVAL: '+pend.map(x=>'<button type="button" class="r399-btn ok" data-r442-ok="'+x.r.id+'">✅ APPROVE '+esc(fmtD(x.m))+'</button>').join(' ')+'</div>':'')+'</div>'}).join('')+'</td></tr>'});
     h+='</tbody></table>';
     const others=FL.rows.filter(x=>!want.some(w=>String(x.week).slice(0,10)===w[0]&&x.kind===w[1])&&!(x.kind==='ACS'&&weeks.includes(String(x.week).slice(0,10))));
     if(others.length)h+='<div class="r399-n"><b>Other forms filled:</b> '+others.map(r=>esc(bName(r.branch))+' '+r.dept+' '+(r.kind==='ACS'?'ACS':'SCHEDULE')+' '+esc(fmtD(r.week))+' <button type="button" class="r399-btn l" data-r399-get="'+r.id+'">⬇</button>').join(' • ')+'</div>';
@@ -35114,8 +35123,8 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
       [[prev,true],[cur,false]].forEach(([cut,onlyMissing])=>acsWeeks(cut).forEach(mon=>{
         if(mon>c.t||mon<ACS_START)return;const fa=sched(mon)||forms.filter(x=>x.kind==='SCHEDULE').sort((a,z)=>String(z.from).localeCompare(String(a.from)))[0];   /* R485: no week skipped — newest form as template */const rec=(HD.filled[b]||{})[mon+'|'+dept+'|ACS'];const st=acsState(rec,mon,cut);
         if(onlyMissing&&(st==='OK'||!fa))return;
-        const lbl='ACS • CUT-OFF '+cutLbl(cut)+' • days '+fmtD(firstIn(mon,cut))+' – '+fmtD(lastIn(mon,cut));
-        rows.push(fa?{f:fa,mon,kind:'ACS',dept,label:lbl,done:st==='OK'?rec:null,again:st==='AGAIN'?rec:null,due:acsDueText(st,cut,c.t),c}:{wait:true,dept,mon,kind:'ACS',label:lbl,why:'⏳ form not available — ask HR to press 📥 GET LATEST FROM RCPS'});
+        const lbl='ACS • WEEKLY • days '+fmtD(firstIn(mon,cut))+' – '+fmtD(lastIn(mon,cut))+' (cut-off '+cutLbl(cut)+')';
+        rows.push(fa?{f:fa,mon,kind:'ACS',dept,label:lbl,done:st==='OK'?rec:null,again:st==='AGAIN'?rec:null,due:acsDueText(st,cut,c.t,mon),c}:{wait:true,dept,mon,kind:'ACS',label:lbl,why:'⏳ form not available — ask HR to press 📥 GET LATEST FROM RCPS'});
       }));
     });
     return rows;
@@ -35125,7 +35134,7 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
     let h='<div class="r399-h">📝 FILL SCHEDULE / ACS IN RCADS</div><div class="r399-sub">'+esc(w.label)+' • '+esc(bName(b))+'</div>'+bsel;
     if(!HD.forms[b]){h+='<div class="r399-n">'+(HD.busy?'Loading the forms from HR…':'')+'</div>'}
     else{const rows=w.dtrOnly?[]:headRows(w,b);
-      h+='<div class="r399-n" style="margin-top:2px"><b>RULES:</b> ORIGINAL SCHEDULE — shows here as soon as HR sends it; send it back <b>before the week starts</b> (by the Sunday before). ACS — fill it in during the week, send it to HR every <b>CUT-OFF (10th and 25th)</b> for the review of change of schedule, long break and overtime.</div>';
+      h+='<div class="r399-n" style="margin-top:2px"><b>RULES:</b> ORIGINAL SCHEDULE — shows here as soon as HR sends it; send it back <b>before the week starts</b> (by the Sunday before). ACS — fill it in during the week and send it to HR <b>EVERY WEEK on SUNDAY</b>, and <b>on the CUT-OFF day (10th / 25th)</b> when the cut-off falls inside the week (the days up to the cut-off) — for HR’s review of change of schedule, long break and overtime.</div>';
       {const mons=[...new Set(rows.map(x=>x.mon))].sort();if(mons.length){const hl=holidaysFor(b,mons[0],addD(mons[mons.length-1],6)).filter(x=>x.date>=addD(today(),-1));h+=holBox(hl)}}
       rows.forEach(x=>{if(x.wait){h+='<div class="r399-item"><b>'+esc(x.label)+(w.forms.length>1||x.dept==='ADMIN'?' • '+esc(x.dept):'')+'</b><small>'+esc(fmtWk(x.mon))+' • '+esc(x.why)+'</small></div>';return}
         const id=x.f.id+'|'+x.mon+'|'+x.kind+'|'+x.dept;
@@ -35306,6 +35315,7 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
   }
   const STATUS=['DAY OFF','LEAVE','CATERING','ABSENT W/ PERMISSION','SUSPENDED','RESIGNED','TERMINATED','AWOL'];
   function dayHtml(e,ei,d,di){
+    if(ED.kind==='ACS'&&!d.lb&&d.in)autoLb(e,d,di);   /* R562 */
     const L=ED.L,dd=L.days[di];const st=dayStatus(d,ED.kind);const sel=d.st?d.st:(d.in||d.out?'TIME':'');
     const opts=(ED.kind==='ACS'?'<option value="">no change</option>':'<option value="">—</option>')+'<option value="TIME"'+(sel==='TIME'?' selected':'')+'>TIME</option>'+STATUS.map(s=>'<option'+(U(sel)===s?' selected':'')+'>'+s+'</option>').join('')+(d.st&&!STATUS.includes(U(d.st))?'<option selected>'+esc(d.st)+'</option>':'');
     const hd=ED.hol&&ED.hol[addD(ED.mon,di)];
@@ -35334,18 +35344,28 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
       if(e.isNew&&e.slot===1)h+='<tr class="r473-sep"><td colspan="'+(3+7*span)+'">➕ NEW EMPLOYEES — they start as EXTRA with the next EXTRAEMP code. Write the NAME and POSITION, then the schedule. Leave blank if none.</td></tr>';
       h+='<tr class="'+(acs||ok||!realE(e)?'':'inc')+(e.isNew?' r473-new':'')+'"><td class="s1">'+(e.isNew?esc(e.code)+'<small style="display:block;color:#2f6b3a">NEW</small>':esc(e.code))+(acs?'':'<button type="button" class="cp" data-copy="'+ei+'" title="Copy Monday to the other days">⇉</button>')+'</td>'+(e.isNew?'<td class="s2"><input data-e="'+ei+'" data-f="nname" value="'+esc(e.name)+'" placeholder="SURNAME, FIRST NAME" style="width:150px;text-transform:uppercase"></td><td class="ps"><input data-e="'+ei+'" data-f="npos" value="'+esc(e.pos)+'" placeholder="POSITION" style="width:100px;text-transform:uppercase"></td>':'<td class="s2">'+esc(e.name)+'</td><td class="ps">'+esc(e.pos)+'</td>');
       e.days.forEach((d,di)=>{const A='data-e="'+ei+'" data-d="'+di+'"';
-        if(acs){const ns=d.st?d.st:(d.in?gShow(d.in)+(d.out?' - '+gShow(d.out):''):'');
+        if(acs){if(!d.lb&&d.in)autoLb(e,d,di);const ns=d.st?d.st:(d.in?gShow(d.in)+(d.out?' - '+gShow(d.out):''):'');
           h+='<td class="c"><input '+A+' data-f="gns" list="r440Ns" value="'+esc(ns)+'" placeholder="no change"></td><td class="c lb"><input '+A+' data-f="glb" list="r440Lb" value="'+esc(d.lb||'')+'"></td><td class="c ot"><select '+A+' data-f="ot">'+['','1','2','3','4','5','6','7','8'].map(v=>'<option value="'+v+'"'+(String(d.ot||'')===v?' selected':'')+'>'+(v||'—')+'</option>').join('')+'</select></td>'}
         else{h+='<td class="c'+(d.st?' st':'')+'"><input '+A+' data-f="gin" list="r440In" value="'+esc(d.st?d.st:gShow(d.in))+'"></td><td class="c'+(d.st?' st':'')+'"><input '+A+' data-f="gout" list="r440Out" value="'+esc(d.st?'':gShow(d.out))+'"'+(d.st?' disabled':'')+'></td>'}});
       h+='</tr>'});
     return h+'</tbody></table></div>'}
+  /* R562: ACS LONG BREAK is AUTOMATIC = (TIME OUT − TIME IN) − 8 hours (e.g. 10:00 AM – 9:00 PM = 11 h − 8 h = 3).
+     When the NEW SCHED has only the new TIME IN, the TIME OUT of the ORIGINAL schedule of that day is used.
+     The Head may still type another LONG BREAK (e.g. shorter to make room for O.T.) — a typed value is never replaced. */
+  function lbFmt(m){return m%60===0?String(m/60):m%30===0&&m>60?String(m/60):m<60?':'+pad(m):String(+(m/60).toFixed(2))}
+  function autoLb(em,d,di){try{if(!ED||ED.kind!=='ACS'||!em||!d)return;if(d.lb&&!d.lbAuto)return;
+      const clr=()=>{if(d.lbAuto){d.lb='';d.lbAuto=false}};
+      if(d.st||!d.in){clr();return}let tout=d.out;
+      if(!tout){try{const r=window.getScheduleEntryForEmployeeDate&&window.getScheduleEntryForEmployeeDate({code:em.code},addD(ED.mon,di));if(r&&r.type==='TIME'&&r.out)tout=r.out}catch(_){}}
+      if(!tout){clr();return}const mm=x=>+String(x).slice(0,2)*60+ +String(x).slice(3,5);let span=mm(tout)-mm(d.in);if(span<=0)span+=1440;const lb=span-480;
+      if(lb<=0||lb>720){clr();return}d.lb=lbFmt(lb);d.lbAuto=true}catch(_){}}
   function gridChange(t){const em=ED.L.emps[+t.dataset.e],d=em.days[+t.dataset.d],f=t.dataset.f,v=t.value;
     if(f==='gin'){if(!String(v).trim()){d.st='';d.in='';d.out='';return true}const tm=gTime(v);if(tm){d.st='';d.in=tm;if(d.out)d.out=gFixOut(d.in,d.out);return true}d.st=gStatus(v);d.in='';d.out='';return true}
     if(f==='gout'){if(!String(v).trim()){d.out='';return true}const tm=gTime(v);if(!tm){alert('OUT must be a time, e.g. 9 or 9:00 PM.');return true}d.st='';d.out=gFixOut(d.in,tm);return true}
-    if(f==='gns'){const s=String(v).trim();if(!s){d.st='';d.in='';d.out='';return true}const p=s.split(/\s*[-–—]\s*/);
-      if(p.length>=2&&gTime(p[0])&&gTime(p[1])){d.st='';d.in=gTime(p[0]);d.out=gFixOut(d.in,gTime(p[1]));return true}
-      if(gTime(s)){d.st='';d.in=gTime(s);d.out='';return true}d.st=gStatus(s);d.in='';d.out='';return true}
-    if(f==='glb'){const s=String(v).trim();if(s&&!/^(\d+(\.\d+)?|:\s*\d{1,2}|\d{1,2}:\d{2}|\d+\s*(M|MIN|MINS|MINUTES|H|HR|HRS|HOURS?))$/i.test(s)){alert('LONG BREAK: hours like 1, 1.5, 3, 4 — or :30 for 30 minutes.');t.value=d.lb||'';return false}d.lb=s;return true}
+    if(f==='gns'){const di=+t.dataset.d;const s=String(v).trim();if(!s){d.st='';d.in='';d.out='';autoLb(em,d,di);return true}const p=s.split(/\s*(?:[-–—]|\bTO\b)\s*/i);   /* R562: "10:00 AM TO 9:00 PM" too */
+      if(p.length>=2&&gTime(p[0])&&gTime(p[1])){d.st='';d.in=gTime(p[0]);d.out=gFixOut(d.in,gTime(p[1]));autoLb(em,d,di);return true}
+      if(gTime(s)){d.st='';d.in=gTime(s);d.out='';autoLb(em,d,di);return true}d.st=gStatus(s);d.in='';d.out='';autoLb(em,d,di);return true}
+    if(f==='glb'){const s=String(v).trim();if(s&&!/^(\d+(\.\d+)?|:\s*\d{1,2}|\d{1,2}:\d{2}|\d+\s*(M|MIN|MINS|MINUTES|H|HR|HRS|HOURS?))$/i.test(s)){alert('LONG BREAK: hours like 1, 1.5, 3, 4 — or :30 for 30 minutes.');t.value=d.lb||'';return false}d.lb=s;d.lbAuto=false;if(!s)autoLb(em,d,+t.dataset.d);return true}   /* R562: a typed LONG BREAK is kept; blank = automatic again */
     return false}
   /* R440: update ONE row in place (no redraw) so the cell the Head tapped next keeps the focus */
   function gridRow(ei){const el=document.getElementById('r399Ed');if(!el||!ED)return;const em=ED.L.emps[ei];if(!em)return;
@@ -35360,13 +35380,13 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
   function edDraw(){const el=document.getElementById('r399Ed');if(!el||!ED)return;const L=ED.L;const sc=el.querySelector('.ed-b');const top=sc?sc.scrollTop:0;const left=sc?sc.scrollLeft:0;if(!ED.view)ED.view='grid';const grid=ED.view==='grid';
     const inc=ED.kind==='ORIG'?L.emps.filter(e=>realE(e)&&!empDone(e,'ORIG')).length:0;
     el.innerHTML='<div class="ed'+(grid?' wide':'')+'"><div class="ed-h"><b>📝 '+(ED.kind==='ACS'?'ACS — APPROVED O.T. & CHANGE OF SCHEDULE':'WEEKLY SCHEDULE (ORIGINAL)')+'</b><small>'+esc(bName(ED.b))+' • '+esc(ED.dept)+' • '+esc(fmtWk(ED.mon))+' • '+L.emps.filter(e=>!e.isNew).length+' employees + '+NEW_N+' rows for NEW employees</small><div class="r446-top"><button type="button" class="r399-btn ok" data-act="submit">📤 SUBMIT</button><button type="button" class="r399-btn l" data-act="draft">💾 SAVE DRAFT</button><button type="button" class="r399-btn l" data-act="close">✕ CLOSE</button></div></div>'+
-      '<div class="ed-b"><div class="r440-v"><button type="button" class="r399-btn'+(grid?'':' l')+'" data-view="grid">▦ TABLE (like the Excel form)</button><button type="button" class="r399-btn'+(grid?' l':'')+'" data-view="card">☰ ONE BY ONE</button></div><div class="r399-n">'+(grid?(ED.kind==='ACS'?'Same as the ACS Excel form. NEW SCHED: the new time (e.g. <b>10:00 AM</b> or <b>10 - 9</b>), or DAY OFF / LEAVE — blank = no change. <b>LONG BREAK</b>: hours (1, 1.5, 3, 4) or <b>:30</b> — write it EVERY working day. <b>APRVD O.T.</b>: whole hours. Swipe sideways to see all days.':'Same as the Excel form. Type the time like in Excel: <b>8</b>, <b>8:30</b>, <b>11</b> (IN) and <b>9</b> (OUT = 9:00 PM), or DAY OFF / LEAVE / the BRANCH (roving). ⇉ copies Monday to the other days. Swipe sideways to see all days.')+'</div>'+holBox(Object.values(ED.hol||{}))+gridHtml()+'</div>':(ED.kind==='ACS'?'Fill ONLY the changed days (new TIME, or DAY OFF / LEAVE) and the APPROVED O.T. in whole hours. Leave "no change" for the rest. You can 💾 SAVE DRAFT and add more days during the week — SUBMIT TO HR on the cut-off (10th / 25th).':'Choose TIME and put the time IN and OUT for every day, or DAY OFF / LEAVE. Tap a name to open it.')+'</div>'+holBox(Object.values(ED.hol||{}))+L.emps.map((e,i)=>empHtml(e,i)).join('')+'</div>')+
+      '<div class="ed-b"><div class="r440-v"><button type="button" class="r399-btn'+(grid?'':' l')+'" data-view="grid">▦ TABLE (like the Excel form)</button><button type="button" class="r399-btn'+(grid?' l':'')+'" data-view="card">☰ ONE BY ONE</button></div><div class="r399-n">'+(grid?(ED.kind==='ACS'?'Same as the ACS Excel form. NEW SCHED: the new time (e.g. <b>10:00 AM TO 9:00 PM</b>, <b>10:00 AM - 9:00 PM</b>, or only the new TIME IN <b>10:00 AM</b>), or DAY OFF / LEAVE — blank = no change. <b>LONG BREAK</b>: <b>AUTOMATIC</b> = schedule hours − 8 (10:00 AM – 9:00 PM → 3). Change it only if the Head 1 allowed a different break. <b>APRVD O.T.</b>: whole hours. Swipe sideways to see all days.':'Same as the Excel form. Type the time like in Excel: <b>8</b>, <b>8:30</b>, <b>11</b> (IN) and <b>9</b> (OUT = 9:00 PM), or DAY OFF / LEAVE / the BRANCH (roving). ⇉ copies Monday to the other days. Swipe sideways to see all days.')+'</div>'+holBox(Object.values(ED.hol||{}))+gridHtml()+'</div>':(ED.kind==='ACS'?'Fill ONLY the changed days (new TIME, or DAY OFF / LEAVE) and the APPROVED O.T. in whole hours. Leave "no change" for the rest. You can 💾 SAVE DRAFT and add more days during the week — SUBMIT TO HR every SUNDAY and on the cut-off (10th / 25th). LONG BREAK fills itself (schedule hours − 8).':'Choose TIME and put the time IN and OUT for every day, or DAY OFF / LEAVE. Tap a name to open it.')+'</div>'+holBox(Object.values(ED.hol||{}))+L.emps.map((e,i)=>empHtml(e,i)).join('')+'</div>')+
       '<div class="ed-f">'+(inc?'<div class="warn">⚠ '+inc+' employee(s) still incomplete.</div>':'')+'<button type="button" class="r399-btn ok" data-act="submit">📤 SUBMIT TO HR</button><button type="button" class="r399-btn l" data-act="draft">💾 SAVE DRAFT</button><button type="button" class="r399-btn l" data-act="close">✕ CLOSE</button></div></div>';
     const nb=el.querySelector('.ed-b');if(nb){nb.scrollTop=top;nb.scrollLeft=left}}
   function edChange(e){const t=e.target;if(!ED||!t.dataset||t.dataset.e===undefined)return;
     if(t.dataset.f==='nname'||t.dataset.f==='npos'){const em=ED.L.emps[+t.dataset.e];if(em&&em.isNew){if(t.dataset.f==='nname')em.name=U(t.value);else em.pos=U(t.value)}if(e.type==='change'){if(ED.view==='grid')gridRow(+t.dataset.e);else edDraw()}return}   /* R473 */if(/^g/.test(t.dataset.f||'')){if(e.type==='change'&&gridChange(t))gridRow(+t.dataset.e);return}const em=ED.L.emps[+t.dataset.e],d=em.days[+t.dataset.d],f=t.dataset.f;
-    if(f==='st'){if(t.value==='TIME'){d.st='';if(!d.in&&!d.out){const prev=em.days.slice(0,+t.dataset.d).reverse().find(x=>x.in&&x.out);if(prev){d.in=prev.in;d.out=prev.out}}if(!d.in)d.in='08:00';if(!d.out)d.out='17:00'}else if(t.value===''){d.st='';d.in='';d.out=''}else{d.st=t.value;d.in='';d.out=''}if(e.type==='change')edDraw()}
-    else if(f==='in'||f==='out'){d[f]=t.value;d.st=''}
+    if(f==='st'){if(t.value==='TIME'){d.st='';if(!d.in&&!d.out){const prev=em.days.slice(0,+t.dataset.d).reverse().find(x=>x.in&&x.out);if(prev){d.in=prev.in;d.out=prev.out}}if(!d.in)d.in='08:00';if(!d.out)d.out='17:00'}else if(t.value===''){d.st='';d.in='';d.out=''}else{d.st=t.value;d.in='';d.out=''}autoLb(em,d,+t.dataset.d);if(e.type==='change')edDraw()}
+    else if(f==='in'||f==='out'){d[f]=t.value;d.st='';autoLb(em,d,+t.dataset.d);if(e.type==='change'){const lbi=document.querySelector('#r399Ed [data-e="'+t.dataset.e+'"][data-d="'+t.dataset.d+'"][data-f="glb"]');if(lbi)lbi.value=d.lb||''}}
     else if(f==='ot'){d.ot=t.value;if(e.type==='change')edDraw()}}
   function edClick(e){const t=e.target;if(!t.closest||!ED)return;
     const vw=t.closest('[data-view]');if(vw){ED.view=vw.dataset.view;edDraw();return}
@@ -37398,9 +37418,9 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
       (x.weeklyBlocks||[]).forEach(w=>(w.dateCols||[]).forEach(c=>{if(!c||!c.date)return;[b+'|'+d+'|'+c.date,b+'||'+c.date].forEach(k=>IDX.set(k,true))}));
       (x.rowData||[]).forEach(r=>{let dk='';try{dk=excelDateToISO(r.DATE)}catch(e){}if(dk){IDX.set(b+'|'+d+'|'+dk,true);IDX.set(b+'||'+dk,true)}})});
     return IDX}
-  /* R551: the ACS of a day is DUE on the Saturday of that week, or on the CUT-OFF day (10th / 25th) if that comes first.
+  /* R551 → R562: the ACS of a day is DUE on the SUNDAY of that week (Mon–Sun), or on the CUT-OFF day (10th / 25th) if that comes first.
      After the due day ends with NO ACS, LATE / UNDERTIME are counted from the ORIGINAL schedule (the schedule maker missed the ACS). */
-  function dueEnd(dk){const [y,m,d]=dk.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d));const sat=new Date(dt);sat.setUTCDate(d+((6-dt.getUTCDay()+7)%7));
+  function dueEnd(dk){const [y,m,d]=dk.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d));const sat=new Date(dt);sat.setUTCDate(d+((7-dt.getUTCDay())%7));   /* R562: Sunday of the Mon–Sun week */
     let cut;if(d<=10)cut=new Date(Date.UTC(y,m-1,10));else if(d<=25)cut=new Date(Date.UTC(y,m-1,25));else cut=new Date(Date.UTC(y,m,10));
     const due=sat<cut?sat:cut;return due.getTime()+24*3600000-8*3600000}   /* end of that day, Asia/Manila */
   function hasAcs(emp,dk){const ix=index();const b=brOf(emp),d=deptOf(emp);if(!b)return true;
