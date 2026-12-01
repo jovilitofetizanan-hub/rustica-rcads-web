@@ -320,7 +320,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R559 201 FILES REMOVED (PAYROLL PASSWORD KEPT)</title>
+<title>Rustica RCADS App — R561 APPROVERS SEE GUARD TIME OUT (CLOUD CHECK EVERY MINUTE)</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -25016,7 +25016,7 @@ body.r162-has-nav{padding-bottom:78px!important}
   }
   function mainHtml(){
     const bo=branchList().map(b=>'<option value="'+esc(b.code)+'">'+esc(b.name)+'</option>').join('');
-    return '<div class="r173-top"><span class="r173-ok">🔓 UNLOCKED</span><button type="button" class="r160-mini light" id="r173Refresh">↻ REFRESH</button><button type="button" class="r160-mini light" id="r173ChangePass">CHANGE 201 PASSWORD</button><button type="button" class="r160-mini red" id="r173Lock">LOCK</button></div>'
+    return '<div class="r173-top"><span class="r173-ok">🔓 UNLOCKED</span><button type="button" class="r160-mini light" id="r173Refresh">↻ REFRESH</button><button type="button" class="r160-mini light" id="r173ChangePass">CHANGE PASSWORD</button><button type="button" class="r160-mini red" id="r173Lock">LOCK</button></div>'
       +'<div id="r173Summary" class="r173-summary"></div>'+'<div id="r174Usage" class="r174-usage"></div>'+'<details class="r174-set" id="r174Set"><summary>⚙ EMPLOYEE ACCESS TO OWN 201 (PIN sync • HR-only documents)</summary><div id="r174SetBody"></div></details>'
       +'<div class="r167-find"><label>SEARCH BY RUSTICA ID NO. OR EMPCODE</label><div class="r167-row"><input id="r173Find" placeholder="e.g. RUST-034 or SRF-EMP10"><button type="button" class="r160-mini" id="r173FindBtn">SEARCH</button></div></div>'
       +'<div class="r160-hr-bar"><label>BRANCH <select id="r173Branch">'+bo+'</select></label><label>FILTER <select id="r173Filter"><option value="">All</option><option value="INC">Incomplete requirements</option><option value="OK">Complete</option><option value="NONE">No 201 file</option><option value="ENDING">⏰ Contract ending (≤5 days)</option><option value="ENDED">⛔ Contract ended</option><option value="NOINFO">📅 No Date hired / Contract</option></select></label></div>'
@@ -37418,7 +37418,8 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
 #r556Card .r556-note{display:block;font-size:12px;color:#5b3519;margin-top:8px;line-height:1.4}
 </style>
 <script id="rcadsR556Script">
-/* R557: faster approver scan — location fetched once when SCAN is pressed and reused 2 min; lighter 3-second check.
+/* R561: approver phones check the cloud every 60 s while a Guard shows ON DUTY + ↻ CHECK GUARD NOW button.
+   R557: faster approver scan — location fetched once when SCAN is pressed and reused 2 min; lighter 3-second check.
    R556 — NO GUARD ON DUTY → APPROVERS SCAN TIME IN / TIME OUT (Nov 30, 2026)
    • Who: every approver who may do BREAK OUT / IN — Kitchen: Deputy Chef, Asst. Deputy Chefs; Dining: Managers,
      Asst. Manager, Supervisor / Trainee Supervisor (Dining Head 1), Captain Waiter. All 5 branches.
@@ -37483,7 +37484,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     const other=document.getElementById('r181GuardRes');if(other&&other!==mine)other.id=HOLD;mine.id='r181GuardRes'}
   function releaseRes(){const mine=document.querySelector('#r556Card .r181-result');if(mine&&mine.id==='r181GuardRes')mine.id='r556Res';const h=document.getElementById(HOLD);if(h&&!document.getElementById('r181GuardRes'))h.id='r181GuardRes'}
   function cardHtml(a,b,duty){
-    if(duty.length)return '<div class="r181-h">🛂 TIME IN / TIME OUT</div><div class="r556-off">🛡 '+esc(duty.map(x=>x.guard).join(', '))+' is ON DUTY at '+esc(bName(b))+'. TIME IN / OUT is done by the Guard.<br><small>This button opens only when NO guard is on duty.</small></div>';
+    if(duty.length)return '<div class="r181-h">🛂 TIME IN / TIME OUT</div><div class="r556-off">🛡 '+esc(duty.map(x=>x.guard).join(', '))+' is ON DUTY at '+esc(bName(b))+'. TIME IN / OUT is done by the Guard.<br><small>This button opens only when NO guard is on duty. The phone checks the cloud every minute.</small></div><button type="button" class="r181-big" style="margin-top:8px;background:#5b3519" data-r556-refresh>↻ CHECK GUARD NOW</button><div class="r556-note" data-r556-rmsg></div>';
     return '<div class="r181-h">🛂 NO GUARD ON DUTY — TIME IN / TIME OUT</div><div class="r181-sub">'+esc(a.label)+' • '+esc(bName(b))+'</div>'
       +'<button type="button" class="r181-big r556" data-r556-scan>📷 SCAN THE EMPLOYEE’S QR (TIME IN / OUT)</button><div id="r556Res" class="r181-result"></div>'
       +'<small class="r556-note">• For approvers only, while NO guard is on duty. Once a Guard TIMES IN (Table QR), this closes by itself.<br>• You may scan Kitchen and Dining staff and other approvers — <b>not your own QR</b>. Another approver scans you.<br>• Location ON, within '+RADIUS+' m of the branch (kitchen / dining is OK).</small>'}
@@ -37501,7 +37502,19 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
       releaseRes();c.dataset.k=key;c.innerHTML=cardHtml(a,b,duty);if(kept){const r=c.querySelector('.r181-result');if(r)r.innerHTML=kept}}
     if(MODE)claimRes();
   }
-  setInterval(()=>{try{mount()}catch(e){console.warn('R556',e)}},3000);
+  /* R561: an approver phone did not get the Guard's TIME OUT (it only pulled the cloud at login / scan).
+     While the card says a Guard is ON DUTY, the phone now checks the cloud every 60 seconds (only while the app is open). */
+  let lastPull=0,pulling=false;
+  async function pull(force){
+    if(pulling||!navigator.onLine||typeof window.rcadsCloudPullMerge!=='function')return false;
+    if(!force&&(document.visibilityState==='hidden'||Date.now()-lastPull<60000))return false;
+    pulling=true;lastPull=Date.now();
+    try{await Promise.race([window.rcadsCloudPullMerge(),new Promise(r=>setTimeout(r,10000))]);DC={};return true}catch(e){return false}finally{pulling=false}}
+  function autoPull(){const c=document.getElementById('r556Card');if(!c||!c.querySelector('[data-r556-refresh]'))return;pull(false).then(ok=>{if(ok)try{mount()}catch(e){}})}
+  setInterval(()=>{try{mount();autoPull()}catch(e){console.warn('R556',e)}},3000);
+  document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||!t.closest('[data-r556-refresh]'))return;
+    const m=document.querySelector('[data-r556-rmsg]');if(m)m.textContent='Checking the cloud…';
+    pull(true).then(ok=>{DC={};try{mount()}catch(x){}const m2=document.querySelector('[data-r556-rmsg]');if(m2)m2.textContent=ok?'✓ Checked — the Guard is still ON DUTY in the records.':'Could not reach the cloud — check the internet and try again.'})});
   document.addEventListener('click',e=>{
     const t=e.target;if(!t||!t.closest)return;
     if(t.closest('#r556Card')&&MODE)MODE.until=Date.now()+MODE_MS;   /* any tap in the card keeps the approver mode open */
@@ -37521,6 +37534,8 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
 [data-r177-go="r173HrSection"].r177-kpi,[data-r178-sec="r173HrSection"].r178-kpi,
 #r173HrSection #r173Summary,#r173HrSection .r167-find,#r173HrSection .r160-hr-bar,#r173HrSection .r160-hr-grid,
 #r173HrSection .r174-hid,#r173HrSection #r174SaveHidden,#r173HrSection .r559-hide,#r173HrSection details.r173-help{display:none!important}
+/* R560: HR Assistant 201 access card, gov't numbers list (201), and the '201 files' line under the database bar */
+#r330Card,#r329Hr,#r329Hra,#r173HrSection .r174-utext span{display:none!important}
 </style>
 <script id="rcadsR559Script">
 /* R559 — 201 FILES REMOVED (Dec 1, 2026). Jovi does not use 201 (nothing was uploaded).
