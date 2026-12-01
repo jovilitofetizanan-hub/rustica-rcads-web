@@ -320,7 +320,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R563 LAST WEEK'S SCHEDULE CAN STILL BE FILLED (ALL DEPARTMENTS)</title>
+<title>Rustica RCADS App — R564 SCHEDULE MAKER + DTR LOG MAKER KEEPS FILL SCHEDULE (ROSA MERCADO)</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -35863,7 +35863,13 @@ body.r373-doclocked #employeeSimplePanel [data-r159-doc],body.r373-doclocked #em
   window.rcadsR420={mine,load};
   /* the person's app: 📝 FILL like the Head 1 (forms only) */
   function wrapWho(){const R=window.rcadsR264;if(!R||typeof R.who!=='function'||R.who._r420)return;const o=R.who;
-    const w=function(){const r=o.apply(this,arguments);if(r)return r;let e=null;try{e=currentEmployee}catch(_){}if(!e||!e.code)return null;const s=mine(e.code);if(!s)return null;
+    const w=function(){const r=o.apply(this,arguments);
+      /* R564: a SCHEDULE MAKER who is ALSO a DTR Summary Log maker (e.g. Ms. Rosa Mercado SRF-EMP14) keeps 📝 FILL SCHEDULE / ACS —
+         before, the DTR Summary Log role came first and the schedule forms were dropped. */
+      if(r){try{if(r.kind!=='MGR'){const s0=mine(r.e&&r.e.code||(typeof currentEmployee!=='undefined'&&currentEmployee&&currentEmployee.code)||'');
+          if(s0&&!(r.forms||[]).includes(s0.d)){const br=(r.branches||[]).includes(s0.b)?r.branches.slice():[s0.b].concat(r.branches||[]);
+            return Object.assign({},r,{forms:(r.forms||[]).concat([s0.d]),branches:br,label:'SCHEDULE MAKER for '+s0.d+' HEAD 1 + '+(r.label||''),maker:true})}}}catch(_){}return r}
+      let e=null;try{e=currentEmployee}catch(_){}if(!e||!e.code)return null;const s=mine(e.code);if(!s)return null;
       const app=document.getElementById('rcadsR131ApproverApp'),shell=app&&app.querySelector('.r131-shell');const appr=shell&&document.body.classList.contains('approver-only-mode')&&getComputedStyle(app).display!=='none';
       const panel=document.getElementById('employeeSimplePanel');const host=appr?shell:(panel&&document.body.classList.contains('employee-simple-mode')?panel:null);if(!host)return null;
       return {kind:'HEAD',e,host,branches:[s.b],forms:[s.d],dtr:[],label:'SCHEDULE MAKER for '+s.d+' HEAD 1',maker:true}};
