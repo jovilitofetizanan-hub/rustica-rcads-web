@@ -320,7 +320,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R562 3-WEEK SCHEDULE VIEW + WEEKLY ACS + AUTOMATIC LONG BREAK</title>
+<title>Rustica RCADS App — R563 LAST WEEK'S SCHEDULE CAN STILL BE FILLED (ALL DEPARTMENTS)</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -35115,10 +35115,11 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
       /* R485: ORIGINAL SCHEDULE — every week from THIS week to NEXT week (+ any later week HR sent), one after the other, none skipped.
          A week without its own RCPS form uses the newest form as the template (dates changed to that week). Finished weeks are hidden. */
       {const fl=HD.filled[b]||{};const nm=nextMon(),tm=addD(nm,-7);const tpl=forms.filter(x=>x.kind==='SCHEDULE').sort((a,z)=>String(z.from).localeCompare(String(a.from)))[0];
-        const ws=[...new Set(forms.filter(x=>x.kind==='SCHEDULE').map(x=>String(x.from).slice(0,10)).concat([tm,nm]))].filter(m=>addD(m,6)>=c.t).sort();
+        const lw=addD(tm,-7),hrLate=true;   /* R563: everyone who fills schedules (HR, Kitchen / Dining Head 1, schedule makers, Manager) may still fill / fix LAST WEEK (late) */
+        const ws=[...new Set(forms.filter(x=>x.kind==='SCHEDULE').map(x=>String(x.from).slice(0,10)).concat(hrLate?[lw,tm,nm]:[tm,nm]))].filter(m=>addD(m,6)>=c.t||(hrLate&&m===lw)).sort();
         if(!tpl)rows.push({wait:true,dept,mon:nm,kind:'ORIG',label:'ORIGINAL SCHEDULE',why:'⏳ no schedule form in RCADS yet — HR: press 📥 GET LATEST FROM RCPS once'});
         else ws.forEach(m=>{const f=sched(m)||tpl;const done=fl[m+'|'+dept+'|ORIG'];const due=addD(m,-1);
-          rows.push({f,mon:m,kind:'ORIG',dept,label:'ORIGINAL SCHEDULE',done,c,tpl:f===tpl&&!sched(m),due:done?'':(c.t>due?'📝 this week — please fill and send it now':c.t===due?'🔴 DUE TODAY ('+fmtDay(due)+')':'🔴 send back by '+fmtDay(due))})})}
+          rows.push({f,mon:m,kind:'ORIG',dept,label:'ORIGINAL SCHEDULE'+(m===lw?' • LAST WEEK':m===tm?' • THIS WEEK':m===nm?' • NEXT WEEK':''),done,c,tpl:f===tpl&&!sched(m),due:done?'':(addD(m,6)<c.t?(w.kind==='HR'?'⚠ LAST WEEK — late, fill it now (approved at once)':'⚠ LAST WEEK — late: fill it now and send it to HR for approval'):c.t>due?'📝 this week — please fill and send it now':c.t===due?'🔴 DUE TODAY ('+fmtDay(due)+')':'🔴 send back by '+fmtDay(due))})})}
       // ACS: the weeks of the PREVIOUS cut-off that are still missing (LATE), then the weeks of THIS cut-off
       [[prev,true],[cur,false]].forEach(([cut,onlyMissing])=>acsWeeks(cut).forEach(mon=>{
         if(mon>c.t||mon<ACS_START)return;const fa=sched(mon)||forms.filter(x=>x.kind==='SCHEDULE').sort((a,z)=>String(z.from).localeCompare(String(a.from)))[0];   /* R485: no week skipped — newest form as template */const rec=(HD.filled[b]||{})[mon+'|'+dept+'|ACS'];const st=acsState(rec,mon,cut);
