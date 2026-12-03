@@ -320,7 +320,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R564 SCHEDULE MAKER + DTR LOG MAKER KEEPS FILL SCHEDULE (ROSA MERCADO)</title>
+<title>Rustica RCADS App — R568 HR ➕ ADD NEW EMPLOYEE (ANY DEPT) • HR-UPLOADED SCHEDULE SHOWS AS DONE</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -30002,7 +30002,7 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
 /* R234 — the version is shown on every phone: at the bottom of the PIN / QR screen and in the ⚙ menu */
 (function(){
   'use strict';
-  function ver(){const t=String(document.title||'');const i=t.indexOf('—');return (i>=0?t.slice(i+1):t).trim()}
+  function ver(){const t=String(document.title||'');const i=t.indexOf('—');const r=(i>=0?t.slice(i+1):t).trim();const m=r.match(/^R\d+/);return m?m[0]:r} /* R565: employees, guards and menus see only the version number (e.g. RCADS R565) — no names or notes */
   setInterval(()=>{try{const v=ver();if(!v)return;
     const card=document.querySelector('#r160Gate .r160-card');if(card&&!card.querySelector('.r234-ver')){const d=document.createElement('div');d.className='r234-ver';d.textContent='RCADS '+v;card.appendChild(d)}
     document.querySelectorAll('.r162-menu').forEach(m=>{if(!m.querySelector('.r234-ver')){const d=document.createElement('div');d.className='r234-ver';d.textContent='RCADS '+v;m.appendChild(d)}});
@@ -34853,6 +34853,13 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
     }finally{try{if(keepBr)localStorage.setItem('rustica_central_current_branch_v1',keepBr)}catch(e){}apBusy=false}
   }
   setInterval(()=>{try{if(isHrDevice()&&Date.now()-FL.at>300000)loadFilled()}catch(e){}},60000);
+  /* R567: a Schedule / ACS that HR UPLOADED (📎 Excel sent by the branch, e.g. the Chef who cannot fill in RCADS) also counts here */
+  function upRec(b,d,kind,mon){try{const L=typeof rcadsGetScheduleLibrary==='function'?rcadsGetScheduleLibrary():[];const end=addD(mon,6);
+    const hit=L.filter(e=>{if(!e||e.branch!==b)return false;const c=U(e.category||'');const isAcs=/ACS/.test(c)||U(e.kind)==='ACS';
+      if(c.replace(/\s*ACS$/,'').trim()!==d)return false;if((kind==='ACS')!==isAcs)return false;if(/• AUTO$/i.test(String(e.uploadedBy||'')))return false;
+      return (e.weeklyBlocks||[]).some(k=>(k.dateCols||[]).some(x=>x&&x.date>=mon&&x.date<=end))});
+    return hit.sort((a,c)=>String(c.savedAt).localeCompare(String(a.savedAt)))[0]||null}catch(e){return null}}
+  function upHtml(d,u){return '<div class="r399-ok">✅ '+d+' <small style="font-weight:700">📎 Excel uploaded by HR</small><br><small>'+esc(fmtAt(u.savedAt))+' • '+esc(u.fileName||'')+'</small></div>'}
   function filledHtml(){
     if(FL.msg)return '<div class="r399-msg err">'+esc(FL.msg)+'</div>';
     if(!FL.rows)return '<div class="r399-n">Loading…</div>';
@@ -34863,14 +34870,15 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
     const weeks=acsWeeks(acsCut).filter(m=>m<=c.t&&m>=ACS_START);
     let h='<div class="r399-n" style="margin:0 0 4px"><b>ORIGINAL SCHEDULE</b>: sent <b>'+esc(fmtDay(c.sat))+'</b> • due back <b>'+esc(fmtDay(c.due))+'</b>. <b>ACS</b>: weekly — due every <b>Sunday</b>, and on the cut-off day (<b>'+esc(fmtDay(acsCut.to))+'</b>) for the days before it • cut-off <b>'+esc(cutLbl(acsCut))+'</b>.</div><table class="r399-t"><thead><tr><th>BRANCH</th>'+want.map(w=>'<th'+(w[0]===c.orig?' style="background:#fff3c4"':'')+'>'+(w[3]?'<span style="font-size:11px;letter-spacing:.5px">'+esc(w[3])+'</span><br>':'')+esc(w[2])+'<br><small>'+esc(fmtWk(w[0]))+'</small></th>').join('')+'<th>ACS • WEEKLY<br><small>cut-off '+esc(cutLbl(acsCut))+'</small></th></tr></thead><tbody>';
     branches().forEach(b=>{h+='<tr><td><b>'+esc(b.name)+'</b></td>'+want.map(w=>'<td'+(w[0]===c.orig?' style="background:#fffbe6"':'')+'>'+depts.map(d=>{const r=FL.rows.find(x=>x.branch===b.code&&x.dept===d&&x.kind===w[1]&&String(x.week).slice(0,10)===w[0]);
+      if(!r){const u=upRec(b.code,d,'ORIG',w[0]);if(u)return upHtml(d,u)}
       if(!r)return d==='ADMIN'?'':'<div class="r399-no">'+(w[0]<c.orig?'— NONE ':w[0]>c.orig?'⏳ ':c.sat<RULE_SAT?'— ':c.t>c.due?'⚠ LATE ':'🔴 ')+d+'</div>';if(isMgrEdit(r))return '<div class="r442-pend">✏ '+d+' — edited by the Manager, waiting for the Dining Head 1 to CONFIRM <button type="button" class="r399-btn l" data-r399-get="'+r.id+'">⬇ VIEW</button><br><small>'+esc(fmtAt(r.at))+'</small></div>';
         return isOk(r.id)?'<div class="r399-ok">✅ '+d+' <button type="button" class="r399-btn l" data-r399-get="'+r.id+'">⬇</button><br><small>'+esc(fmtAt(r.at))+(r.by?' • '+esc(r.by):'')+' • approved</small></div>'
         :'<div class="r442-pend">🟡 '+d+' — FOR APPROVAL <button type="button" class="r399-btn l" data-r399-get="'+r.id+'">⬇ VIEW</button><button type="button" class="r399-btn ok" data-r442-ok="'+r.id+'">✅ APPROVE</button><br><small>'+esc(fmtAt(r.at))+(r.by?' • '+esc(r.by):'')+'</small></div>'}).join('')+'</td>').join('')+
-      '<td>'+depts.map(d=>{const recs=weeks.map(m=>({m,r:FL.rows.find(x=>x.branch===b.code&&x.dept===d&&x.kind==='ACS'&&String(x.week).slice(0,10)===m)}));const ok=recs.filter(x=>acsState(x.r,x.m,acsCut)==='OK'&&isOk(x.r.id)).length;const pend=recs.filter(x=>x.r&&!isOk(x.r.id)&&!isMgrEdit(x.r));const mge=recs.filter(x=>x.r&&isMgrEdit(x.r));
-        if(d==='ADMIN'&&!recs.some(x=>x.r))return '';const all=ok===recs.length&&recs.length;
-        const notYet=recs.filter(x=>acsState(x.r,x.m,acsCut)!=='OK'),late=notYet.filter(x=>c.t>acsDue(x.m,acsCut));   /* R562: due per WEEK */
+      '<td>'+depts.map(d=>{const recs=weeks.map(m=>({m,r:FL.rows.find(x=>x.branch===b.code&&x.dept===d&&x.kind==='ACS'&&String(x.week).slice(0,10)===m)}));recs.forEach(x=>{if(!(x.r&&isOk(x.r.id)))x.u=upRec(b.code,d,'ACS',x.m)});const ok=recs.filter(x=>(acsState(x.r,x.m,acsCut)==='OK'&&isOk(x.r.id))||x.u).length;const pend=recs.filter(x=>x.r&&!isOk(x.r.id)&&!isMgrEdit(x.r));const mge=recs.filter(x=>x.r&&isMgrEdit(x.r));
+        if(d==='ADMIN'&&!recs.some(x=>x.r||x.u))return '';const all=ok===recs.length&&recs.length;
+        const notYet=recs.filter(x=>acsState(x.r,x.m,acsCut)!=='OK'&&!x.u),late=notYet.filter(x=>c.t>acsDue(x.m,acsCut));   /* R562: due per WEEK */
         const dueL=notYet.length?'<br><small>'+notYet.map(x=>{const du=acsDue(x.m,acsCut);return (c.t>du?'⚠ week '+esc(fmtD(x.m))+' was due '+esc(fmtD(du)):'week '+esc(fmtD(x.m))+' due '+esc(fmtD(du)))+(du===acsCut.to?' (cut-off)':'')}).join(' • ')+'</small>':'';
-        return '<div class="'+(all?'r399-ok':'r399-no')+'">'+(all?'✅ ':(late.length?'⚠ LATE ':'🔴 '))+d+' '+ok+'/'+recs.length+' '+recs.filter(x=>x.r).map(x=>'<button type="button" class="r399-btn l" title="'+esc(fmtWk(x.m))+'" data-r399-get="'+x.r.id+'">⬇ '+esc(fmtD(x.m))+'</button>').join(' ')+dueL+(mge.length?'<div class="r442-pend">✏ edited by the Manager — waiting for the Dining Head 1: '+mge.map(x=>esc(fmtD(x.m))).join(', ')+'</div>':'')+(pend.length?'<div class="r442-pend">🟡 FOR APPROVAL: '+pend.map(x=>'<button type="button" class="r399-btn ok" data-r442-ok="'+x.r.id+'">✅ APPROVE '+esc(fmtD(x.m))+'</button>').join(' ')+'</div>':'')+'</div>'}).join('')+'</td></tr>'});
+        return '<div class="'+(all?'r399-ok':'r399-no')+'">'+(all?'✅ ':(late.length?'⚠ LATE ':'🔴 '))+d+' '+ok+'/'+recs.length+' '+recs.filter(x=>x.r).map(x=>'<button type="button" class="r399-btn l" title="'+esc(fmtWk(x.m))+'" data-r399-get="'+x.r.id+'">⬇ '+esc(fmtD(x.m))+'</button>').join(' ')+(recs.some(x=>x.u)?'<br><small>📎 uploaded by HR: '+recs.filter(x=>x.u).map(x=>'week '+esc(fmtD(x.m))).join(', ')+'</small>':'')+dueL+(mge.length?'<div class="r442-pend">✏ edited by the Manager — waiting for the Dining Head 1: '+mge.map(x=>esc(fmtD(x.m))).join(', ')+'</div>':'')+(pend.length?'<div class="r442-pend">🟡 FOR APPROVAL: '+pend.map(x=>'<button type="button" class="r399-btn ok" data-r442-ok="'+x.r.id+'">✅ APPROVE '+esc(fmtD(x.m))+'</button>').join(' ')+'</div>':'')+'</div>'}).join('')+'</td></tr>'});
     h+='</tbody></table>';
     const others=FL.rows.filter(x=>!want.some(w=>String(x.week).slice(0,10)===w[0]&&x.kind===w[1])&&!(x.kind==='ACS'&&weeks.includes(String(x.week).slice(0,10))));
     if(others.length)h+='<div class="r399-n"><b>Other forms filled:</b> '+others.map(r=>esc(bName(r.branch))+' '+r.dept+' '+(r.kind==='ACS'?'ACS':'SCHEDULE')+' '+esc(fmtD(r.week))+' <button type="button" class="r399-btn l" data-r399-get="'+r.id+'">⬇</button>').join(' • ')+'</div>';
@@ -35859,7 +35867,7 @@ body.r373-doclocked #employeeSimplePanel [data-r159-doc],body.r373-doclocked #em
   function branches(){let s={};try{s=window.RUSTICA_BRANCHES||(typeof RUSTICA_BRANCHES!=='undefined'?RUSTICA_BRANCHES:{})}catch(e){}return Object.values(s||{}).filter(b=>b&&b.code)}
   function staff(b){try{return (window.rusticaManagerLoadBranchEmployeeMaster?.(b)||[]).filter(x=>x&&x.code)}catch(e){return []}}
   function dept(e){const d=U(e.dept||e.department||'');return /KITCH/.test(d)?'KITCHEN':/DIN/.test(d)?'DINING':d}
-  function mine(code){const m=load();for(const b of Object.keys(m)){const r=m[b]||{};for(const d of ['KITCHEN','DINING'])if(U(r[d])===U(code))return {b,d}}return null}
+  function mine(code){const m=load();for(const b of Object.keys(m)){const r=m[b]||{};for(const d of ['KITCHEN','DINING','ADMIN'])if(U(r[d])===U(code))return {b,d}}return null}   /* R566: + ADMIN SCHEDULE MAKER */
   window.rcadsR420={mine,load};
   /* the person's app: 📝 FILL like the Head 1 (forms only) */
   function wrapWho(){const R=window.rcadsR264;if(!R||typeof R.who!=='function'||R.who._r420)return;const o=R.who;
@@ -35876,14 +35884,14 @@ body.r373-doclocked #employeeSimplePanel [data-r159-doc],body.r373-doclocked #em
     w._r420=true;R.who=w}
   /* HR card */
   function html(){const m=load();
-    return '<div class="t">📝 SCHEDULE MAKER — who fills the Schedule + ACS for the Head 1</div><div class="s">Optional. Choose a staff (e.g. the <b>Inventory Clerk</b>) who fills the <b>ORIGINAL SCHEDULE</b> and <b>ACS</b> of that department in RCADS (☰ MORE → 📝 FILL). He / she has <b>no approvals and no DTR</b>. The Head 1 still sees it and can change it.</div><div class="g">'
+    return '<div class="t">📝 SCHEDULE MAKER — who fills the Schedule + ACS for the Head 1</div><div class="s">Optional. Choose a staff (e.g. the <b>Inventory Clerk</b>; for <b>ADMIN</b> any staff, e.g. the Office Clerk) who fills the <b>ORIGINAL SCHEDULE</b> and <b>ACS</b> of that department in RCADS (☰ MORE → 📝 FILL). He / she has <b>no approvals and no DTR</b>. The Head 1 still sees it and can change it.</div><div class="g">'
       +branches().map(b=>{const L=staff(b.code),r=m[b.code]||{};
-        return '<div class="b"><b>'+esc(b.name)+'</b>'+['KITCHEN','DINING'].map(d=>'<label>'+d+' SCHEDULE MAKER<select data-r420="'+esc(b.code)+'|'+d+'"><option value="">— none (Head 1 only) —</option>'
-          +L.filter(e=>dept(e)===d).map(e=>'<option value="'+esc(U(e.code))+'"'+(U(e.code)===U(r[d])?' selected':'')+'>'+esc(e.name)+' • '+esc(e.code)+(e.position?' • '+esc(e.position):'')+'</option>').join('')+'</select></label>').join('')+'</div>'}).join('')
+        return '<div class="b"><b>'+esc(b.name)+'</b>'+['KITCHEN','DINING','ADMIN'].map(d=>'<label>'+d+' SCHEDULE MAKER<select data-r420="'+esc(b.code)+'|'+d+'"><option value="">— none ('+(d==='ADMIN'?'HR only':'Head 1 only')+') —</option>'
+          +L.filter(e=>d==='ADMIN'||dept(e)===d).map(e=>'<option value="'+esc(U(e.code))+'"'+(U(e.code)===U(r[d])?' selected':'')+'>'+esc(e.name)+' • '+esc(e.code)+(e.position?' • '+esc(e.position):'')+'</option>').join('')+'</select></label>').join('')+'</div>'}).join('')
       +'</div>'+(m._at?'<div class="ok">✓ Saved '+esc(new Date(m._at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' — the phones get it after sync.</div>':'')}
   function mount(){const sec=document.getElementById('rcadsApproverAccessSection');if(!sec)return;let c=document.getElementById('r420Card');
     if(!c){c=document.createElement('div');c.id='r420Card';c.addEventListener('change',ev=>{const s=ev.target.closest&&ev.target.closest('[data-r420]');if(!s)return;const [b,d]=s.getAttribute('data-r420').split('|');const m=load();
-      if(s.value){for(const k of Object.keys(m)){if(k==='_at')continue;for(const dd of ['KITCHEN','DINING'])if(U((m[k]||{})[dd])===U(s.value)&&!(k===b&&dd===d))m[k][dd]=''}}   /* one person = one assignment */
+      if(s.value){for(const k of Object.keys(m)){if(k==='_at')continue;for(const dd of ['KITCHEN','DINING','ADMIN'])if(U((m[k]||{})[dd])===U(s.value)&&!(k===b&&dd===d))m[k][dd]=''}}   /* one person = one assignment */
       m[b]=Object.assign({},m[b]||{},{[d]:s.value});m._at=new Date().toISOString();save(m);c.dataset.h='';paint()})}
     const after=document.getElementById('r231Card');if(after&&after.parentElement===sec){if(after.nextElementSibling!==c)after.insertAdjacentElement('afterend',c)}else if(c.parentElement!==sec)sec.appendChild(c);paint()}
   function paint(){const c=document.getElementById('r420Card');if(!c||c.contains(document.activeElement))return;const h=html();if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}}
@@ -37586,6 +37594,64 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     try{await window.rcads201UnlockWith(p);if(m){m.className='r173-msg ok';m.textContent='✓ Unlocked'}}catch(e){if(m){m.className='r173-msg bad';m.textContent=e.message}}}
   document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#r559Unlock'))go()});
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='r559Pass')go()});
+})();
+</script>
+
+<style id="rcadsR568Css">#r568Card{margin:0 0 14px;padding:12px;border-radius:12px;border:2px solid #2f6b3a;background:#f4fbf3;color:#3d2615}
+#r568Card .t{font-weight:900;color:#2f6b3a;font-size:14px}#r568Card .s{font-size:11.5px;color:#6d5845;margin:3px 0 8px}
+#r568Card .g{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 10px;align-items:center}#r568Card label{font-weight:800;font-size:12px}
+#r568Card input,#r568Card select{width:100%;box-sizing:border-box;padding:7px 9px;border:1.5px solid #c9a46a;border-radius:8px;font-weight:700}
+#r568Card button{margin-top:10px;padding:9px 14px;border-radius:10px;border:0;background:#2f6b3a;color:#fff;font-weight:900;cursor:pointer}
+#r568Card .m{margin-top:8px;font-size:12px;font-weight:800}#r568Card .m.err{color:#a1281f}#r568Card .m.ok{color:#2f6b3a}</style>
+<script id="rcadsR568Script">
+/* R568 — HR: ➕ ADD NEW EMPLOYEE in RCADS (any department, e.g. a former Supervisor who re-applied → MANAGEMENT at once).
+   • HR → 📥 GET LATEST FROM RCPS → 👤 EMPLOYEE LIST FROM RCPS → ➕ ADD NEW EMPLOYEE.
+   • EMPCODE is given automatically: MANAGEMENT / KITCHEN / DINING → next EMP number of the branch (e.g. SRF-EMP50); EXTRA → next EXTRAEMP.
+   • Saved like a NEW employee from RCPS (rcads_r190_rcps_positions_v1, synced): he / she appears in the employee list, Schedule / ACS forms,
+     the DTR Summary Log of that department, and can get a SETUP CODE (🔐 Employee Personal QR). RCPS adds him / her from the DTR Summary Log;
+     HR then sets the salary in RCPS → Employee Master → Edit. */
+(function(){'use strict';
+  const KEY='rcads_r190_rcps_positions_v1';const U=c=>String(c||'').trim().toUpperCase();
+  const PFX={SAN_RAFAEL:'SRF',CABANATUAN:'CAB',SAN_JUAN:'SJ',ANGELES:'ANG',SAN_FERNANDO:'SF'};
+  function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+  function read(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&Array.isArray(v.rows)?v:{rows:[],log:[]}}catch(e){return {rows:[],log:[]}}}
+  function branches(){let s={};try{s=window.RUSTICA_BRANCHES||(typeof RUSTICA_BRANCHES!=='undefined'?RUSTICA_BRANCHES:{})}catch(e){}return Object.values(s||{}).filter(b=>b&&b.code)}
+  function allCodes(b){let c=[];try{c=(window.rusticaManagerLoadBranchEmployeeMaster?.(b)||[]).map(e=>U(e&&e.code))}catch(e){}
+    try{c=c.concat(read().rows.map(r=>U(r.code)),(read().rows.map(r=>U(r.oldCode))))}catch(e){}
+    try{c=c.concat(Object.keys(JSON.parse(localStorage.getItem('rcads_r170_separated_v1')||'{}')||{}).map(U))}catch(e){}
+    try{c=c.concat(Object.keys(localStorage).filter(k=>/^rustica_srf_local_attendance_/.test(k)).map(k=>U(k.slice(29))))}catch(e){}
+    return c.filter(Boolean)}
+  function nextCode(b,dept){const p=PFX[b]||'X';const ex=dept==='EXTRA';const re=new RegExp('^'+p+'-'+(ex?'EXTRAEMP':'EMP')+'(\\d+)$');let mx=0;
+    allCodes(b).forEach(c=>{const m=re.exec(c);if(m)mx=Math.max(mx,+m[1])});return p+'-'+(ex?'EXTRAEMP':'EMP')+String(mx+1).padStart(2,'0')}
+  let ST={b:'SAN_RAFAEL',d:'MANAGEMENT',msg:'',err:false};
+  function html(){const bo=branches().map(b=>'<option value="'+esc(b.code)+'"'+(b.code===ST.b?' selected':'')+'>'+esc(b.name)+'</option>').join('');
+    const dep=['MANAGEMENT','KITCHEN','DINING','EXTRA'].map(d=>'<option'+(d===ST.d?' selected':'')+'>'+d+'</option>').join('');
+    return '<div class="t">➕ ADD NEW EMPLOYEE (HR)</div><div class="s">For a new hire or someone who <b>re-applied</b>. Choose the department — <b>MANAGEMENT / KITCHEN / DINING</b> get the next <b>EMP</b> code, <b>EXTRA</b> the next <b>EXTRAEMP</b> code. After saving: give the <b>SETUP CODE</b> (🔐 Employee Personal QR). He / she comes to RCPS with the DTR Summary Log — set the <b>salary</b> in RCPS → Employee Master → Edit.</div>'
+      +'<div class="g"><label>Branch</label><select data-r568="b">'+bo+'</select><label>Department</label><select data-r568="d">'+dep+'</select>'
+      +'<label>Name</label><input data-r568="n" placeholder="SURNAME, FIRST NAME (e.g. DELA CRUZ, JUAN)"><label>Position</label><input data-r568="p" placeholder="e.g. SUPERVISOR">'
+      +'<label>Start date</label><input type="date" data-r568="s" value="'+new Date(Date.now()+8*36e5).toISOString().slice(0,10)+'"><label>EMPCODE</label><input data-r568="c" value="'+esc(nextCode(ST.b,ST.d))+'"></div>'
+      +'<button type="button" data-r568-save>➕ ADD EMPLOYEE</button>'+(ST.msg?'<div class="m'+(ST.err?' err':' ok')+'">'+ST.msg+'</div>':'')}
+  function save(c){const v=k=>(c.querySelector('[data-r568="'+k+'"]')||{}).value||'';
+    const b=v('b'),d=v('d'),name=v('n').trim().replace(/\s+/g,' ').toUpperCase(),pos=v('p').trim().toUpperCase(),st=v('s'),code=U(v('c'));
+    const err=m=>{ST.msg='⚠ '+m;ST.err=true;draw(true)};
+    if(!name||name.indexOf(',')<0)return err('Write the name as SURNAME, FIRST NAME.');if(!pos)return err('Write the position.');if(!code)return err('EMPCODE is empty.');
+    if(allCodes(b).includes(code))return err('EMPCODE '+esc(code)+' is already used — use '+esc(nextCode(b,d))+'.');
+    const nk=x=>U(x).replace(/[^A-Z]/g,'');let same=null;try{same=(window.rusticaManagerLoadBranchEmployeeMaster?.(b)||[]).find(e=>e&&nk(e.name)===nk(name))}catch(e){}
+    if(same&&!confirm(name+' is already in the list as '+same.code+'.\n\nAdd again with a NEW code '+code+' anyway (re-hire)?'))return;
+    if(!confirm('Add '+name+'\n'+code+' • '+d+' • '+pos+'\nBranch: '+b.replace(/_/g,' ')+' • starts '+st+'?\n\nThis syncs to all devices.'))return;
+    const D=read();D.rows=D.rows.filter(r=>U(r.code)!==code);
+    D.rows.push({kind:'NEW',branch:b,code,oldCode:'',oldName:'',name,dept:d==='EXTRA'?'EXTRA':d,position:pos,at:new Date().toISOString(),start:st,by:'HR (added in RCADS)'});
+    (D.log=D.log||[]).push({at:new Date().toISOString(),what:'R568 added '+code+' '+name});
+    try{localStorage.setItem(KEY,JSON.stringify(D));try{rcadsCloudFlushQueue()}catch(_){}}catch(e){return err('Could not save: '+esc(e.message))}
+    ST.msg='✓ Added <b>'+esc(name)+'</b> — '+esc(code)+' • '+esc(d)+'. Next: 🔐 Employee Personal QR → SETUP CODE. In RCPS set the monthly / daily salary after the DTR Summary Log is sent.';ST.err=false;draw(true)}
+  function draw(force){const c=document.getElementById('r568Card');if(!c)return;if(!force&&c.contains(document.activeElement))return;const h=html();if(force||c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}}
+  function mount(){const sec=document.getElementById('r190HrSection');if(!sec)return;let c=document.getElementById('r568Card');
+    if(!c){c=document.createElement('div');c.id='r568Card';
+      c.addEventListener('change',e=>{const k=e.target.getAttribute&&e.target.getAttribute('data-r568');if(k==='b'||k==='d'){ST[k]=e.target.value;ST.msg='';const cc=c.querySelector('[data-r568="c"]');if(cc)cc.value=nextCode(ST.b,ST.d)}});
+      c.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-r568-save]'))save(c)});
+      const pv=document.getElementById('r190Preview');const anchor=sec.querySelector('#r190Pick');(anchor&&anchor.parentElement===sec?sec.insertBefore(c,anchor):sec.insertBefore(c,sec.firstChild));draw(true)}}
+  window.rcadsR568={nextCode};
+  setInterval(()=>{try{mount()}catch(e){console.warn('R568',e)}},1500);
 })();
 </script>
 </body></html>
