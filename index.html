@@ -320,7 +320,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R570 PROMOTION TO MANAGEMENT FROM RCPS CHANGES THE DEPARTMENT • SEARCH ANY ORDER</title>
+<title>Rustica RCADS App — R571 PROMOTION OF TRANSFERRED EMPLOYEES (e.g. VIVIENNE) FROM RCPS • SEARCH ANY ORDER</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -27149,7 +27149,14 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
         const DN=x=>{const t=U(x);return /MAN|MGMT/.test(t)?'MANAGEMENT':/KIT/.test(t)?'KITCHEN':/DIN/.test(t)?'DINING':/EXTRA/.test(t)?'EXTRA':/ADM/.test(t)?'ADMIN':t}; const dchg=!!(r.dept&&f.emp.dept&&DN(r.dept)!==DN(f.emp.dept)); /* R570: promoted to MANAGEMENT etc. (same EMPCODE) */
         if(!r.position&&!dchg)return; if(nrm(f.emp.position)===nrm(r.position||f.emp.position)&&!dchg)return; return out.push({kind:'POS',r,b,code:U(f.emp.code),name:f.emp.name,dept:dchg?DN(r.dept):(f.emp.dept||r.dept),deptChg:dchg,old:(f.emp.position||'')+(dchg?' • '+(f.emp.dept||''):''),role:ROLE.test(U(f.emp.position))||ROLE.test(U(r.position))});
       }
-      if(inTransfers(r.code,r.name))return;
+      if(inTransfers(r.code,r.name)){ /* R571: a TRANSFERRED employee promoted later (e.g. Vivienne: San Fernando → Angeles, then Dining → MANAGEMENT SUPERVISOR) */
+        try{const DN2=x=>{const t=U(x);return /MAN|MGMT/.test(t)?'MANAGEMENT':/KIT/.test(t)?'KITCHEN':/DIN/.test(t)?'DINING':/EXTRA/.test(t)?'EXTRA':/ADM/.test(t)?'ADMIN':t};
+          const t=(window.rcadsR185?.live()||[]).filter(t=>t.type==='PERM'&&(U(t.newCode)===U(r.code)||sameName(t.name,r.name))).sort((a,c)=>String(a.start).localeCompare(String(c.start))).pop();
+          const ov0=overrides().get(U(r.code));const curD=(ov0&&ov0.kind==='POS'&&ov0.deptChg&&ov0.dept)||t.newDept||t.fromDept||'',curP=(ov0&&ov0.kind==='POS'&&ov0.position)||t.pos||'';
+          const dchg=!!(r.dept&&DN2(r.dept)!==DN2(curD));
+          if((r.position&&nrm(curP)!==nrm(r.position))||dchg)return out.push({kind:'POS',r,b,code:U(r.code),name:t.name||r.name,dept:dchg?DN2(r.dept):curD,deptChg:dchg,old:curP+(dchg?' • '+curD:''),role:ROLE.test(U(curP))||ROLE.test(U(r.position))});
+        }catch(_){}
+        return;}
       const other=branches().map(x=>x.code).filter(x=>x!==b).find(x=>findIn(x,r.code,r.name)&&findIn(x,r.code,r.name).how==='code');
       if(other)return out.push({kind:'CHECK',r,b,why:'EMPCODE already used in '+bName(other)+'. Not added.'});
       out.push({kind:'NEW',r,b,code:r.code,name:r.name,dept:r.dept,old:''});
@@ -37649,6 +37656,20 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
       const pv=document.getElementById('r190Preview');const anchor=sec.querySelector('#r190Pick');(anchor&&anchor.parentElement===sec?sec.insertBefore(c,anchor):sec.insertBefore(c,sec.firstChild));draw(true)}}
   window.rcadsR568={nextCode};
   setInterval(()=>{try{mount()}catch(e){console.warn('R568',e)}},1500);
+})();
+</script>
+
+<script id="rcadsR571Script">
+/* R571 — positions / department changes from RCPS also reach TRANSFERRED employees (their row is added by the transfer list, after R190). */
+(function(){'use strict';const U=c=>String(c||'').trim().toUpperCase();const KEY='rcads_r190_rcps_positions_v1';
+  const nk=x=>U(x).replace(/[^A-Z]/g,'');
+  function pos(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');const m=new Map();(d&&d.rows||[]).forEach(r=>{if(r&&r.kind==='POS'&&r.code)m.set(U(r.code),r)});return m}catch(e){return new Map()}}
+  function wrap(){const cur=window.rusticaManagerLoadBranchEmployeeMaster;if(typeof cur!=='function'||cur._r571)return;
+    const w=function(){let rows=[];try{rows=cur.apply(this,arguments)||[]}catch(e){rows=[]}const m=pos();if(!m.size)return rows;
+      return rows.map(x=>{const r=x&&x.transferIn&&m.get(U(x.code));if(!r)return x;const a=nk(x.name),c=nk(r.name);if(a&&c&&a.indexOf(c.slice(0,6))<0&&c.indexOf(a.slice(0,6))<0)return x;
+        return Object.assign({},x,r.position?{position:r.position}:{},r.deptChg&&r.dept?{dept:r.dept,department:r.dept}:{})})};
+    for(const k in cur)if(/^_r\d+$/.test(k))w[k]=cur[k];w._r571=true;window.rusticaManagerLoadBranchEmployeeMaster=w}
+  wrap();setInterval(wrap,1500);
 })();
 </script>
 </body></html>
