@@ -320,7 +320,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R568 HR ➕ ADD NEW EMPLOYEE (ANY DEPT) • HR-UPLOADED SCHEDULE SHOWS AS DONE</title>
+<title>Rustica RCADS App — R569 SEARCH NAME IN ANY ORDER • HR ➕ ADD NEW EMPLOYEE</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -23341,7 +23341,7 @@ html.r160-gate-open,html.r160-gate-open body{overflow:hidden}
   let homeSel=null,homeLink='',homeCode='',homeAt=0;
   function homeSearch(q){q=U(q);const out=[];if(q.length<2)return out;
     branchList().forEach(b=>{let l=[];try{l=(window.rusticaManagerLoadBranchEmployeeMaster?.(b.code)||[]).slice()}catch(e){}if(b.code==='SAN_RAFAEL'){try{const seen=new Set(l.map(x=>U(x.code)));Object.values(employees||{}).forEach(e=>{if(e&&!seen.has(U(e.code)))l.push(e)})}catch(e){}}
-      l.forEach(e=>{if(!e||!e.code||isSepCode(e.code))return;const s=U(e.code)+' '+U(e.name)+' '+U(rustId(e.code));if(s.includes(q))out.push({t:'E',code:U(e.code),name:e.name||e.code,branch:b.code,pos:e.position||''})});
+      l.forEach(e=>{if(!e||!e.code||isSepCode(e.code))return;const s=U(e.code)+' '+U(e.name).replace(/,/g,' ')+' '+U(rustId(e.code));const W=q.replace(/,/g,' ').split(/\s+/).filter(Boolean);if(s.includes(q)||W.every(w=>s.includes(w)))out.push({t:'E',code:U(e.code),name:e.name||e.code,branch:b.code,pos:e.position||''})});
       GSLOTS.forEach(([s,l])=>{const n=gName(b.code,s);if((n&&U(n).includes(q))||(q.length>=3&&'GUARD'.startsWith(q)))out.push({t:'G',slot:s,name:n||l,branch:b.code,pos:l})})});
     OWNER_KEYS.forEach(k=>{const n=ownerName(k);let role='';try{role=simpleHrAccounts[k].role||''}catch(e){}if(U(n).includes(q)||U(role).includes(q)||(q.length>=3&&('OWNER'.startsWith(q)||'BOSS'.startsWith(q)||'TOP MANAGEMENT'.startsWith(q))))out.unshift({t:'O',k,name:n,branch:'',pos:role||'Owner'})});
     return out.slice(0,12)}
@@ -23556,7 +23556,7 @@ html.r160-gate-open,html.r160-gate-open body{overflow:hidden}
   // HOME search: every guard of the roster
   function homeSearch(q){q=U(q);const out=[];if(q.length<2)return out;
     branchList().forEach(b=>{let l=[];try{l=(window.rusticaManagerLoadBranchEmployeeMaster?.(b.code)||[]).slice()}catch(e){}if(b.code==='SAN_RAFAEL'){try{const seen=new Set(l.map(x=>U(x.code)));Object.values(employees||{}).forEach(e=>{if(e&&!seen.has(U(e.code)))l.push(e)})}catch(e){}}
-      l.forEach(e=>{if(!e||!e.code||isSepCode(e.code))return;const s=U(e.code)+' '+U(e.name)+' '+U(rustId(e.code));if(s.includes(q))out.push({t:'E',code:U(e.code),name:e.name||e.code,branch:b.code,pos:e.position||''})});
+      l.forEach(e=>{if(!e||!e.code||isSepCode(e.code))return;const s=U(e.code)+' '+U(e.name).replace(/,/g,' ')+' '+U(rustId(e.code));const W=q.replace(/,/g,' ').split(/\s+/).filter(Boolean);if(s.includes(q)||W.every(w=>s.includes(w)))out.push({t:'E',code:U(e.code),name:e.name||e.code,branch:b.code,pos:e.position||''})});
       roster(b.code).filter(x=>x.status!=='BLOCKED'&&(x.status!=='EMPTY'||x.num<=2)).forEach(x=>{if((x.name&&U(x.name).includes(q))||(q.length>=3&&'GUARD'.startsWith(q))||U(gSlotLbl(x.slot))===q)out.push({t:'G',slot:x.slot,name:x.name||gSlotLbl(x.slot),branch:b.code,pos:gSlotLbl(x.slot)})})});
     OWNER_KEYS.forEach(k=>{const n=ownerName(k);let role='';try{role=simpleHrAccounts[k].role||''}catch(e){}if(U(n).includes(q)||U(role).includes(q)||(q.length>=3&&('OWNER'.startsWith(q)||'BOSS'.startsWith(q)||'TOP MANAGEMENT'.startsWith(q))))out.unshift({t:'O',k,name:n,branch:'',pos:role||'Owner'})});
     return out.slice(0,14)}
