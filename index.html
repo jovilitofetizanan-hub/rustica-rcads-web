@@ -320,7 +320,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R569 SEARCH NAME IN ANY ORDER • HR ➕ ADD NEW EMPLOYEE</title>
+<title>Rustica RCADS App — R570 PROMOTION TO MANAGEMENT FROM RCPS CHANGES THE DEPARTMENT • SEARCH ANY ORDER</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -27074,7 +27074,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     let added=new Set();try{Object.values(employees||{}).forEach(e=>{if(e&&e._r190)added.add(U(e.code))})}catch(e){}
     l=l.filter(x=>x&&!added.has(U(x.code)));
     if(b==='SAN_RAFAEL'){try{const seen=new Set(l.map(x=>U(x.code)));Object.values(employees||{}).forEach(e=>{if(e&&!e._r190&&!seen.has(U(e.code)))l.push({code:e.code,name:e.name,dept:e.dept,position:e.position})})}catch(e){}}
-    return l.filter(x=>x&&x.code).map(x=>{const o=origPos.get(U(x.code));return o!=null&&b==='SAN_RAFAEL'?Object.assign({},x,{position:o}):x});
+    return l.filter(x=>x&&x.code).map(x=>{const o=origPos.get(U(x.code));return o!=null&&b==='SAN_RAFAEL'?Object.assign({},x,typeof o==='object'?{position:o.p,dept:o.d||x.dept}:{position:o}):x});
   }
   function patchEmployees(){
     let E;try{E=employees}catch(e){return}if(!E)return;
@@ -27088,8 +27088,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
       const r=ov.get(U(e.code));
       if(r&&r.kind==='NAME'){if(!origName.has(U(e.code)))origName.set(U(e.code),{n:e.name,p:e.position||''});e.name=r.name;if(r.position)e.position=r.position;return}
       else if(origName.has(U(e.code))){const o=origName.get(U(e.code));e.name=o.n;e.position=o.p;origName.delete(U(e.code))}
-      if(r&&r.kind==='POS'&&sameName(e.name,r.name)){if(!origPos.has(U(e.code)))origPos.set(U(e.code),e.position||'');e.position=r.position}
-      else if(origPos.has(U(e.code))){e.position=origPos.get(U(e.code));origPos.delete(U(e.code))}
+      if(r&&r.kind==='POS'&&sameName(e.name,r.name)){if(!origPos.has(U(e.code)))origPos.set(U(e.code),{p:e.position||'',d:e.dept||''});if(r.position)e.position=r.position;if(r.deptChg&&r.dept)e.dept=r.dept} else if(origPos.has(U(e.code))){const o=origPos.get(U(e.code));e.position=(o&&typeof o==='object')?o.p:o;if(o&&o.d)e.dept=o.d;origPos.delete(U(e.code))}
     });
     ov.forEach(r=>{if(r.kind==='NEW'&&r.branch==='SAN_RAFAEL'&&!Object.values(E).some(e=>e&&U(e.code)===U(r.code)))E['r190_'+U(r.code)]={code:U(r.code),name:r.name,dept:r.dept,position:r.position,_r190:true}});
   }
@@ -27100,7 +27099,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
       let rows=[];try{rows=cur.apply(this,arguments)||[]}catch(e){rows=[]}
       const b=U(code),ov=overrides();if(!ov.size)return rows;
       const rg=regs();if(rg.size){regRid();rows=rows.map(x=>{const g=x&&rg.get(U(x.code));return g?Object.assign({},x,{code:U(g.code),dept:g.dept||x.dept,position:g.position||x.position}):x})}
-      rows=rows.map(x=>{const r=x&&ov.get(U(x.code));return r&&r.kind==='NAME'?Object.assign({},x,{name:r.name,position:r.position||x.position}):r&&r.kind==='POS'&&sameName(x.name,r.name)?Object.assign({},x,{position:r.position}):x});
+      rows=rows.map(x=>{const r=x&&ov.get(U(x.code));return r&&r.kind==='NAME'?Object.assign({},x,{name:r.name,position:r.position||x.position}):r&&r.kind==='POS'&&sameName(x.name,r.name)?Object.assign({},x,{position:r.position||x.position},r.deptChg&&r.dept?{dept:r.dept}:{}):x});
       ov.forEach(r=>{if(r.kind==='NEW'&&r.branch===b&&!rows.some(x=>x&&U(x.code)===U(r.code)))rows.push({code:U(r.code),name:r.name,dept:r.dept,position:r.position})});
       return rows;
     };
@@ -27147,9 +27146,8 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
           if(used)return out.push({kind:'CHECK',r,b,why:'New EMPCODE '+U(r.code)+' is already used in RCADS. Not changed.'});
           return out.push({kind:'REG',r,b,code:U(r.code),oldCode:U(f.emp.code),name:f.emp.name,dept:r.dept||f.emp.dept,old:U(f.emp.code)+' • '+(f.emp.dept||'')});
         }
-        if(!r.position)return;
-        if(nrm(f.emp.position)===nrm(r.position))return;
-        return out.push({kind:'POS',r,b,code:U(f.emp.code),name:f.emp.name,dept:f.emp.dept||r.dept,old:f.emp.position||'',role:ROLE.test(U(f.emp.position))||ROLE.test(U(r.position))});
+        const DN=x=>{const t=U(x);return /MAN|MGMT/.test(t)?'MANAGEMENT':/KIT/.test(t)?'KITCHEN':/DIN/.test(t)?'DINING':/EXTRA/.test(t)?'EXTRA':/ADM/.test(t)?'ADMIN':t}; const dchg=!!(r.dept&&f.emp.dept&&DN(r.dept)!==DN(f.emp.dept)); /* R570: promoted to MANAGEMENT etc. (same EMPCODE) */
+        if(!r.position&&!dchg)return; if(nrm(f.emp.position)===nrm(r.position||f.emp.position)&&!dchg)return; return out.push({kind:'POS',r,b,code:U(f.emp.code),name:f.emp.name,dept:dchg?DN(r.dept):(f.emp.dept||r.dept),deptChg:dchg,old:(f.emp.position||'')+(dchg?' • '+(f.emp.dept||''):''),role:ROLE.test(U(f.emp.position))||ROLE.test(U(r.position))});
       }
       if(inTransfers(r.code,r.name))return;
       const other=branches().map(x=>x.code).filter(x=>x!==b).find(x=>findIn(x,r.code,r.name)&&findIn(x,r.code,r.name).how==='code');
@@ -27198,8 +27196,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     const np=pick.filter(x=>x.kind==='POS').length,nn=pick.filter(x=>x.kind==='NEW').length,nr=pick.filter(x=>x.kind==='REG').length;
     if(!confirm('Apply '+np+' position change(s), '+nr+' new code / department (regularized / promoted) and add '+nn+' new employee(s)?\n\nThis syncs to all devices.'))return;
     const d=read(),by=new Map(d.rows.map(r=>[U(r.code),r]));
-    pick.forEach(x=>by.set(U(x.code),{kind:x.kind,branch:x.b,code:U(x.code),oldCode:x.oldCode||((by.get(U(x.code))||{}).oldCode)||'',   /* R534: keep the old code */oldName:x.oldName||'',name:(x.kind==='POS'||x.kind==='REG')?x.name:x.r.name,dept:x.dept||x.r.dept,position:x.r.position,old:x.old||'',basis:x.r.basis,at:new Date().toISOString()}));
-    d.rows=[...by.values()];d.at=new Date().toISOString();d.file=pending.file;d.by='HR OPERATION OFFICER';
+    pick.forEach(x=>{const prevRow=by.get(U(x.code));if(x.kind==='POS'&&prevRow&&prevRow.kind==='NEW'){by.set(U(x.code),Object.assign({},prevRow,{position:x.r.position||prevRow.position,dept:x.deptChg?x.dept:prevRow.dept,at:new Date().toISOString()}));return} /* R570: a NEW employee stays NEW — only the position / department change */ by.set(U(x.code),{kind:x.kind,deptChg:!!x.deptChg,branch:x.b,code:U(x.code),oldCode:x.oldCode||((by.get(U(x.code))||{}).oldCode)||'',   /* R534: keep the old code */oldName:x.oldName||'',name:(x.kind==='POS'||x.kind==='REG')?x.name:x.r.name,dept:x.dept||x.r.dept,position:x.r.position,old:x.old||'',basis:x.r.basis,at:new Date().toISOString()})}); d.rows=[...by.values()];d.at=new Date().toISOString();d.file=pending.file;d.by='HR OPERATION OFFICER';
     (d.log=d.log||[]).push({at:d.at,file:pending.file,pos:np,neu:nn});d.log=d.log.slice(-30);
     let nPin=0;pick.filter(x=>x.kind==='REG').forEach(x=>{if(carryPin({code:x.code,oldCode:x.oldCode,branch:x.b,name:x.name}))nPin++});
     if(write(d)){applyAll(true);pending=null;document.getElementById('r190Preview').innerHTML='<div class="r185-empty">✓ Done: '+np+' position change(s), '+nr+' new code(s), '+nn+' new employee(s). '+(nr?'Regularized / promoted: '+nPin+' of '+nr+' keep their SAME PIN on the new code — their phones switch by themselves. '+(nPin<nr?'The others have no PIN yet: give them a SETUP CODE (🔐 Employee Personal QR). ':''):'')+(nn?'New employees still need a SETUP CODE / Rustica ID from HR.':'')+'</div>';renderCurrent()}
