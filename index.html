@@ -96,6 +96,37 @@ This block is COMMENT-ONLY. It does not execute and must not change app behavior
 
 <html lang="en">
 <head>
+<style id="rcadsR574Css">html.r574-boot body{visibility:hidden!important}
+#r574Splash{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#2b170c;color:#f3d9a4;font:800 15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.08em;text-align:center}
+#r574Splash b{font-size:26px;letter-spacing:.12em;color:#e9b45a}#r574Splash i{width:34px;height:34px;border-radius:50%;border:4px solid #6b4426;border-top-color:#e9b45a;animation:r574s 1s linear infinite}
+@keyframes r574s{to{transform:rotate(360deg)}}</style>
+<script id="rcadsR574Boot">
+/* R574 — EMPLOYEE / GUARD PHONE OPENS STRAIGHT TO THEIR OWN RCADS.
+   On a phone that belongs to an employee or a guard, the HR screen is never shown while RCADS loads:
+   a Rustica loading screen covers it until the employee's PIN screen / own app (or the guard screen) is ready.
+   HR phones and laptops are not affected. Safety: the cover always goes away after 15 seconds. */
+(function(){
+  try{
+    var ls=window.localStorage;
+    var hr=ls.getItem('rustica_r167_hrdevice_pin_flag')==='1'||ls.getItem('r182_device_role')==='HR';
+    var mine=ls.getItem('rustica_r160_mypin_device')||ls.getItem('rustica_r206_guard_pin_device');
+    if(hr||!mine)return;
+  }catch(e){return}
+  var H=document.documentElement;H.classList.add('r574-boot');
+  var sp=document.createElement('div');sp.id='r574Splash';sp.innerHTML='<b>RUSTICA</b><span>RCADS</span><i></i><small>Opening your RCADS…</small>';
+  H.appendChild(sp);
+  var t0=Date.now();
+  function ready(){var b=document.body;if(!b)return false;
+    if(H.classList.contains('r160-gate-open'))return true;
+    if(b.classList.contains('employee-simple-mode')||b.classList.contains('guard-session-active'))return true;
+    var g=document.getElementById('guardHomeScreen');if(g&&g.style.display==='block')return true;
+    var gl=document.getElementById('guardLoginScreen');if(gl&&!gl.classList.contains('hidden')&&document.readyState==='complete'&&Date.now()-t0>4000)return true;
+    return false}
+  function done(){H.classList.remove('r574-boot');var x=document.getElementById('r574Splash');if(x)x.remove()}
+  (function loop(){if(ready()||Date.now()-t0>15000){done();return}setTimeout(loop,120)})();
+  window.rcadsR574Done=done;
+})();
+</script>
 <script id="rcadsR481Lock">
 /* R481 — BLOCKED PHONE STAYS LOCKED. When HR blocks this phone (📋 DEVICES → BLOCK), RCADS on it will not open at all any more.
    Nothing is deleted. Only a NEW QR from HR (one-time ticket) unlocks it. */
@@ -320,7 +351,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R573 NO CLOSING-TIME LIMIT (BREAK / ERRAND ANY HOUR, NO AUTO TIME OUT) • GUARD SCANNER LIGHTER</title>
+<title>Rustica RCADS App — R574 EMPLOYEE PHONES OPEN STRAIGHT TO THEIR OWN RCADS (NO HR SCREEN) • NO CLOSING-TIME LIMIT</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
