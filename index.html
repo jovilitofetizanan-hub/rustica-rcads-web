@@ -351,7 +351,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R574 EMPLOYEE PHONES OPEN STRAIGHT TO THEIR OWN RCADS (NO HR SCREEN) • NO CLOSING-TIME LIMIT</title>
+<title>Rustica RCADS App — R575 RESIGNED STAFF OUT OF THE SCHEDULE / ACS • NEW EMPLOYEE START DATE (LANIE LACSINA FROM DEC 7)</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -35106,6 +35106,8 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
   function buildFilled(u8,L,kind,byName){
     const z=zRead(u8);const s=sheetsOf(z).find(x=>U(x.name)===U(L.sheetName));if(!s)throw new Error('Sheet missing.');
     let x=zGet(z,s.path);let prep=L.prep;
+    (L.gone||[]).forEach(e=>{const rr=e.r+1;['A','B','C'].forEach(c=>{x=setCell(x,c+rr,'')});L.days.forEach(d=>{for(let k=1;k<=3;k++)x=setCell(x,colL(d.c+k)+rr,'')});   /* R575: row emptied and hidden */
+      x=x.replace(new RegExp('<row r="'+rr+'"(?![^>]*hidden=)'),'<row r="'+rr+'" hidden="1"')});
     {const nw=L.emps.filter(e=>e.isNew&&String(e.name||'').trim());if(nw.length){const last=Math.max.apply(null,L.emps.filter(e=>!e.isNew).map(e=>e.r));   /* R473: new employees go in new rows under the list */
       x=insertRows(x,last+1,nw.length);nw.forEach((e,i)=>{e.r=last+1+i;const rr=e.r+1;x=setCell(x,'A'+rr,U(e.code));x=setCell(x,'B'+rr,U(e.name));x=setCell(x,'C'+rr,U(e.pos))});
       const pm=/^([A-Z]+)(\d+)$/.exec(prep||'');if(pm&&+pm[2]>last+1)prep=pm[1]+(+pm[2]+nw.length)}}
@@ -35341,6 +35343,10 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
   let ED=null;
   const draftKey=()=>'r399draft_'+ED.b+'_'+ED.dept+'_'+ED.kind+'_'+ED.mon;   /* not rcads_/rustica_: stays on this phone */
   let ED_RT=false;
+  /* R575: RESIGNED / TERMINATED / AWOL / TRANSFERRED staff never appear in the Schedule / ACS form.
+     Uses HR's 🚪 Separated Employees list (same as the blocked app) + names tagged '(Resigned …)' etc. from RCPS. */
+  function r575Gone(e){try{if(!e||e.isNew)return false;if(window.rcadsIsSeparated&&window.rcadsIsSeparated(e.code))return true;
+    return /\(\s*(RESIGN|TERMINAT|AWOL|TRANSFER|LAST DAY|UNTIL|END OF CONTRACT)/i.test(String(e.name||''))}catch(_){return false}}
   function openEditor(spec){
     const [id,mon,kind,dept]=spec.split('|');const b=HD.b;const w=who();if(!w)return;
     let src;try{src=sourceU8(b,id,mon,kind,dept)}catch(e){alert(e.message);return}
@@ -35348,6 +35354,7 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
     let L;try{const wbS=XLSX.read(src.u8,{type:'array'});const sn=sheetOf(wbS,kind,dept);if(!sn)throw new Error('No '+dept+' '+(kind==='ACS'?'ACS':'schedule')+' sheet in this form.');L=layout(wbS,sn,kind);
       if(src.filled){const wbB=XLSX.read(base,{type:'array'});const snB=sheetOf(wbB,kind,dept);const LB=layout(wbB,snB,kind);LB.emps.forEach(e=>{const f=L.emps.find(x=>x.code===e.code);if(f)e.days=f.days});LB._prevNew=L.emps.filter(e=>!LB.emps.some(x=>x.code===e.code));L=LB}}
     catch(e){alert('Could not open the form: '+e.message);return}
+    try{if(L){L.gone=L.emps.filter(r575Gone);L.emps=L.emps.filter(e=>!r575Gone(e))}}catch(_){}   /* R575: resigned / separated staff are not in the schedule */
     if(!L.emps.length){alert('There are no '+dept+' employees in this form. Ask HR to update it in RCPS.');return}
     addSlots(L,kind,b);   /* R473 / R475 */
     {const ff=formById(b,id);ED_RT=!!(ff&&String(ff.from).slice(0,10)!==mon);if(ED_RT)L.days.forEach((d,i)=>{d.date=dLbl(addD(mon,i))})}   /* R484 */
@@ -37701,6 +37708,48 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
         return Object.assign({},x,r.position?{position:r.position}:{},r.deptChg&&r.dept?{dept:r.dept,department:r.dept}:{})})};
     for(const k in cur)if(/^_r\d+$/.test(k))w[k]=cur[k];w._r571=true;window.rusticaManagerLoadBranchEmployeeMaster=w}
   wrap();setInterval(wrap,1500);
+})();
+</script>
+
+<!-- RCADS PATCH: R575b START DATE of a new / re-hired employee — the DTR Summary Log counts only from that day -->
+<script id="rcadsR575StartScript">
+/* R575 — START DATE (HR): a new / re-hired employee is counted in the DTR Summary Log (and RCPS payroll) only FROM the start date.
+   Time-ins before it (e.g. orientation / trial days) stay in the records but are NOT counted (not worked, not absent).
+   Start date = HR's 📅 START DATE (rcads_r575_start_dates_v1, synced) → else the built-in list below → else ➕ ADD NEW EMPLOYEE start date. */
+(function(){'use strict';
+  const KEY='rcads_r575_start_dates_v1',U=c=>String(c||'').trim().toUpperCase();
+  const SEED={'SRF-EMP50':'2026-12-07'};   /* LACSINA, LANIE JOY — San Rafael Supervisor: payroll starts Mon Dec 7, 2026 (Dec 4 & 5 not counted) */
+  function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+  function store(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
+  function newRows(){try{const d=JSON.parse(localStorage.getItem('rcads_r190_rcps_positions_v1')||'{}')||{};return (d.rows||[]).filter(r=>r&&r.kind==='NEW')}catch(e){return []}}
+  function startOf(code){code=U(code);if(!code)return '';const st=store();if(st[code]&&st[code].d)return st[code].d;if(SEED[code])return SEED[code];
+    const r=newRows().filter(x=>U(x.code)===code&&/^\d{4}-\d\d-\d\d$/.test(String(x.start||''))).pop();return r?r.start:''}
+  window.rcadsStartDate=startOf;
+  let ON=0;
+  const keyOf=r=>{try{return dtrDateKey(r.date)}catch(e){return String(r&&r.date||'').slice(0,10)}};
+  function copyFlags(a,b){Object.keys(a).forEach(k=>{if(/^__r\d+/.test(k))b[k]=a[k]})}
+  function hook(){
+    const g=window.getEmployeeAttendanceRecordsForDtr;
+    if(typeof g==='function'&&!g.__r575){const f=function(emp){const base=g.apply(this,arguments);if(!ON||!emp||!Array.isArray(base))return base;const sd=startOf(emp.code);if(!sd)return base;return base.filter(r=>{const k=keyOf(r);return !k||k>=sd})};
+      copyFlags(g,f);f.__r575=true;window.getEmployeeAttendanceRecordsForDtr=f}
+    const c=window.calculateEmployeeDtrSummary;
+    if(typeof c==='function'&&!c.__r575){const f=function(emp,cut){ON++;try{const r=c.apply(this,arguments);
+        try{const sd=emp&&startOf(emp.code);let k=cut;try{k=k||getCurrentRusticaCutoffRange()}catch(_){}
+          if(r&&sd&&k&&sd>String(k.from).slice(0,10)&&!(Number(r.workedDays)>0)){r.absent=0;if('paidDays' in r)r.paidDays=0;r.r575NotStarted=sd}}catch(_){}   /* not started yet → nothing absent, nothing paid */
+        return r}finally{ON--}};copyFlags(c,f);f.__r575=true;window.calculateEmployeeDtrSummary=f}
+  }
+  hook();setInterval(()=>{try{hook()}catch(e){}},1500);
+  /* HR: 📅 START DATE list under ➕ ADD NEW EMPLOYEE */
+  function html(){const codes=[...new Set(newRows().map(r=>U(r.code)).concat(Object.keys(SEED),Object.keys(store())))].filter(Boolean).sort();
+    const nm={};newRows().forEach(r=>{nm[U(r.code)]=r.name});
+    return '<div class="t" style="margin-top:12px">📅 START DATE (payroll counts from this day)</div><div class="s">Time-ins before the start date (orientation / trial) are <b>not counted</b> in the DTR Summary Log and payroll — not worked, not absent.</div>'
+      +codes.map(c=>'<div class="g"><label>'+esc(c)+(nm[c]?'<br><small style="font-weight:600">'+esc(nm[c])+'</small>':'')+'</label><input type="date" data-r575sd="'+esc(c)+'" value="'+esc(startOf(c))+'"></div>').join('')}
+  function draw(){const card=document.getElementById('r568Card');if(!card)return;let el=document.getElementById('r575Start');
+    if(!el){el=document.createElement('div');el.id='r575Start';card.parentNode.insertBefore(el,card.nextSibling);el.style.cssText='margin:0 0 14px;padding:12px;border-radius:12px;border:2px solid #2f6b3a;background:#f4fbf3;color:#3d2615';
+      el.addEventListener('change',e=>{const c=e.target.getAttribute&&e.target.getAttribute('data-r575sd');if(!c)return;const st=store();st[c]={d:e.target.value||'',at:new Date().toISOString()};
+        try{localStorage.setItem(KEY,JSON.stringify(st));try{rcadsCloudFlushQueue()}catch(_){}}catch(err){alert('Could not save: '+err.message)}el.dataset.h=''})}
+    if(el.contains(document.activeElement))return;const h=html();if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
+  setInterval(()=>{try{draw()}catch(e){}},2000);
 })();
 </script>
 </body></html>
