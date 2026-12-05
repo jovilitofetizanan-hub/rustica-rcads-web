@@ -351,7 +351,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R575 RESIGNED STAFF OUT OF THE SCHEDULE / ACS • NEW EMPLOYEE START DATE (LANIE LACSINA FROM DEC 7)</title>
+<title>Rustica RCADS App — R576 NEW EMPLOYEE (START DATE IN THE CUTOFF) LISTED IN THE DTR SUMMARY LOG EVEN WITH 0 DAYS • LANIE LACSINA TO RCPS</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -30297,7 +30297,9 @@ setInterval(()=>{try{let e=null;try{e=currentEmployee}catch(_){}if(!e)return;con
             a[h].forEach((t,i)=>{if(/LOAN|REMARK|SIGNATURE/i.test(String(t)))r[i]=''})}
           used.add(k);out.push(r)});
         const inRos=new Set(ros.map(x=>U(x.code)));
-        rows.forEach(r=>{const k=U(r[0]);if(used.has(k)||inRos.has(k))return;if(Number(r[3])>0)out.push(r)}); // new staff with TIME IN
+        let toC='',frC='';try{const cc=rcadsR158DtrExportContext().cutoff;toC=String(cc.to).slice(0,10);frC=String(cc.from).slice(0,10)}catch(_){}
+        const keepNew=k=>{try{const sd=window.rcadsStartDate&&window.rcadsStartDate(k);return !!sd&&!!toC&&sd<=toC&&sd>=frC}catch(_){return false}};   /* R575: a NEW employee added by HR (START DATE inside this cutoff) is listed even with 0 days yet */
+        rows.forEach(r=>{const k=U(r[0]);if(used.has(k)||inRos.has(k))return;if(Number(r[3])>0||keepNew(k))out.push(r)}); // new staff with TIME IN
         const na=a.slice(0,h+1).concat(out,a.slice(e));
         const nw=XLSX.utils.aoa_to_sheet(na);['!merges','!cols','!pageSetup','!rows'].forEach(k=>{if(ws[k])nw[k]=ws[k]});
         for(let r=h+1;r<h+1+out.length;r++){['F','G'].forEach(col=>{const c=nw[col+(r+1)];if(c&&typeof c.v==='number'){c.t='n';c.z='[h]:mm'}})}
