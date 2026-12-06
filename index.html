@@ -351,7 +351,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R576 NEW EMPLOYEE (START DATE IN THE CUTOFF) LISTED IN THE DTR SUMMARY LOG EVEN WITH 0 DAYS • LANIE LACSINA TO RCPS</title>
+<title>Rustica RCADS App — R577 NO MORE SHORT DAY (UNDER 5 HOURS) • EVERY DAY WITH TIME IN / OUT = WORKED DAY, MISSING HOURS = UNDERTIME (ALL BRANCHES)</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -33156,7 +33156,7 @@ body.r345-guard #guardHomeScreen{padding-bottom:84px}
      • ½ HALF DAY days (R347) are not touched here. A day still on duty / with no TIME OUT is counted as before.
      • Management: a short day = ABSENT +1, PAID DAYS −1 (the hours are paid in SHORT-DAY HOURS). */
   const U=c=>String(c||'').trim().toUpperCase();
-  const MIN_DAY=300; // 5 hours
+  const MIN_DAY=0; // R577: NO MORE SHORT DAY — any day with TIME IN + TIME OUT is a WORKED DAY (all branches); the missing hours are UNDERTIME
   const PAID=[/sent home by the manager/i,/no guest|slow business/i,/power|water interruption/i,/transferred to another branch/i];
   const OBK=c=>'rcads_r348_ob_'+U(c).replace(/[^A-Z0-9_-]/g,'_');
   function obMarks(code){try{return JSON.parse(localStorage.getItem(OBK(code))||'{}')||{}}catch(e){return {}}}
