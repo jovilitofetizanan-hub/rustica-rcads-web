@@ -351,7 +351,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R581 SAN JUAN: SILVESTRE, JARED BACK (RCPS CODE WINS) • R580 GUARD BUSY → EMPLOYEE SCANS THE GUARD TABLE QR</title>
+<title>Rustica RCADS App — R582 SAN JUAN: SILVESTRE, JARED = SJ-EXTRAEMP09 • MELCHOR, JEROMIE = SJ-EXTRAEMP10 • R580 GUARD BUSY → EMPLOYEE SCANS THE GUARD TABLE QR</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -37807,25 +37807,25 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   setInterval(()=>{try{draw()}catch(e){}},2000);
 })();
 </script>
-<script id="rcadsR581Script">
-/* R581 — R579 put MELCHOR, JEROMIE in the built-in San Juan list as SJ-EXTRAEMP09. If RCPS already gave SJ-EXTRAEMP09
-   to someone else (e.g. SILVESTRE, JARED), that person disappeared from RCADS. Now Melchor is NOT built-in anymore:
-   • RCPS list (GET LATEST FROM RCPS) always wins — every RCPS employee shows with the RCPS code.
-   • Melchor is added as SJ-EXTRAEMP09 ONLY when RCPS has no SJ-EXTRAEMP09 and no MELCHOR, JEROMIE yet. */
+<script id="rcadsR582Script">
+/* R582 — SAN JUAN fixed codes (HR, Dec 7, 2026): SILVESTRE, JARED = SJ-EXTRAEMP09 • MELCHOR, JEROMIE = SJ-EXTRAEMP10.
+   (R579/R581 gave Melchor SJ-EXTRAEMP09 — the same code as Jared.)
+   • Melchor always shows as SJ-EXTRAEMP10 (any other code for Melchor is hidden), unless SJ-EXTRAEMP10 belongs to somebody else.
+   • Jared keeps SJ-EXTRAEMP09 from RCPS. */
 (function(){
   'use strict';
   if(window.RCADS_PREVIEW)return;
   const U=c=>String(c||'').trim().toUpperCase();
-  const FB={code:'SJ-EXTRAEMP09',name:'MELCHOR, JEROMIE',dept:'Extra',position:'Kitchen Staff'};
+  const MEL={code:'SJ-EXTRAEMP10',name:'MELCHOR, JEROMIE',dept:'Extra',position:'Kitchen Staff'};
   const isMel=n=>{const t=U(n).replace(/[^A-Z]/g,' ');return /\bMELCHOR\b/.test(t)&&/\bJEROMIE\b/.test(t)};
-  function rcpsRows(){try{const v=JSON.parse(localStorage.getItem('rcads_r190_rcps_positions_v1')||'null');return v&&Array.isArray(v.rows)?v.rows:[]}catch(e){return []}}
-  function wrap(){const cur=window.rusticaManagerLoadBranchEmployeeMaster;if(typeof cur!=='function'||cur._r581)return;
+  function wrap(){const cur=window.rusticaManagerLoadBranchEmployeeMaster;if(typeof cur!=='function'||cur._r582)return;
     const w=function(code){let rows=[];try{rows=cur.apply(this,arguments)||[]}catch(e){rows=[]}
       if(U(code)!=='SAN_JUAN')return rows;
-      const rc=rcpsRows();
-      const taken=rows.some(x=>x&&(U(x.code)===FB.code||isMel(x.name)))||rc.some(r=>r&&(U(r.code)===FB.code||U(r.oldCode)===FB.code||isMel(r.name)));
-      return taken?rows:rows.concat([Object.assign({},FB)])};
-    for(const k in cur)if(/^_r\d+$/.test(k))w[k]=cur[k];w._r581=true;window.rusticaManagerLoadBranchEmployeeMaster=w}
+      rows=rows.filter(x=>!(x&&isMel(x.name)&&U(x.code)!==MEL.code));
+      const ten=rows.find(x=>x&&U(x.code)===MEL.code);
+      if(!ten)rows=rows.concat([Object.assign({},MEL)]);
+      return rows};
+    for(const k in cur)if(/^_r\d+$/.test(k))w[k]=cur[k];w._r582=true;window.rusticaManagerLoadBranchEmployeeMaster=w}
   wrap();setInterval(wrap,1000);
 })();
 </script>
