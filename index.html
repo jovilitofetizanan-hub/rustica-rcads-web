@@ -351,7 +351,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R582 SAN JUAN: SILVESTRE, JARED = SJ-EXTRAEMP09 • MELCHOR, JEROMIE = SJ-EXTRAEMP10 • R580 GUARD BUSY → EMPLOYEE SCANS THE GUARD TABLE QR</title>
+<title>Rustica RCADS App — R583 FASTER SELF SCAN OF THE GUARD TABLE QR (LOCATION + CLOUD CHECK START WHILE THE CAMERA READS THE QR)</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -26127,6 +26127,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     /* R287: offline is allowed — the record is saved on this phone and syncs automatically when internet returns */
     try{
       if(!navigator.onLine||typeof window.rcadsCloudPullMerge!=='function')throw new Error('Offline');
+      if(selfOn()&&PULL_AT&&Date.now()-PULL_AT<90000){r287Off=false;return true}   /* R583: self scan — the cloud was checked seconds ago (while scanning) */
       await Promise.race([window.rcadsCloudPullMerge(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),8000))]);r287Off=false;return true;
     }catch(e){r287Off=true;return true}
   }
@@ -26243,16 +26244,22 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     if(!o){o=document.createElement('div');o.id='r580Box';o.innerHTML='<div class="r580-in"><div class="r580-top"><b>🛡 SELF SCAN — GUARD TABLE QR</b><button type="button" data-r580-close>✕ CLOSE</button></div><div id="r580Res" class="r181-result"></div></div>';document.documentElement.appendChild(o)}
     const r=o.querySelector('#r580Res');r.className='r181-result '+(cls||'');r.innerHTML=html;o.classList.add('show')}
   function selfClose(){SELF=null;pendingOut=null;const o=document.getElementById('r580Box');if(o)o.remove()}
-  function selfGps(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no({code:-1});navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000,maximumAge:0})})}
+  function selfGps(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no({code:-1});navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:12000,maximumAge:15000})})}   /* R583: a location from the last 15 s is fresh enough */
+  /* R583 FASTER SELF SCAN: the location and the cloud check START when GUARD BUSY is pressed — while the camera reads the table QR — not one after the other */
+  let PRE=null,PULL_AT=0;
+  function selfPrefetch(){const gps=selfGps().then(p=>({p}),e=>({e}));
+    const pull=(async()=>{try{if(navigator.onLine&&typeof window.rcadsCloudPullMerge==='function'){await Promise.race([window.rcadsCloudPullMerge(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),8000))]);PULL_AT=Date.now()}}catch(e){}})();
+    PRE={gps,pull,at:Date.now()}}
   async function selfTable(raw){
     const me=meFromSession();if(!me){selfBox('<b>✗ NOT RECORDED</b><span>Log in to your own RCADS first.</span>','bad');return}
     const m=String(raw||'').trim().match(/^RCADS-GTQ\|([A-Z_]+)\|(-?[\d.]+)\|(-?[\d.]+)\|(\d+)\|([0-9A-F]+)$/i);
     if(!m){selfBox('<b>✗ NOT THE GUARD TABLE QR</b><span>Scan the printed GUARD TABLE QR on the guard table.</span>','bad');return}
     const b=U(m[1]),k=U(m[5]);selfBox('<b>Checking the table QR and your location…</b>','');
     const tq=()=>lsGet('rcads_r362_gtq_'+b,null);let rec=tq();
+    if((!rec||U(rec.k)!==k)&&PRE&&PRE.pull){try{await PRE.pull}catch(e){}rec=tq()}   /* R583: the cloud check already started */
     if(!rec||U(rec.k)!==k){try{if(navigator.onLine&&typeof window.rcadsCloudPullMerge==='function')await Promise.race([window.rcadsCloudPullMerge(),new Promise(r=>setTimeout(r,8000))])}catch(e){}rec=tq()}
     if(!rec||U(rec.k)!==k){selfBox('<b>✗ OLD OR UNKNOWN TABLE QR</b><span>This is not the current Guard Table QR of '+esc(bName(b))+'. Ask the Guard to scan your QR instead.</span>','bad');return}
-    let p;try{p=await selfGps()}catch(e){selfBox('<b>✗ NOT RECORDED</b><span>'+(e&&e.code===1?'Location is BLOCKED for this app. Allow Location, then try again.':'Location is OFF / not available. Turn ON Location, then try again.')+'</span>','bad');return}
+    let p;try{const pre=PRE&&PRE.gps&&Date.now()-PRE.at<60000?await PRE.gps:null;PRE=null;if(pre&&pre.p)p=pre.p;else p=await selfGps()}catch(e){selfBox('<b>✗ NOT RECORDED</b><span>'+(e&&e.code===1?'Location is BLOCKED for this app. Allow Location, then try again.':'Location is OFF / not available. Turn ON Location, then try again.')+'</span>','bad');return}
     const R=6371000,t=x=>x*Math.PI/180,dl=t(p.coords.latitude-rec.lat),dn=t(p.coords.longitude-rec.lng),h=Math.sin(dl/2)**2+Math.cos(t(rec.lat))*Math.cos(t(p.coords.latitude))*Math.sin(dn/2)**2;
     const d=Math.round(2*R*Math.asin(Math.sqrt(h))),acc=Math.round(p.coords.accuracy||0),lim=(+rec.radius||50);
     if(!(d<=lim+Math.min(acc,20))){selfBox('<b>✗ NOT AT THE GUARD TABLE</b><span>You are '+d+' m from the guard table of '+esc(bName(b))+' (limit '+lim+' m'+(acc>lim?', weak GPS ±'+acc+' m':'')+'). Nothing recorded.</span>','bad');return}
@@ -26267,6 +26274,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     const me=meFromSession();if(!me){alert('Log in to your own RCADS first.');return}
     const c=ONES[OK(me.code)];if(!c||!c.ok){alert('Your QR must show first (you must be at the branch, Location ON).');return}
     if(!confirm('GUARD IS BUSY?\n\nUse this ONLY when the Guard cannot scan your QR right now.\nScan the GUARD TABLE QR on the guard table. Your record will show “SELF — TABLE QR” to HR.\n\nContinue?'))return;
+    try{selfPrefetch()}catch(_){}
     window.rcadsR181Scan('SCAN THE GUARD TABLE QR (GUARD BUSY)',raw=>{void selfTable(raw).catch(err=>selfBox('<b>✗ NOT RECORDED</b><span>'+esc(err.message)+'</span>','bad'))});
   });
 
