@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R587 DTR SUMMARY LOG: HEAD 1 + SCHEDULE / DTR MAKERS (E.G. ROSA MERCADO) REVIEW ONLY — HR EDITS • R586 CUT-OFF REVIEW DAY</title>
+<title>Rustica RCADS App — R588 FASTER OPENING ON THE HR PHONE (ONE CLOUD DOWNLOAD AT A TIME) • R587 DTR SUMMARY LOG REVIEW ONLY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -15460,6 +15460,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   setTimeout(()=>{rcadsCloudRenderSetup(); if(rcadsCloudReady()){rcadsCloudPing().catch(()=>rcadsCloudSetStatus("Cloud configured; currently offline/unreachable. Local mode continues.",false));}},600);
 });
 </script>
+
+
 
 <!-- RCADS R93: RETIRED OBSOLETE R26 TEMPORARY FORCE-OFF PATCH.
      Guard/Approver access is now controlled only by current HR PIN CONTROL state. -->
@@ -37851,6 +37853,26 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
       return rows};
     for(const k in cur)if(/^_r\d+$/.test(k))w[k]=cur[k];w._r582=true;window.rusticaManagerLoadBranchEmployeeMaster=w}
   wrap();setInterval(wrap,1000);
+})();
+</script>
+<!-- RCADS PATCH: R588 ONE CLOUD DOWNLOAD AT A TIME (faster opening, less data) -->
+<script id="rcadsR588Script">
+/* R588 — Many parts of RCADS ask the cloud for "everything" on their own (home, PINs, guards, memos, HR refresh…).
+   On a phone they often ran AT THE SAME TIME — each one downloading and merging all the data. Now:
+   • calls at the same moment share ONE download;
+   • a call within 15 seconds after a finished download uses that result (no new download);
+   • HR's forced refresh (and the ⟳ buttons that set __r588Force) still download right away. Nothing is skipped or deleted. */
+(function(){'use strict';
+  function install(){const orig=window.rcadsCloudPullMerge;if(typeof orig!=='function'||orig.__r588)return false;
+    let inflight=null,last=0,lastVal=0;
+    const f=function(){const force=!!(window.__r426Force||window.__r588Force);
+      if(inflight)return force?inflight.then(()=>f.apply(this,arguments),()=>f.apply(this,arguments)):inflight;
+      if(!force&&last&&Date.now()-last<15000)return Promise.resolve(lastVal);
+      const self=this,args=arguments;
+      inflight=Promise.resolve().then(()=>orig.apply(self,args)).then(v=>{last=Date.now();lastVal=v;return v}).finally(()=>{inflight=null});
+      return inflight};
+    f.__r588=true;f.__orig=orig;window.rcadsCloudPullMerge=f;return true}
+  install();setInterval(install,1000);   /* if a later part redefines it, wrap the new one too */
 })();
 </script>
 </body></html>
