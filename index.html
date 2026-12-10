@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R588 FASTER OPENING ON THE HR PHONE (ONE CLOUD DOWNLOAD AT A TIME) • R587 DTR SUMMARY LOG REVIEW ONLY</title>
+<title>Rustica RCADS App — R591 UNWORKED REGULAR HOLIDAY (100%) IN THE DTR SUMMARY LOG • R590 PH HOLIDAYS • R589 PAG-IBIG LOANS</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -30501,7 +30501,7 @@ setInterval(()=>{try{let e=null;try{e=currentEmployee}catch(_){}if(!e)return;con
     const un=unlocked();if(un&&!was){was=true;load(true).then(()=>render(true))}else if(!un&&was){was=false;LOANS=null}
     render(false);
   }
-  window.rcadsR252={load,dues:duesFor,get loans(){return LOANS}};
+  window.rcadsR252={load,dues:duesFor,rpc,staff,rerender:()=>render(true),get loans(){return LOANS}};
   setInterval(()=>{try{mount()}catch(e){console.warn('R252',e)}},1000);
 })();
 </script>
@@ -37873,6 +37873,182 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
       return inflight};
     f.__r588=true;f.__orig=orig;window.rcadsCloudPullMerge=f;return true}
   install();setInterval(install,1000);   /* if a later part redefines it, wrap the new one too */
+})();
+</script>
+<script id="rcadsR589Script">
+/* R589 — PAG-IBIG LOAN LIST (Dec 10, 2026): add all at once into 💳 LOANS & DEDUCTIONS, after HR checks them */
+(function(){
+  const ROWS=[{"b": "SAN_RAFAEL", "n": "GALANG, NORBERTO", "a": 1902.23, "s": "10/15/2026", "e": "9/15/2027", "tag": "", "N": 12, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2027", "fd": "Dec 15, 2026", "adj": true, "note": "Oct, Nov 2026 hindi nakaltas"}, {"b": "SAN_RAFAEL", "n": "CABALU, ROLANDO", "a": 328.6, "s": "12/15/2026", "e": "11/15/2028", "tag": "", "N": 24, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2028", "fd": "Dec 15, 2026", "adj": false, "note": ""}, {"b": "SAN_RAFAEL", "n": "SAN PEDRO, EDMUNDO", "a": 450.35, "s": "12/15/2026", "e": "11/15/2028", "tag": "", "N": 24, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2028", "fd": "Dec 15, 2026", "adj": false, "note": ""}, {"b": "SAN_RAFAEL", "n": "MAGDATO, ELOISA", "a": 871.47, "s": "12/15/2026", "e": "11/15/2027", "tag": "", "N": 12, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2027", "fd": "Dec 15, 2026", "adj": false, "note": ""}, {"b": "SAN_RAFAEL", "n": "BUAL, MELISSA", "a": 874.88, "s": "12/15/2026", "e": "11/15/2027", "tag": "", "N": 12, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2027", "fd": "Dec 15, 2026", "adj": false, "note": ""}, {"b": "SAN_RAFAEL", "n": "MANALO, KENNETH ROBERT", "a": 618.13, "s": "10/15/2026", "e": "9/15/2028", "tag": "", "N": 24, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2028", "fd": "Dec 15, 2026", "adj": true, "note": "Oct, Nov 2026 hindi nakaltas"}, {"b": "SAN_RAFAEL", "n": "MERCADO, ROSALITA", "a": 874.6, "s": "12/15/2026", "e": "11/15/2027", "tag": "", "N": 12, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2027", "fd": "Dec 15, 2026", "adj": false, "note": ""}, {"b": "SAN_RAFAEL", "n": "MIRANDA, ROBERT", "a": 450.2, "s": "12/15/2026", "e": "11/15/2028", "tag": "", "N": 24, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2028", "fd": "Dec 15, 2026", "adj": false, "note": ""}, {"b": "SAN_RAFAEL", "n": "SANCHEZ, RODOLFO", "a": 840.69, "s": "12/15/2026", "e": "11/15/2029", "tag": "", "N": 36, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2029", "fd": "Dec 15, 2026", "adj": false, "note": ""}, {"b": "SAN_RAFAEL", "n": "GARCIA, JOSHUA", "a": 450.27, "s": "12/15/2026", "e": "11/15/2028", "tag": "SPAFF", "N": 24, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2028", "fd": "Dec 15, 2026", "adj": false, "note": ""}, {"b": "SAN_RAFAEL", "n": "GARCIA, JOSHUA", "a": 294.93, "s": "1/15/2027", "e": "12/15/2028", "tag": "MPL", "N": 24, "nb": 0, "sd": "2026-12-26", "ne": "Dec 15, 2028", "fd": "Jan 15, 2027", "adj": false, "note": ""}, {"b": "SAN_RAFAEL", "n": "QUINAJON, CATHERINE", "a": 327.2, "s": "6/15/2025", "e": "5/15/2027", "tag": "MPL", "N": 24, "nb": 18, "sd": "2026-11-26", "ne": "May 15, 2027", "fd": "Dec 15, 2026", "adj": false, "note": "Oct, Nov 2026 nakaltas na"}, {"b": "SAN_RAFAEL", "n": "QUINAJON, CATHERINE", "a": 449.41, "s": "12/15/2026", "e": "11/15/2028", "tag": "SPAFF", "N": 24, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2028", "fd": "Dec 15, 2026", "adj": false, "note": ""}, {"b": "SAN_JUAN", "n": "GANTAN, AUREA", "a": 511.53, "s": "12/15/2026", "e": "11/15/2027", "tag": "", "N": 12, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2027", "fd": "Dec 15, 2026", "adj": false, "note": ""}, {"b": "SAN_JUAN", "n": "GANTAN, RODEL", "a": 449.91, "s": "1/15/2027", "e": "12/15/2028", "tag": "", "N": 24, "nb": 0, "sd": "2026-12-26", "ne": "Dec 15, 2028", "fd": "Jan 15, 2027", "adj": false, "note": ""}, {"b": "SAN_JUAN", "n": "BERMUDO, RUSMAN", "hc": "SJ-EMP05", "a": 307.86, "s": "11/15/2026", "e": "10/15/2029", "tag": "", "N": 36, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2029", "fd": "Dec 15, 2026", "adj": true, "note": "Nov 2026 hindi nakaltas (₱427.56 ang kinaltas, ibang bawas)"}, {"b": "SAN_FERNANDO", "n": "RAMOS, MARLON", "a": 1334.37, "s": "10/15/2026", "e": "9/15/2027", "tag": "", "N": 12, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2027", "fd": "Dec 15, 2026", "adj": true, "note": "Oct, Nov 2026 hindi nakaltas • End sa listahan 9/15/2026, ginawang 9/15/2027"}, {"b": "CABANATUAN", "n": "ENRIQUEZ, PATRICK", "a": 527.43, "s": "5/15/2025", "e": "4/15/2027", "tag": "", "N": 24, "nb": 18, "sd": "2026-11-26", "ne": "May 15, 2027", "fd": "Dec 15, 2026", "adj": true, "note": "Oct 2026 hindi nakaltas, Nov nakaltas"}, {"b": "CABANATUAN", "n": "TALIPTIP, RYAN", "hc": "CAB-EMP22", "a": 208.54, "s": "10/15/2026", "e": "9/15/2028", "tag": "", "N": 24, "nb": 0, "sd": "2026-11-26", "ne": "Nov 15, 2028", "fd": "Dec 15, 2026", "adj": true, "note": "Oct, Nov 2026 hindi nakaltas"}, {"b": "ANGELES", "n": "CAMACHO, MARCELINO", "a": 780.65, "s": "2/15/2024", "e": "1/15/2027", "tag": "", "N": 36, "nb": 34, "sd": "2026-11-26", "ne": "Jan 15, 2027", "fd": "Dec 15, 2026", "adj": false, "note": "Oct, Nov 2026 nakaltas na"}];
+  const BN={SAN_RAFAEL:'San Rafael',SAN_JUAN:'San Juan',SAN_FERNANDO:'San Fernando',CABANATUAN:'Cabanatuan',ANGELES:'Angeles'};
+  const U=s=>String(s||'').trim().toUpperCase();
+  const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const toks=s=>U(s).replace(/[^A-Z]+/g,' ').split(' ').filter(t=>t.length>1);
+  const api=()=>window.rcadsR252||null;
+  function staff(b){const a=api();try{return (a&&a.staff?a.staff(b):[])||[]}catch(e){return []}}
+  function match(b,name){const want=toks(name);let best=null,bs=0,tie=false;
+    staff(b).forEach(e=>{const have=new Set(toks(e.name));const s=want.filter(t=>have.has(t)).length;if(s>bs){bs=s;best=e;tie=false}else if(s===bs&&s>0&&best&&U(best.code)!==U(e.code))tie=true});
+    return bs>=2&&!tie?best:null}
+  function existing(b,code,amort){const a=api();const L=(a&&a.loans)||[];return L.filter(l=>l.branch===b&&U(l.emp_code)===U(code)&&l.kind==='PAGIBIG'&&l.status!=='PAID')
+    .map(l=>({l,same:Math.abs((Number(l.amort)||0)-amort)<1}))}
+  let ST=[];
+  function build(){ST=ROWS.map((r,i)=>{const e=(r.hc&&staff(r.b).find(x=>U(x.code)===r.hc))||match(r.b,r.n);const ex=e?existing(r.b,e.code,r.a):[];const same=ex.some(x=>x.same);
+    return Object.assign({},r,{i,emp:e?U(e.code)+' • '+(e.name||''):'',ex,same,on:!!e&&!same})})}
+  function html(){
+    const a=api();const loaded=a&&a.loans;
+    let h='<div class="r589-box"><div class="r589-hd"><b>📥 PAG-IBIG LOAN LIST — Dec 10, 2026</b><button type="button" class="r589-x" data-r589="close">✕</button></div>'
+     +'<div class="r589-note">Kakaltasin sa <b>26–10 cutoff</b> (isang beses kada buwan). Ang may <b>hindi nakaltas</b> mula Jul 26, 2026 (batay sa RCPS) ay <b>inusog ang END</b>. Tingnan muna, i-check ang tama, saka pindutin ang <b>💾 SAVE CHECKED</b>. Maaaring baguhin ang EMPLOYEE, AMOUNT, No. at NA-BAYAD NA bago i-save.</div>'
+     +(loaded?'':'<div class="r589-warn">⏳ Hindi pa nababasa ang listahan ng loans sa server — hindi pa ma-check kung may doble. Hintayin o pindutin ang ↻ REFRESH sa Loans.</div>')
+     +'<div class="r589-wrap"><table class="r589-t"><thead><tr><th>✔</th><th>BRANCH</th><th>EMPLOYEE (EMPCODE • name)</th><th>AMOUNT</th><th>SA LISTAHAN<br>Start → End</th><th>No. OF<br>DEDUCTIONS</th><th>NA-BAYAD NA<br>(bilang)</th><th>UNANG KALTAS<br>sa RCADS</th><th>BAGONG END</th><th>TALA</th></tr></thead><tbody>';
+    ST.forEach(r=>{const dl='r589dl_'+r.b;
+      let st='';if(r.done)st='<span class="ok">✓ '+esc(r.done)+'</span>';else if(r.err)st='<span class="bad">'+esc(r.err)+'</span>';
+      else if(!r.emp)st='<span class="bad">⚠ Hindi makita ang pangalan — piliin sa listahan</span>';
+      else if(r.same)st='<span class="bad">⚠ MAYROON NA sa Loans ('+r.ex.filter(x=>x.same).map(x=>peso(x.l.amort)).join(', ')+') — hindi na idadagdag para walang doble</span>';
+      else if(r.ex.length)st='<span class="warn">ℹ May iba pang Pag-IBIG loan: '+r.ex.map(x=>peso(x.l.amort)+(x.l.status==='STOPPED'?' (STOPPED)':'')).join(', ')+' — tingnan kung tapos na</span>';
+      h+='<tr class="'+(r.done?'done':'')+'"><td><input type="checkbox" data-r589-on="'+r.i+'"'+(r.on?' checked':'')+(r.done?' disabled':'')+'></td>'
+       +'<td>'+esc(BN[r.b]||r.b)+'</td>'
+       +'<td><div class="r589-src">'+esc(r.n)+(r.tag?' <i>('+esc(r.tag)+')</i>':'')+'</div><input data-r589-emp="'+r.i+'" list="'+dl+'" value="'+esc(r.emp)+'"></td>'
+       +'<td><input type="number" step="0.01" data-r589-a="'+r.i+'" value="'+r.a+'"></td>'
+       +'<td>'+esc(r.s)+' → '+esc(r.e)+'</td>'
+       +'<td><input type="number" min="1" data-r589-n="'+r.i+'" value="'+r.N+'"></td>'
+       +'<td><input type="number" min="0" data-r589-nb="'+r.i+'" value="'+r.nb+'"></td>'
+       +'<td>'+esc(r.fd)+'</td>'
+       +'<td class="'+(r.adj?'adj':'')+'">'+esc(r.ne)+(r.adj?' ⬅ inusog':'')+'</td>'
+       +'<td><small>'+esc(r.note)+'</small><div>'+st+'</div></td></tr>'});
+    h+='</tbody></table></div>';
+    Object.keys(BN).forEach(b=>{h+='<datalist id="r589dl_'+b+'">'+staff(b).map(e=>'<option value="'+esc(U(e.code)+' • '+(e.name||''))+'">').join('')+'</datalist>'});
+    h+='<div class="r589-ft"><span id="r589Msg">'+esc(MSG)+'</span><button type="button" class="r589-save" data-r589="save"'+(BUSY?' disabled':'')+'>💾 SAVE CHECKED ('+ST.filter(r=>r.on&&!r.done).length+')</button></div></div>';
+    return h}
+  let MSG='',BUSY=false;
+  function show(){let o=document.getElementById('r589Ov');if(!o){o=document.createElement('div');o.id='r589Ov';document.body.appendChild(o);
+      o.addEventListener('click',click);o.addEventListener('change',change)}
+    o.innerHTML=html();o.style.display='flex'}
+  function change(e){const t=e.target,g=n=>t.getAttribute(n);let i;
+    if((i=g('data-r589-on'))!=null){ST[i].on=t.checked;show();return}
+    if((i=g('data-r589-emp'))!=null){ST[i].emp=t.value;const c=U(t.value.split('•')[0]);const e=staff(ST[i].b).find(x=>U(x.code)===c);ST[i].ex=e?existing(ST[i].b,e.code,ST[i].a):[];ST[i].same=ST[i].ex.some(x=>x.same);if(e&&!ST[i].same)ST[i].on=true;show();return}
+    if((i=g('data-r589-a'))!=null){ST[i].a=Number(t.value)||0;return}
+    if((i=g('data-r589-n'))!=null){ST[i].N=Number(t.value)||0;return}
+    if((i=g('data-r589-nb'))!=null){ST[i].nb=Number(t.value)||0;return}}
+  async function click(e){const t=e.target;if(!t.closest)return;const b=t.closest('[data-r589]');if(!b)return;const k=b.getAttribute('data-r589');
+    if(k==='close'){document.getElementById('r589Ov').style.display='none';return}
+    if(k==='save'){const a=api();if(!a||!a.rpc){MSG='Hindi ito ang HR device.';show();return}
+      const todo=ST.filter(r=>r.on&&!r.done);if(!todo.length){MSG='Walang naka-check.';show();return}
+      if(!confirm('I-save ang '+todo.length+' Pag-IBIG loan sa LOANS & DEDUCTIONS?'))return;
+      BUSY=true;let ok=0;
+      for(const r of todo){const c=U(String(r.emp).split('•')[0]);const em=staff(r.b).find(x=>U(x.code)===c);
+        if(!em){r.err='⚠ Piliin ang tamang empleyado';continue}
+        if(!(r.a>0)||!(r.N>0)||r.nb<0||r.nb>=r.N){r.err='⚠ Tingnan ang AMOUNT / No. / NA-BAYAD NA';continue}
+        const row={id:'',branch:r.b,emp_code:U(em.code),emp_name:em.name||'',kind:'PAGIBIG',amort:String(r.a),total:'',n_pay:String(r.N),deduct_on:'26-10',start_date:r.sd,
+          note:('Pag-IBIG'+(r.tag?' '+r.tag:'')+' • listahan Dec 10, 2026: '+r.s+' – '+r.e+(r.adj?' • bagong end '+r.ne:'')+(r.note?' • '+r.note:'')).slice(0,240),
+          paid_before:String(Math.round(r.nb*r.a*100)/100),n_before:String(r.nb)};
+        try{await a.rpc('rustica_loan_save',{p_row:row});r.done='Saved';r.err='';ok++}catch(err){r.err='⚠ '+err.message}
+        MSG='Nag-sesave… '+ok+'/'+todo.length;show()}
+      BUSY=false;MSG='✓ Na-save: '+ok+' sa '+todo.length+'.';try{await a.load(true);a.rerender&&a.rerender()}catch(e){}show();return}
+  }
+  function mountBtn(){const s=document.getElementById('r252HrSection');if(!s||s.querySelector('.r202-lock'))return;const top=s.querySelector('.r202-top');if(!top||document.getElementById('r589Btn'))return;
+    const bt=document.createElement('button');bt.type='button';bt.id='r589Btn';bt.className='r160-mini';bt.textContent='📥 ADD PAG-IBIG LOANS (Dec 10 list)';
+    bt.addEventListener('click',async ev=>{ev.stopPropagation();MSG='';const a=api();try{a&&a.load&&await a.load(true)}catch(e){}build();show()});top.appendChild(bt)}
+  setInterval(()=>{try{mountBtn()}catch(e){}},1000);
+  const css=document.createElement('style');css.textContent='#r589Ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100000;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}'
+   +'.r589-box{background:#fff;color:#222;border-radius:12px;max-width:1300px;width:100%;padding:14px;font:13px system-ui,Arial}'
+   +'.r589-hd{display:flex;justify-content:space-between;align-items:center;font-size:16px;margin-bottom:6px}.r589-x{border:0;background:#eee;border-radius:8px;padding:6px 10px;font-size:16px}'
+   +'.r589-note{background:#eef6ff;border:1px solid #bcd;border-radius:8px;padding:8px;margin-bottom:8px}.r589-warn{background:#fff4d6;padding:8px;border-radius:8px;margin-bottom:8px}'
+   +'.r589-wrap{overflow:auto}.r589-t{border-collapse:collapse;width:100%}.r589-t th,.r589-t td{border:1px solid #ddd;padding:4px 6px;vertical-align:top}.r589-t th{background:#2f4f3a;color:#fff;font-size:11px}'
+   +'.r589-t input{padding:4px 6px!important;font-size:13px!important;min-height:0!important;height:auto!important;box-sizing:border-box}.r589-t input[type=number]{width:95px!important}.r589-t input[list]{width:270px!important}.r589-t input[type=checkbox]{width:18px!important;height:18px!important}.r589-src{font-weight:700}.r589-t td.adj{color:#b00;font-weight:700}.r589-t tr.done{background:#eaf8ea}'
+   +'.r589-t .ok{color:#080;font-weight:700}.r589-t .bad{color:#b00;font-weight:700}.r589-t .warn{color:#a60}'
+   +'.r589-ft{display:flex;justify-content:flex-end;gap:12px;align-items:center;margin-top:10px}.r589-save{background:#1d7a3a;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;font-size:14px}';
+  document.head.appendChild(css);
+})();
+</script>
+<script id="rcadsR590Script">
+/* R590 — DTR SUMMARY LOG: PH holidays count by themselves (no need to type them in the Holiday Calendar).
+   Order: 1) HR Holiday Calendar (incl. removed / special working) 2) schedule holiday list edits (R404) 3) built-in PH list.
+   Built-in list is used only from the Nov 26, 2026 cutoff onward, so payrolls already done are not changed. */
+(function(){
+  const FROM='2026-11-26';
+  const LIST=[
+    ['2026-01-01','R',"New Year's Day"],['2026-02-17','S','Chinese New Year'],['2026-04-02','R','Maundy Thursday'],['2026-04-03','R','Good Friday'],['2026-04-04','S','Black Saturday'],
+    ['2026-04-09','R','Araw ng Kagitingan'],['2026-05-01','R','Labor Day'],['2026-06-12','R','Independence Day'],['2026-08-21','S','Ninoy Aquino Day'],['2026-08-31','R','National Heroes Day'],
+    ['2026-11-01','S',"All Saints' Day"],['2026-11-02','S',"All Souls' Day"],['2026-11-30','R','Bonifacio Day'],['2026-12-08','S','Feast of the Immaculate Conception'],
+    ['2026-12-24','S','Christmas Eve'],['2026-12-25','R','Christmas Day'],['2026-12-30','R','Rizal Day'],['2026-12-31','S','Last Day of the Year'],
+    ['2027-01-01','R',"New Year's Day"],['2027-02-06','S','Chinese New Year'],['2027-03-25','R','Maundy Thursday'],['2027-03-26','R','Good Friday'],['2027-03-27','S','Black Saturday'],
+    ['2027-04-09','R','Araw ng Kagitingan'],['2027-05-01','R','Labor Day'],['2027-06-12','R','Independence Day'],['2027-08-21','S','Ninoy Aquino Day'],['2027-08-30','R','National Heroes Day'],
+    ['2027-11-01','S',"All Saints' Day"],['2027-11-02','S',"All Souls' Day"],['2027-11-30','R','Bonifacio Day'],['2027-12-08','S','Feast of the Immaculate Conception'],
+    ['2027-12-24','S','Christmas Eve'],['2027-12-25','R','Christmas Day'],['2027-12-30','R','Rizal Day'],['2027-12-31','S','Last Day of the Year']];
+  const PREFIX='rcads_holiday_event_v1_';
+  function calHas(date,branch){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(PREFIX))continue;
+      try{const r=JSON.parse(localStorage.getItem(k));if(r&&r.date===date&&(r.branch==='ALL'||r.branch===branch||!branch))return true}catch(e){}}}catch(e){}return false}
+  function extra(date,branch){try{const v=JSON.parse(localStorage.getItem('rcads_r404_holidays_v1')||'null');const l=v&&Array.isArray(v.list)?v.list:[];
+      const x=l.filter(x=>x&&x.date===date&&(x.branch==='ALL'||x.branch===branch||!branch)).pop();return x||null}catch(e){return null}}
+  function builtIn(date,branch){
+    if(!date||date<FROM)return '';
+    const x=extra(date,branch);if(x){if(x.type==='X')return '';if(x.type==='R')return 'REGULAR';if(x.type==='S')return 'SPECIAL'}
+    const b=LIST.find(h=>h[0]===date);return b?(b[1]==='R'?'REGULAR':'SPECIAL'):''}
+  window.rcadsR590Holiday=builtIn;
+  function install(){const cur=window.getRusticaHolidayType;if(!cur||cur.__r590)return;
+    const f=function(date,branch){let r='';try{r=cur.apply(this,arguments)||''}catch(e){}
+      if(r)return r;const d=String(date||'').slice(0,10);
+      if(calHas(d,branch))return r;   // HR decided this date in the Holiday Calendar (removed / special working) — follow HR
+      return builtIn(d,branch)};
+    f.__r590=true;window.getRusticaHolidayType=f;try{getRusticaHolidayType=f}catch(e){}}
+  install();setInterval(install,2000);
+})();
+</script>
+<script id="rcadsR591Script">
+/* R591 — DTR SUMMARY LOG: new last column "UNWORKED REG. HOLIDAY (100%)".
+   DOLE: a REGULAR holiday NOT worked is still paid 100% if the employee was present (or on paid leave) on the last
+   working day before the holiday. Worked regular holiday stays in REGULAR HOLIDAY (double pay). Management (monthly) is skipped. */
+(function(){
+  const HEAD='UNWORKED REG. HOLIDAY (100%)';
+  const U=v=>String(v||'').trim().toUpperCase();
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const add=(k,n)=>{const d=new Date(k+'T00:00:00');d.setDate(d.getDate()+n);return iso(d)};
+  function empOf(branch,code){let e=null;
+    try{e=(window.rusticaManagerLoadBranchEmployeeMaster?.(branch)||[]).find(x=>x&&U(x.code)===code)}catch(_){}
+    if(!e){try{e=Object.values(employees||{}).find(x=>x&&U(x.code)===code)}catch(_){}}
+    return e?Object.assign({},e,{code}):null}
+  function day(emp,k){try{return calculateEmployeeDtrSummary(emp,{from:k,to:k})||{}}catch(_){return {}}}
+  const worked=s=>(Number(s.workedDays)||0)>0||(Number(s.workedOnDayOff)||0)>0;
+  // count the REGULAR holidays from..to that this employee did NOT work but qualifies for (100%)
+  function unworkedReg(emp,branch,from,to){
+    try{if(typeof isManagementEmployee==='function'&&isManagementEmployee(emp))return {n:0,days:[]}}catch(_){}
+    let st='';try{st=window.rcadsStartDate?.(emp.code)||''}catch(_){}
+    const out=[];
+    for(let k=from;k<=to;k=add(k,1)){
+      let t='';try{t=getRusticaHolidayType(k,branch)}catch(_){}
+      if(t!=='REGULAR')continue;if(st&&k<st)continue;
+      if(worked(day(emp,k)))continue;                 // worked → already double pay in REGULAR HOLIDAY
+      let ok=false;
+      for(let i=1;i<=10;i++){const p=add(k,-i);if(st&&p<st)break;
+        let pt='';try{pt=getRusticaHolidayType(p,branch)}catch(_){}
+        const s=day(emp,p);
+        if(worked(s)){ok=true;break}
+        if((Number(s.absent)||0)>0)break;             // absent without pay on the last working day → no holiday pay
+        // day off / leave / holiday not worked → look one more day back
+      }
+      if(ok)out.push(k)}
+    return {n:out.length,days:out}}
+  window.rcadsR591UnworkedReg=unworkedReg;
+  function install(){const prev=window.buildEditableDTRWorkbook;if(typeof prev!=='function'||prev.__r591)return;
+    const f=function(){const wb=prev.apply(this,arguments);
+      try{if(!wb||typeof XLSX==='undefined')return wb;const ctx=rcadsR158DtrExportContext();if(!ctx||!ctx.cutoff)return wb;
+        const c=ctx.cutoff,b=ctx.branch;
+        let any=false;for(let k=c.from;k<=c.to;k=add(k,1)){let t='';try{t=getRusticaHolidayType(k,b)}catch(_){}if(t==='REGULAR'){any=true;break}}
+        wb.SheetNames.filter(n=>/DTR Log/i.test(n)&&!/Mgmt/i.test(n)).forEach(n=>{const ws=wb.Sheets[n];
+          const a=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});const hi=a.findIndex(r=>r&&U(r[0])==='EMPCODE');if(hi<0)return;
+          if(a[hi].map(U).includes(HEAD))return;
+          let col=a[hi].length;while(col>0&&String(a[hi][col-1]||'')==='')col--;
+          XLSX.utils.sheet_add_aoa(ws,[[HEAD]],{origin:{r:hi,c:col}});
+          for(let i=hi+1;i<a.length;i++){const code=U(a[i][0]);if(!code||!/-/.test(code))continue;
+            let v=0;if(any){const e=empOf(b,code);if(e)v=unworkedReg(e,b,c.from,c.to).n}
+            XLSX.utils.sheet_add_aoa(ws,[[v]],{origin:{r:i,c:col}})}
+          const cols=ws['!cols']||[];cols[col]={wch:20};ws['!cols']=cols;
+          (ws['!merges']||[]).forEach(m=>{if(m.s.r===0&&m.e.c<col)m.e.c=col});
+        });
+      }catch(e){console.warn('R591',e)}
+      return wb};
+    f.__r591=true;window.buildEditableDTRWorkbook=f}
+  install();setInterval(install,2000);
 })();
 </script>
 </body></html>
