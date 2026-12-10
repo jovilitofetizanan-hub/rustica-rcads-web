@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R591 UNWORKED REGULAR HOLIDAY (100%) IN THE DTR SUMMARY LOG • R590 PH HOLIDAYS • R589 PAG-IBIG LOANS</title>
+<title>Rustica RCADS App — R592 SEND ALL 5 BRANCHES TO RCPS • R591 UNWORKED REG. HOLIDAY • R590 PH HOLIDAYS • R589 PAG-IBIG LOANS</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -38049,6 +38049,40 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
       return wb};
     f.__r591=true;window.buildEditableDTRWorkbook=f}
   install();setInterval(install,2000);
+})();
+</script>
+<script id="rcadsR592Script">
+/* R592 — 📤 SEND ALL 5 BRANCHES TO RCPS: one press makes the DTR Summary Log files of every branch (same cutoff). */
+(function(){
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  function brs(){try{return Object.values(window.RUSTICA_BRANCHES||RUSTICA_BRANCHES||{}).filter(b=>b&&b.code)}catch(e){return []}}
+  let busy=false;
+  async function sendAll(btn){
+    if(busy)return;const L=brs();if(!L.length){alert('No branches found.');return}
+    let cut=null;try{cut=getSavedHrCutoffPeriod()}catch(e){}
+    if(!confirm('📤 SEND ALL '+L.length+' BRANCHES TO RCPS\n\nCutoff: '+(cut?cut.from+' to '+cut.to:'(saved cutoff)')+'\n\nThe DTR Summary Log files of '+L.map(b=>b.name).join(', ')+' will be downloaded one branch after another.\nIf the browser asks "Download multiple files", press ALLOW.'))return;
+    busy=true;const msg=document.getElementById('r592Msg');const done=[],bad=[];
+    const oCtx=window.rcadsR158DtrExportContext,oConfirm=window.confirm;
+    try{
+      for(const b of L){
+        if(msg)msg.textContent='⏳ '+b.name+' ('+(done.length+bad.length+1)+' of '+L.length+')…';if(btn)btn.disabled=true;
+        window.rcadsR158DtrExportContext=function(){const x=oCtx.apply(this,arguments);x.branch=b.code;x.branchName=b.name;return x};
+        try{const r=window.exportEditableDTRLog?window.exportEditableDTRLog():exportEditableDTRLog();if(r&&r.then)await r;await sleep(1800);done.push(b.name)}
+        catch(e){bad.push(b.name+': '+e.message)}
+        finally{window.rcadsR158DtrExportContext=oCtx}
+      }
+    }finally{window.rcadsR158DtrExportContext=oCtx;window.confirm=oConfirm;busy=false;if(btn)btn.disabled=false}
+    if(msg)msg.textContent=(done.length?'✓ Downloaded: '+done.join(', ')+'. ':'')+(bad.length?'⚠ '+bad.join(' • '):'')+' In RCPS: DTR Log Form → Import from RCADS, one branch at a time.';
+  }
+  function tick(){const c=document.getElementById('r184PayrollCard');if(!c||document.getElementById('r592All'))return;
+    const one=document.getElementById('r184SendPayroll');
+    const w=document.createElement('div');w.id='r592Wrap';
+    w.innerHTML='<button type="button" id="r592All">📤 SEND ALL 5 BRANCHES TO RCPS</button><div id="r592Msg" class="r592-msg"></div>';
+    (one||c.firstChild).insertAdjacentElement('afterend',w);
+    w.querySelector('#r592All').addEventListener('click',e=>{sendAll(e.currentTarget).catch(err=>alert(err.message))})}
+  const css=document.createElement('style');css.textContent='#r592All{display:block;width:100%;margin:6px 0 2px;padding:12px;border:0;border-radius:10px;background:linear-gradient(90deg,#1d6b38,#123f22);color:#fff;font-weight:900;font-size:14px;letter-spacing:.3px;cursor:pointer}#r592All:disabled{opacity:.6}.r592-msg{font-size:12px;font-weight:800;color:#1d6b38;text-align:center;margin:2px 0 4px}';
+  document.head.appendChild(css);
+  setInterval(()=>{try{tick()}catch(e){}},1500);
 })();
 </script>
 </body></html>
