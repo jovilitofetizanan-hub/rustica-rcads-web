@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R586 CUT-OFF REVIEW DAY: EVERY 10TH AND 25TH RCADS IS OPEN THE WHOLE DAY FOR ALL EMPLOYEES TO REVIEW THEIR DTR</title>
+<title>Rustica RCADS App — R587 DTR SUMMARY LOG: HEAD 1 + SCHEDULE / DTR MAKERS (E.G. ROSA MERCADO) REVIEW ONLY — HR EDITS • R586 CUT-OFF REVIEW DAY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -35254,7 +35254,7 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
         h+='<div class="r399-item"><b>'+esc(x.label)+(w.forms.length>1||x.dept==='ADMIN'?' • '+esc(x.dept):'')+'</b><small>'+esc(fmtWk(x.mon))+' • '+(x.done&&isMgrEdit(x.done)?(w.kind==='MGR'?'<span class="r399-no">✏ SENT TO THE DINING HEAD 1 FOR CONFIRMATION • '+esc(fmtAt(x.done.at))+'</span>':'<span class="r399-no">✏ THE MANAGER EDITED THIS ('+esc(fmtAt(x.done.at))+') — please CHECK and press 📤 SUBMIT to CONFIRM. Then it goes to HR.</span>'):x.done?(isOk(x.done.id)?'<span class="r399-ok">✅ APPROVED BY HR • sent '+esc(fmtAt(x.done.at))+'</span>':'<span class="r399-ok">📤 SENT TO HR '+esc(fmtAt(x.done.at))+' • HR approves it before it shows in the employees’ apps</span>'):'<span class="r399-no">'+esc(x.due||'')+(x.again?' • last sent '+esc(fmtAt(x.again.at)):'')+'</span>')+'</small>'+
           '<div class="r399-row"><button type="button" class="r399-btn ok" data-r399-fill="'+id+'">'+(x.done&&isMgrEdit(x.done)&&w.kind!=='MGR'?'✅ CHECK & CONFIRM':'📝 '+(x.done||x.again?'EDIT':'FILL'))+' '+(x.kind==='ACS'?'ACS':'SCHEDULE')+'</button><button type="button" class="r399-btn l" data-r399-dl="'+id+'">⬇ DOWNLOAD'+(x.done||x.again?'':' (blank)')+'</button></div></div>'});
       const dtr=(HD.forms[b]||[]).find(x=>x.kind==='DTR');
-      if(dtr&&w.kind==='HEAD')h+='<div class="r399-item"><b>DTR SUMMARY LOG • '+(w.forms[0]==='DINING'?'ALL DEPARTMENTS (Management, Kitchen, Dining, Extra)':esc(w.forms[0]))+'</b><small>'+esc(fmtD(dtr.from)+' – '+fmtD(dtr.to)+', '+String(dtr.to).slice(0,4))+(dLockB(b)?' • <b>REVIEW ONLY</b> — only HR edits it. A concern? ⬇ DOWNLOAD the Excel, correct it there and send it to HR':' • check it and correct it in RCADS, then 📤 SUBMIT TO HR')+(function(){const dn=(HD.dtrSent||{})[b];return dn?' • <b>sent '+esc(fmtAt(dn.at))+'</b>':''})()+'</small><div class="r399-row"><button type="button" class="r399-btn ok" data-r461-fill="'+dtr.id+'">'+(dLockB(b)?'👁 REVIEW SUMMARY LOG':'📝 FILL SUMMARY LOG')+'</button><button type="button" class="r399-btn l" data-r399-dtr="'+dtr.id+'">⬇ DOWNLOAD</button></div></div>';
+      if(dtr&&w.kind==='HEAD'&&w.forms[0]!=='ADMIN')h+='<div class="r399-item"><b>DTR SUMMARY LOG • '+(w.forms[0]==='DINING'?'ALL DEPARTMENTS (Management, Kitchen, Dining, Extra)':esc(w.forms[0]))+'</b><small>'+esc(fmtD(dtr.from)+' – '+fmtD(dtr.to)+', '+String(dtr.to).slice(0,4))+(dRevW(w,b)?' • <b>REVIEW ONLY</b> — only HR edits it. A concern? ⬇ DOWNLOAD the Excel, correct it there and send it to HR':' • check it and correct it in RCADS, then 📤 SUBMIT TO HR')+(function(){const dn=(HD.dtrSent||{})[b];return dn?' • <b>sent '+esc(fmtAt(dn.at))+'</b>':''})()+'</small><div class="r399-row"><button type="button" class="r399-btn ok" data-r461-fill="'+dtr.id+'">'+(dRevW(w,b)?'👁 REVIEW SUMMARY LOG':'📝 FILL SUMMARY LOG')+'</button><button type="button" class="r399-btn l" data-r399-dtr="'+dtr.id+'">⬇ DOWNLOAD</button></div></div>';
     }
     h+='<div class="r399-row"><button type="button" class="r399-btn l" id="r399HRef"'+(HD.busy?' disabled':'')+'>↻ REFRESH</button></div>';
     if(HD.msg)h+='<div class="r399-msg'+(HD.err?' err':'')+'">'+esc(HD.msg)+'</div>';
@@ -35264,7 +35264,10 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
      Only HR edits it. A concern → ⬇ DOWNLOAD the Excel, correct it there, send it to HR. Add a branch code here to lock it too. */
   const DLOCK=['CABANATUAN','SAN_RAFAEL'];
   const dLockB=b=>DLOCK.indexOf(String(b||'').trim().toUpperCase())>=0;
-  const dLocked=()=>!!(DE&&!DE.hr&&dLockB(DE.b));
+  /* R587: a SCHEDULE MAKER (e.g. the Inventory Clerk) may REVIEW the DTR Summary Log in every branch, but never edit it.
+     A DTR Summary Log maker (R518, e.g. Ms. Rosa Mercado) and the Head 1 follow the branch rule above. */
+  const dRevW=(w,b)=>dLockB(b)||!!(w&&w.maker&&!(w.dtrB||[]).length);
+  const dLocked=()=>!!(DE&&!DE.hr&&dRevW(DE.w,DE.b));
   /* ============ R461 — 📝 FILL SUMMARY LOG: the Head 1 checks / corrects the DTR SUMMARY LOG in RCADS ============
      • Starts from what RCADS computed (same as HR's DTR Summary Log), then the Head corrects cells.
      • 💾 SAVE DRAFT (this phone) • 📤 SUBMIT TO HR → HR ✅ APPROVE → the corrections go into HR's DTR Summary Log
