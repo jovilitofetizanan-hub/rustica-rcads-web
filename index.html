@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R585 FASTER OPENING (CLOUD SYNC SKIPS UNCHANGED DATA) • R584 HIDDEN FROM GOOGLE • R583 FASTER SELF SCAN</title>
+<title>Rustica RCADS App — R586 CUT-OFF REVIEW DAY: EVERY 10TH AND 25TH RCADS IS OPEN THE WHOLE DAY FOR ALL EMPLOYEES TO REVIEW THEIR DTR</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -32237,8 +32237,14 @@ body.r330-locked #employeeSimplePanel .r162-nav [data-r162-go]:not([data-r162-go
     const panel=document.getElementById('employeeSimplePanel');const e=emp();
     const on=!!(panel&&e&&document.body.classList.contains('employee-simple-mode')&&getComputedStyle(panel).display!=='none');
     const exempt=on&&(['HRA','DH1','MANAGER'].includes(staffRole(e.code))||(window.rcadsR373&&window.rcadsR373.management(e))||['SJ-EMP39','ANG-EMP43','SF-EMP03','SRF-EMP14','CAB-EMP02','CAB-EMP03'].includes(U(e.code)));   /* R541: DTR SUMMARY LOG makers (Edric, Vivienne, Angeline) — RCADS stays open even when off duty */
-    const st=on&&!exempt?state(e.code):{open:true};
-    const locked=on&&!exempt&&!st.open;
+    /* R586 — CUT-OFF REVIEW DAY: every 10th and 25th of the month RCADS stays OPEN THE WHOLE DAY for every employee, so all can review their DTR before payroll */
+    let rvDay=false;try{const d=new Date(typeof now==='function'?now():Date.now()).getDate();rvDay=d===10||d===25}catch(_){}
+    const st=on&&!exempt&&!rvDay?state(e.code):{open:true};
+    const locked=on&&!exempt&&!rvDay&&!st.open;
+    let RV=document.getElementById('r586Rev');
+    if(on&&rvDay){if(!RV){RV=document.createElement('div');RV.id='r586Rev';RV.setAttribute('data-r162-tab','home');RV.style.cssText='margin:8px 0;padding:10px 12px;border-radius:12px;border:2px solid #2f6b3a;background:#eef8ef;color:#1f4d27;font-weight:800;font-size:13px;line-height:1.35';const st2=panel.querySelector(':scope > .r162-status');if(st2)st2.insertAdjacentElement('afterend',RV);else panel.insertBefore(RV,panel.firstChild)}
+      const h='📅 <b>CUT-OFF REVIEW DAY</b> — RCADS is open the whole day today. Please check <b>MY DTR</b> (time in / out, absences). If something is wrong, tell your Head / HR today.';if(RV.dataset.h!==h){RV.dataset.h=h;RV.innerHTML=h}}
+    else if(RV)RV.remove();
     document.body.classList.toggle('r330-locked',locked);
     if(window.rcadsR373)window.rcadsR373.enforceDocuments();
     if(!panel)return;
