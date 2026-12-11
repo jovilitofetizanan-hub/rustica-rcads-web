@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R594 NEW HIRES IN THE SCHEDULE GO TO RCPS • R593 SCHEDULE FOLLOWS THE EMPLOYEE MASTER • R592 SEND ALL 5 BRANCHES</title>
+<title>Rustica RCADS App — R595 BRANCH NAME IN THE ACS = DUTY AT THAT BRANCH • R594 NEW HIRES TO RCPS • R593 SCHEDULE FOLLOWS THE EMPLOYEE MASTER</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -38194,6 +38194,68 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   const css=document.createElement('style');css.textContent='#r593Toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(720px,94vw);background:#173d24;color:#fff;padding:12px 16px;border-radius:12px;font:700 13px/1.45 system-ui,Arial;white-space:pre-wrap;z-index:100001;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}';
   document.head.appendChild(css);
   installLoad();installUp();installDtr();setInterval(()=>{try{installLoad();installUp();installDtr()}catch(e){}},2000);
+})();
+</script>
+<script id="rcadsR595Script">
+/* R595 — A BRANCH NAME in the ACS (e.g. "SAN JUAN", "ANGELES", "DUTY CABANATUAN") = the employee did DUTY at that branch that day.
+   It counts as a WORKED day (not absent), with no LATE / UNDERTIME, the same way as CATERING. If he has a TIME IN that day, the punches are used.
+   The REMARKS of the DTR Summary Log list the days: "DUTY AT SAN JUAN: 12-08". All branches. */
+(function(){'use strict';
+  const U=v=>String(v??'').trim().toUpperCase();
+  const ALIAS={SAN_RAFAEL:['SAN RAFAEL','SRF','TARLAC'],CABANATUAN:['CABANATUAN','CAB'],SAN_JUAN:['SAN JUAN','SJ'],ANGELES:['ANGELES','ANG'],SAN_FERNANDO:['SAN FERNANDO','SF']};
+  function names(){const m=[];try{Object.values(window.RUSTICA_BRANCHES||{}).forEach(b=>{if(!b||!b.code)return;const n=U(b.name).replace(/^RUSTICA\s+/,'').replace(/\s*\(.*\)$/,'');const al=new Set([n].concat(ALIAS[b.code]||[]));al.forEach(a=>{if(a)m.push([a,b.code,n])})})}catch(e){}
+    Object.entries(ALIAS).forEach(([c,a])=>a.forEach(x=>{if(!m.some(y=>y[0]===x))m.push([x,c,a[0]])}));
+    return m.sort((a,b)=>b[0].length-a[0].length)}
+  let NM=null;
+  function branchIn(text){const t=' '+U(text).replace(/[^A-Z ]+/g,' ').replace(/\s+/g,' ')+' ';if(t.trim().length<2)return null;NM=NM||names();
+    for(const [a,code,n] of NM){if(t.indexOf(' '+a+' ')>=0){
+      // only a branch name (optionally with DUTY / AT / RELIEVE…), never a sentence or a time
+      const rest=t.replace(' '+a+' ',' ').replace(/\b(DUTY|ON|AT|IN|TO|RELIEVE|RELIEVER|RELIEVING|BRANCH|RUSTICA|TEMP|TEMPORARY|ASSIST|HELP)\b/g,' ').trim();
+      if(!rest)return {code,name:n}}}
+    return null}
+  function homeOf(emp){const c=U(emp&&emp.code).split('-')[0];const m={SRF:'SAN_RAFAEL',CAB:'CABANATUAN',SJ:'SAN_JUAN',ANG:'ANGELES',SF:'SAN_FERNANDO'};return m[c]||''}
+  function dutyOf(emp,s){if(!s)return null;
+    // R438 already reads "SAN JUAN" / "ANGELES (8-9PM)" as a TIME schedule at that branch (dutyBranch) — that is a DUTY day too
+    if(s.type==='TIME'&&s.dutyBranch){const c=U(s.dutyBranch);if(c&&c!==homeOf(emp))return {code:c,name:U(s.branchDuty||c.replace(/_/g,' '))};return null}
+    if(!(s.type==='OTHER'||s.type==='STATUS'))return null;if(s.type==='STATUS'&&/^(DAY OFF|OFF|REST|LEAVE|VL|SL|ABSENT|SUSPEND|CATER|RESIGNED|TERMINATED|AWOL)/.test(U(s.status)))return null;
+    const b=branchIn(s.raw||s.status||'');if(!b)return null;if(b.code===homeOf(emp))return null;return b}
+  window.rcadsR595Duty=dutyOf;
+  function installS(){const inner=window.getScheduleEntryForEmployeeDate;if(typeof inner!=='function'||inner.__r595)return;
+    const f=function(emp,dk){const r=inner.apply(this,arguments);try{const b=r&&r.type!=='TIME'?dutyOf(emp,r):null;if(b)return {type:'STATUS',status:'DUTY AT '+b.name,raw:(r&&(r.raw||r.status))||'',r595:b.code}}catch(e){}return r};
+    f.__r595=true;f.__r533=inner.__r533;window.getScheduleEntryForEmployeeDate=f}
+  function dutyDays(emp,from,to){const out=[];let keys=[];try{keys=dtrDateRangeKeys(from,to)}catch(e){return out}
+    const ins=new Set();try{(getEmployeeAttendanceRecordsForDtr(emp)||[]).forEach(r=>{if(r&&r.type==='IN'){const k=dtrDateKey(r.date);if(k)ins.add(k)}})}catch(e){}
+    let st='';try{st=window.rcadsStartDate?.(emp.code)||''}catch(e){}
+    keys.forEach(k=>{if(st&&k<st)return;let s=null;try{s=getScheduleEntryForEmployeeDate(emp,k)}catch(e){}if(!s||ins.has(k))return;const b=s.r595?{name:String(s.status).replace(/^DUTY AT /,'')}:dutyOf(emp,s);if(b)out.push([k,'DUTY AT '+b.name])});return out}
+  window.rcadsR595DutyDays=dutyDays;
+  function installM(){const cur=window.rcadsMgmtPay;if(typeof cur!=='function'||cur.__r595)return;
+    const w=function(emp,s){const p=cur.apply(this,arguments);
+      try{const dd=dutyDays(emp,s.cutoff.from,s.cutoff.to).filter(x=>!p.partial||!p.firstIn||x[0]>=p.firstIn);if(dd.length){p.absent=Math.max(0,p.absent-dd.length);p.paidDays=p.partial?p.paidDays+dd.length:Math.max(0,15-p.absent);p.dutyDays=dd}}catch(e){}
+      return p};w.__r595=1;w.__r405=cur.__r405;window.rcadsMgmtPay=w}
+  function installC(){const cur=window.calculateEmployeeDtrSummary;if(typeof cur!=='function'||cur.__r595)return;
+    const w=function(emp,cutoff){const s=cur.apply(this,arguments);
+      try{if(!s||!s.cutoff||!emp)return s;if(s.cutoff.from===s.cutoff.to&&w.__busy)return s;
+        const dd=dutyDays(emp,s.cutoff.from,s.cutoff.to);if(!dd.length)return s;
+        if(!s.isMgmtPay){
+          // a DUTY day that was counted ABSENT becomes a worked day
+          let ab=0;dd.forEach(([k])=>{let d=null;w.__busy=true;try{d=cur.call(this,emp,{from:k,to:k})}catch(e){}finally{w.__busy=false}if(d&&(Number(d.absent)||0)>0)ab++});
+          s.absent=Math.max(0,(Number(s.absent)||0)-ab);s.workedDays=(Number(s.workedDays)||0)+dd.length;
+          dd.forEach(([k])=>{let h='';try{h=getRusticaHolidayType(k)}catch(e){}if(h==='SPECIAL')s.specialHoliday=(Number(s.specialHoliday)||0)+1;if(h==='REGULAR')s.regularHoliday=(Number(s.regularHoliday)||0)+1});
+        }else{s.workedDays=(Number(s.workedDays)||0)+dd.length;const p=window.rcadsMgmtPay(emp,s);s.absent=p.absent;s.paidDays=p.paidDays}
+        s.dutyDays=dd;const note=dd.map(([k,t])=>t+': '+new Date(k+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})).join(', ');
+        s.r348Note=s.r348Note?s.r348Note+' • '+note:note}catch(e){console.warn('R595',e)}
+      return s};w.__r595=1;w.__r405=cur.__r405;window.calculateEmployeeDtrSummary=w}
+  function installX(){const cur=window.buildEditableDTRWorkbook;if(typeof cur!=='function'||cur.__r595)return;
+    const w=function(){const wb=cur.apply(this,arguments);
+      try{if(!wb||typeof XLSX==='undefined')return wb;let c=null;try{c=rcadsR158DtrExportContext().cutoff}catch(e){}if(!c)return wb;
+        wb.SheetNames.forEach(n=>{const ws=wb.Sheets[n];const a=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});const hi=a.findIndex(r=>r&&U(r[0])==='EMPCODE');if(hi<0)return;
+          const cR=a[hi].map(U).indexOf('REMARKS');if(cR<0)return;
+          for(let i=hi+1;i<a.length;i++){const code=U(a[i][0]);if(!/^[A-Z0-9]+-/.test(code))continue;const dd=dutyDays({code,name:a[i][1]},c.from,c.to);if(!dd.length)continue;
+            const by={};dd.forEach(([k,t])=>{(by[t]=by[t]||[]).push(k.slice(5))});const t=Object.keys(by).map(x=>x+': '+by[x].join(', ')).join(' • ');
+            const ref=XLSX.utils.encode_cell({r:i,c:cR});const old=ws[ref]&&ws[ref].v?String(ws[ref].v):'';if(old.indexOf('DUTY AT')<0)ws[ref]={t:'s',v:old?old+' • '+t:t}}});
+      }catch(e){console.warn('R595 export',e)}return wb};w.__r595=1;window.buildEditableDTRWorkbook=w}
+  function all(){try{installS();installM();installC();installX()}catch(e){}}
+  all();setInterval(all,2000);
 })();
 </script>
 </body></html>
