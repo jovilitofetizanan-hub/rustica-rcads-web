@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R593 SCHEDULE UPLOAD FOLLOWS THE EMPLOYEE MASTER • R592 SEND ALL 5 BRANCHES • R591 UNWORKED REG. HOLIDAY • R590 PH HOLIDAYS</title>
+<title>Rustica RCADS App — R594 NEW HIRES IN THE SCHEDULE GO TO RCPS • R593 SCHEDULE FOLLOWS THE EMPLOYEE MASTER • R592 SEND ALL 5 BRANCHES</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -38097,7 +38097,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   const U=s=>String(s??'').trim().toUpperCase();
   const toks=s=>U(s).replace(/[^A-Z]+/g,' ').split(' ').filter(t=>t.length>1&&!['JR','SR','II','III','IV'].includes(t));
   const codeRe=/^[A-Z]{2,4}-[A-Z]*\d+$/;
-  function roster(){let b='';try{b=rusticaGetCurrentBranchCode()}catch(e){}
+  function roster(bb){let b=bb||'';if(!b)try{b=rusticaGetCurrentBranchCode()}catch(e){}
     let L=[];try{L=(window.rusticaManagerLoadBranchEmployeeMaster?.(b)||[]).filter(e=>e&&e.code)}catch(e){}
     try{if(!L.length&&b==='SAN_RAFAEL')L=Object.values(employees||{}).filter(e=>e&&e.code)}catch(e){}
     // + the RCPS payroll roster (Employee Master sent by RCPS) — it has the newest codes (transfers, new hires)
@@ -38109,9 +38109,9 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     const hit=L.filter(e=>{const B=toks(e.name);const [s,l]=A.length<=B.length?[A,new Set(B)]:[B,new Set(A)];return s.length>=2&&s.every(t=>l.has(t))});
     if(hit.length===1)return hit[0];
     const h2=L.filter(e=>{const B=new Set(toks(e.name));return A.filter(t=>B.has(t)).length>=2});return h2.length===1?h2[0]:null}
-  async function fix(file){
-    const out={file,notes:[],skipped:[]};if(typeof XLSX==='undefined'||!file||!/\.xlsx?$/i.test(file.name||''))return out;
-    const {L}=roster();if(!L.length)return out;
+  async function fix(file,cat){
+    const out={file,notes:[],skipped:[],newHires:[]};const dept=String(cat||'').toUpperCase().replace(/\s*ACS\s*$/,'').trim()||'KITCHEN';if(typeof XLSX==='undefined'||!file||!/\.xlsx?$/i.test(file.name||''))return out;
+    const {b:BR,L}=roster();if(!L.length)return out;
     const M={};L.forEach(e=>{M[U(e.code)]=e});
     let wb;try{wb=XLSX.read(new Uint8Array(await file.arrayBuffer()),{type:'array',cellDates:false})}catch(e){return out}
     let changed=false;
@@ -38130,6 +38130,10 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
         if(hit&&!used.has(U(hit.code))){used.add(U(hit.code));ws[addr]={t:'s',v:U(hit.code)};changed=true;
           out.notes.push(name+': '+(code||'(no code)')+(cur?' ('+cur.name+')':'')+' → '+U(hit.code));continue}
         if(!hasTimes&&!code)continue;
+        // R594: a NEW HIRE written in the schedule (name not in the Employee Master yet) → kept under a NEW code and sent to RCPS,
+        // which adds the person to the Employee Master and gives the real EMPCODE
+        if(hasTimes&&toks(name).length>=2){const pos=String(row[ni+1]||'').trim();const id=pend(BR,dept,name,pos,L);
+          if(id){ws[addr]={t:'s',v:id};changed=true;out.newHires.push(name+' → '+id);continue}}
         if(cur||code){ws[addr]={t:'s',v:''};changed=true}   // never give this schedule to someone else
         out.skipped.push(name+(code?' ('+code+')':''))}
     });
@@ -38137,15 +38141,49 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
       for(const k of Object.keys(file))try{f[k]=file[k]}catch(e){}out.file=f}catch(e){}}
     return out}
   function noteText(o){const t=[];if(o.notes.length)t.push('↪ EMPCODE fixed from the Employee Master: '+o.notes.join(' • '));
+    if(o.newHires&&o.newHires.length)t.push('🆕 NEW HIRE (not yet in the Employee Master) — will be sent to RCPS with the DTR Summary Log, RCPS gives the EMPCODE: '+o.newHires.join(' • '));
     if(o.dayoff)t.push('↪ '+o.dayoff+' "DAY" + "OFF" read as DAY OFF');
     if(o.skipped.length)t.push('⚠ NOT in the Employee Master (left out — add in RCPS first): '+o.skipped.join(' • '));return t.join('\n')}
+  /* ---------- R594: NEW HIRES from the schedule ---------- */
+  const NKEY='rcads_r594_new_hires_v1';
+  const PFX={SAN_RAFAEL:'SRF',CABANATUAN:'CAB',SAN_JUAN:'SJ',ANGELES:'ANG',SAN_FERNANDO:'SF'};
+  function nhGet(){try{const v=JSON.parse(localStorage.getItem(NKEY)||'{}');return Array.isArray(v.list)?v.list:[]}catch(e){return []}}
+  function nhSet(list){try{localStorage.setItem(NKEY,JSON.stringify({list,at:new Date().toISOString()}))}catch(e){}}
+  function prefixOf(b,L){const c=(L||[]).map(e=>U(e.code)).find(c=>/^[A-Z]{2,4}-/.test(c));return c?c.split('-')[0]:(PFX[b]||String(b||'X').slice(0,3))}
+  function pend(b,dept,name,pos,L){if(!b)return '';const list=nhGet();const ex=list.find(x=>x.branch===b&&sameP(x.name,name)&&toks(x.name).length===toks(name).length);
+    if(ex){if(pos&&!ex.pos){ex.pos=pos;nhSet(list)}return ex.id}
+    const p=prefixOf(b,L);let mx=0;list.forEach(x=>{const m=/-NEW(\d+)$/.exec(x.id||'');if(m&&x.id.split('-')[0]===p)mx=Math.max(mx,+m[1])});
+    const id=p+'-NEW'+String(mx+1).padStart(2,'0');list.push({id,branch:b,dept,name:U(name).replace(/\s+/g,' '),pos:U(pos),at:new Date().toISOString()});nhSet(list);return id}
+  // a new hire is DONE when RCPS has given the real EMPCODE (the name is now in the Employee Master)
+  function nhResolve(){const list=nhGet();if(!list.length)return list;const keep=list.filter(x=>{const {L}=roster(x.branch);return !L.some(e=>sameP(x.name,e.name)&&!/-NEW\d+$/.test(U(e.code)))});
+    if(keep.length!==list.length)nhSet(keep);return keep}
+  window.rcadsR594NewHires=()=>nhResolve();
+  function installDtr(){const prev=window.buildEditableDTRWorkbook;if(typeof prev!=='function'||prev.__r594)return;
+    const f=function(){const wb=prev.apply(this,arguments);
+      try{if(!wb||typeof XLSX==='undefined')return wb;const ctx=rcadsR158DtrExportContext();const b=ctx&&ctx.branch;if(!b)return wb;
+        const list=nhResolve().filter(x=>x.branch===b);if(!list.length)return wb;
+        const sn=wb.SheetNames.find(n=>/Extra/i.test(n)&&/DTR/i.test(n))||wb.SheetNames.find(n=>/Extra/i.test(n));if(!sn)return wb;const ws=wb.Sheets[sn];
+        const a=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});const hi=a.findIndex(r=>r&&U(r[0])==='EMPCODE');if(hi<0)return wb;
+        const H=a[hi].map(h=>U(h).replace(/[^A-Z]/g,''));const col=p=>H.findIndex(h=>h.indexOf(p)===0);
+        const cC=col('EMPCODE'),cN=col('COMPLETENAME'),cP=col('POSITION'),cD=col('WORKEDDAYS'),cA=col('ABSENT'),cR=col('REMARKS');
+        const have=new Set(a.slice(hi+1).map(r=>U(r[cC])));
+        let last=hi;for(let i=hi+1;i<a.length;i++)if(/^[A-Z]{2,4}-/.test(U(a[i][cC])))last=i;
+        let r=last+1;
+        list.forEach(x=>{if(have.has(U(x.id)))return;
+          while(r<a.length&&(a[r]||[]).some(v=>String(v??'').trim()!==''))r++;
+          const put=(c,v)=>{if(c>=0)XLSX.utils.sheet_add_aoa(ws,[[v]],{origin:{r,c}})};
+          put(cC,x.id);put(cN,x.name);put(cP,x.pos||'NEW HIRE');put(cD,0);put(cA,0);put(cR,'NEW HIRE from the '+x.dept+' schedule — RCPS gives the EMPCODE');
+          a[r]=['x'];r++});
+      }catch(e){console.warn('R594',e)}
+      return wb};
+    f.__r594=true;window.buildEditableDTRWorkbook=f}
   window.rcadsR593Fix=fix;window.rcadsR593Last='';
   function toast(t){if(!t)return;let d=document.getElementById('r593Toast');if(!d){d=document.createElement('div');d.id='r593Toast';document.body.appendChild(d);d.addEventListener('click',()=>d.remove())}
     d.textContent=t+'\n(tap to close)';clearTimeout(d.__t);d.__t=setTimeout(()=>{try{d.remove()}catch(e){}},30000)}
   function installLoad(){const prev=window.loadOriginalScheduleFile;if(typeof prev!=='function'||prev.__r593)return;
     const f=function(ev){const tg=ev&&ev.target;const file=tg&&tg.files&&tg.files[0];if(!file||file.__r593)return prev.apply(this,arguments);
       const self=this;window.rcadsR593Last='';
-      fix(file).then(o=>{const nf=o.file;nf.__r593=true;window.rcadsR593Last=noteText(o);toast(window.rcadsR593Last);
+      fix(file,(tg&&tg.dataset&&tg.dataset.scheduleCategory)||'').then(o=>{const nf=o.file;nf.__r593=true;window.rcadsR593Last=noteText(o);toast(window.rcadsR593Last);
         const ds=(tg&&tg.dataset)||{};const t2={files:[nf],dataset:ds,value:'',getAttribute:k=>tg.getAttribute?tg.getAttribute(k):null,closest:s=>tg.closest?tg.closest(s):null,id:tg.id};
         try{prev.call(self,{target:t2,currentTarget:t2,preventDefault(){},stopPropagation(){}})}finally{try{tg.value=''}catch(e){}}})
       .catch(()=>{file.__r593=true;prev.apply(self,[ev])})};
@@ -38155,7 +38193,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     w.__r593=true;R.upload=w}
   const css=document.createElement('style');css.textContent='#r593Toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(720px,94vw);background:#173d24;color:#fff;padding:12px 16px;border-radius:12px;font:700 13px/1.45 system-ui,Arial;white-space:pre-wrap;z-index:100001;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}';
   document.head.appendChild(css);
-  installLoad();installUp();setInterval(()=>{try{installLoad();installUp()}catch(e){}},2000);
+  installLoad();installUp();installDtr();setInterval(()=>{try{installLoad();installUp();installDtr()}catch(e){}},2000);
 })();
 </script>
 </body></html>
