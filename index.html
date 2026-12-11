@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R595 BRANCH NAME IN THE ACS = DUTY AT THAT BRANCH • R594 NEW HIRES TO RCPS • R593 SCHEDULE FOLLOWS THE EMPLOYEE MASTER</title>
+<title>Rustica RCADS App — R597 REGULARIZED LEAVE THE EXTRA SHEET • FASTER DTR SUMMARY ON SCREEN • R595 BRANCH NAME = DUTY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -37976,8 +37976,13 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     ['2027-11-01','S',"All Saints' Day"],['2027-11-02','S',"All Souls' Day"],['2027-11-30','R','Bonifacio Day'],['2027-12-08','S','Feast of the Immaculate Conception'],
     ['2027-12-24','S','Christmas Eve'],['2027-12-25','R','Christmas Day'],['2027-12-30','R','Rizal Day'],['2027-12-31','S','Last Day of the Year']];
   const PREFIX='rcads_holiday_event_v1_';
-  function calHas(date,branch){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(PREFIX))continue;
-      try{const r=JSON.parse(localStorage.getItem(k));if(r&&r.date===date&&(r.branch==='ALL'||r.branch===branch||!branch))return true}catch(e){}}}catch(e){}return false}
+  /* R597: the Holiday Calendar is read ONCE into a small index (rebuilt at most every 5 s) — reading every saved key on every day of every employee made the DTR Summary very slow */
+  let IDX=null,IDXAT=0,IDXN=-1;
+  function calIdx(){const now=Date.now();let n=-1;try{n=localStorage.length}catch(e){}
+    if(IDX&&(now-IDXAT<5000||n===IDXN))return IDX;IDX=new Map();IDXAT=now;IDXN=n;
+    try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(PREFIX))continue;try{const r=JSON.parse(localStorage.getItem(k));if(r&&r.date){if(!IDX.has(r.date))IDX.set(r.date,new Set());IDX.get(r.date).add(r.branch||'ALL')}}catch(e){}}}catch(e){}
+    return IDX}
+  function calHas(date,branch){const s=calIdx().get(date);if(!s)return false;return !branch||s.has('ALL')||s.has(branch)}
   function extra(date,branch){try{const v=JSON.parse(localStorage.getItem('rcads_r404_holidays_v1')||'null');const l=v&&Array.isArray(v.list)?v.list:[];
       const x=l.filter(x=>x&&x.date===date&&(x.branch==='ALL'||x.branch===branch||!branch)).pop();return x||null}catch(e){return null}}
   function builtIn(date,branch){
@@ -37986,8 +37991,11 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     const b=LIST.find(h=>h[0]===date);return b?(b[1]==='R'?'REGULAR':'SPECIAL'):''}
   window.rcadsR590Holiday=builtIn;
   function install(){const cur=window.getRusticaHolidayType;if(!cur||cur.__r590)return;
-    const f=function(date,branch){let r='';try{r=cur.apply(this,arguments)||''}catch(e){}
-      if(r)return r;const d=String(date||'').slice(0,10);
+    const M=new Map();let MAT=0,MN=-1;
+    const f=function(date,branch){const now=Date.now();let n=-1;try{n=localStorage.length}catch(e){}if(now-MAT>5000||n!==MN){M.clear();MAT=now;MN=n}
+      const mk=String(date||'').slice(0,10)+'|'+(branch||'');if(M.has(mk))return M.get(mk);const v=f0.apply(this,arguments);M.set(mk,v);return v};
+    const f0=function(date,branch){let r='';try{r=cur.apply(this,arguments)||''}catch(e){}
+      if(r)return r;const d=String(date||'').slice(0,10);if(!d||d<FROM)return r;
       if(calHas(d,branch))return r;   // HR decided this date in the Holiday Calendar (removed / special working) — follow HR
       return builtIn(d,branch)};
     f.__r590=true;window.getRusticaHolidayType=f;try{getRusticaHolidayType=f}catch(e){}}
@@ -38223,7 +38231,15 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   function installS(){const inner=window.getScheduleEntryForEmployeeDate;if(typeof inner!=='function'||inner.__r595)return;
     const f=function(emp,dk){const r=inner.apply(this,arguments);try{const b=r&&r.type!=='TIME'?dutyOf(emp,r):null;if(b)return {type:'STATUS',status:'DUTY AT '+b.name,raw:(r&&(r.raw||r.status))||'',r595:b.code}}catch(e){}return r};
     f.__r595=true;f.__r533=inner.__r533;window.getScheduleEntryForEmployeeDate=f}
-  function dutyDays(emp,from,to){const out=[];let keys=[];try{keys=dtrDateRangeKeys(from,to)}catch(e){return out}
+  /* R597: fast — only when some schedule / ACS in the library has a BRANCH NAME at all; results remembered 15 s */
+  let ANY=null,ANYSIG='';const MEMO=new Map();let MEMOAT=0;
+  function anyDuty(){let sig='';try{const raw=localStorage.getItem('rcads_persistent_schedule_library_v1')||'';sig=raw.length+'|'+raw.slice(-60)}catch(e){}
+    if(ANY!==null&&sig===ANYSIG)return ANY;ANYSIG=sig;ANY=false;
+    try{const lib=JSON.parse(localStorage.getItem('rcads_persistent_schedule_library_v1')||'[]')||[];
+      outer:for(const x of lib)for(const w of (x.weeklyBlocks||[]))for(const r of (w.matrix||[]).slice(w.dataStartRow||0,w.dataEndRow||undefined)){if(!r)continue;for(let c=3;c<r.length;c++){const v=r[c];if(typeof v==='string'&&/[A-Za-z]{3,}/.test(v)&&branchIn(v)){ANY=true;break outer}}}}catch(e){ANY=true}
+    return ANY}
+  function dutyDays(emp,from,to){if(!anyDuty())return [];const mk=ANYSIG+'|'+U(emp&&emp.code)+'|'+from+'|'+to;const now=Date.now();if(now-MEMOAT>15000){MEMO.clear();MEMOAT=now}if(MEMO.has(mk))return MEMO.get(mk);const res=dutyDays0(emp,from,to);MEMO.set(mk,res);return res}
+  function dutyDays0(emp,from,to){const out=[];let keys=[];try{keys=dtrDateRangeKeys(from,to)}catch(e){return out}
     const ins=new Set();try{(getEmployeeAttendanceRecordsForDtr(emp)||[]).forEach(r=>{if(r&&r.type==='IN'){const k=dtrDateKey(r.date);if(k)ins.add(k)}})}catch(e){}
     let st='';try{st=window.rcadsStartDate?.(emp.code)||''}catch(e){}
     keys.forEach(k=>{if(st&&k<st)return;let s=null;try{s=getScheduleEntryForEmployeeDate(emp,k)}catch(e){}if(!s||ins.has(k))return;const b=s.r595?{name:String(s.status).replace(/^DUTY AT /,'')}:dutyOf(emp,s);if(b)out.push([k,'DUTY AT '+b.name])});return out}
@@ -38256,6 +38272,41 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
       }catch(e){console.warn('R595 export',e)}return wb};w.__r595=1;window.buildEditableDTRWorkbook=w}
   function all(){try{installS();installM();installC();installX()}catch(e){}}
   all();setInterval(all,2000);
+})();
+</script>
+<script id="rcadsR596Script">
+/* R596/R597 — REGULARIZED (Extra → regular code): the person LEAVES the EXTRA sheet.
+   When the new code's row is still empty (0 worked, 0 absent) and the old EXTRA row has the days of the cut-off,
+   the days are MOVED to the new code's row (Kitchen / Dining / Management) and the EXTRA row is left out.
+   A new-code row that already has days (e.g. edited by HR) is never touched. */
+(function(){'use strict';
+  const U=v=>String(v??'').trim().toUpperCase();
+  const nk=v=>U(v).replace(/[^A-Z]+/g,' ').trim().split(/\s+/).filter(t=>t.length>1);
+  const same=(a,b)=>{a=nk(a);b=nk(b);if(a.length<2||b.length<2)return false;const [s,l]=a.length<=b.length?[a,new Set(b)]:[b,new Set(a)];return s.every(t=>l.has(t))};
+  const num=v=>{if(typeof v==='number')return v;const n=parseFloat(String(v??'').replace(/,/g,''));return isNaN(n)?0:n};
+  const key=h=>U(h).replace(/[^A-Z]/g,'');
+  function install(){const cur=window.buildEditableDTRWorkbook;if(typeof cur!=='function'||cur.__r596)return;
+    const w=function(){const wb=cur.apply(this,arguments);
+      try{if(!wb||typeof XLSX==='undefined')return wb;
+        const read=n=>{const ws=wb.Sheets[n];const a=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});const hi=a.findIndex(r=>r&&U(r[0])==='EMPCODE');if(hi<0)return null;
+          const H=a[hi].map(key);const c=p=>H.findIndex(h=>h.indexOf(p)===0);return {n,ws,a,hi,H,cN:c('COMPLETENAME'),cP:c('POSITION'),cD:c('WORKEDDAYS'),cA:c('ABSENT'),cR:c('REMARKS'),cPd:c('PAIDDAYS')}};
+        const sx=wb.SheetNames.find(n=>/Extra/i.test(n));const X=sx&&read(sx);if(!X)return wb;
+        const extras=[];for(let i=X.hi+1;i<X.a.length;i++){const r=X.a[i];const code=U(r[0]);if(/EXTRAEMP\d+$/.test(code))extras.push({i,code,name:r[X.cN],row:r})}
+        if(!extras.length)return wb;
+        wb.SheetNames.forEach(n=>{if(n===sx)return;const S=read(n);if(!S)return;
+          for(let i=S.hi+1;i<S.a.length;i++){const r=S.a[i];const code=U(r[0]);if(!/^[A-Z]{2,4}-EMP\d+$/.test(code))continue;
+            const ex=extras.find(e=>!e.done&&same(e.name,r[S.cN]));if(!ex)continue;
+            const empty=!(num(r[S.cD])>0)&&!(num(r[S.cA])>0)&&!(S.cPd>=0&&num(r[S.cPd])>0);
+            if(!empty)continue;   // the new code already has days (or HR edited it) → leave both rows as they are
+            // move the EXTRA values into the new-code row, column by column (same header names)
+            S.H.forEach((h,c)=>{if(c<=S.cP||c===S.cR||!h)return;const xc=X.H.indexOf(h);if(xc<0)return;const v=ex.row[xc];if(v===''||v==null)return;
+              const ref=XLSX.utils.encode_cell({r:i,c});const src=X.ws[XLSX.utils.encode_cell({r:ex.i,c:xc})];if(src)S.ws[ref]=Object.assign({},src)});
+            if(S.cR>=0){const ref=XLSX.utils.encode_cell({r:i,c:S.cR});const xr=X.cR>=0?String(ex.row[X.cR]||''):'';const t='REGULARIZED from '+ex.code+' — the days under the old Extra code are included'+(xr?' • '+xr:'');S.ws[ref]={t:'s',v:t}}
+            // the person leaves the EXTRA sheet
+            for(let c=0;c<ex.row.length;c++){const ref=XLSX.utils.encode_cell({r:ex.i,c});if(X.ws[ref])delete X.ws[ref]}
+            ex.done=true}});
+      }catch(e){console.warn('R596',e)}return wb};w.__r596=1;window.buildEditableDTRWorkbook=w}
+  install();setInterval(()=>{try{install()}catch(e){}},2000);
 })();
 </script>
 </body></html>
