@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R597 REGULARIZED LEAVE THE EXTRA SHEET • FASTER DTR SUMMARY ON SCREEN • R595 BRANCH NAME = DUTY</title>
+<title>Rustica RCADS App — R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -29153,7 +29153,15 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
     const now=new Date().toISOString();Object.keys(by).forEach(b=>{d.branches[b]={rows:by[b],basis:(rows.find(r=>r.b===b)||{}).basis||'',file:file||'',at:now}});
     try{localStorage.setItem(K,JSON.stringify(d));rcadsCloudFlushQueue()}catch(e){}
     return Object.keys(by).map(b=>b.replace(/_/g,' ')+': '+by[b].length)};
-  window.rcadsRosterFor=function(b){const r=(load().branches||{})[U(b)];return r&&r.rows&&r.rows.length?r.rows:null};
+  /* R599 — HR (Dec 12, 2026): MELCHOR, JEROMIE keeps the RCADS code SJ-EXTRAEMP10. RCPS still sends him as SJ-EXTRAEMP03
+     (the old code of CAPILI, JEFFREY, now SJ-EMP19), so an EXTRA code of Melchor from RCPS is read as SJ-EXTRAEMP10 → ONE row only.
+     A REGULAR code (SJ-EMPxx, after his regularization) is kept as it is. */
+  const R599MEL=n=>{const t=U(n).replace(/[^A-Z]/g,' ');return /\bMELCHOR\b/.test(t)&&/\bJEROMIE\b/.test(t)};
+  window.rcadsR599Fix=function(b,rows){if(!Array.isArray(rows)||U(b)!=='SAN_JUAN')return rows;let seen=false;
+    rows=rows.filter(e=>!(e&&U(e.code)==='SJ-EXTRAEMP03'&&!R599MEL(e.name)));   /* R600: SJ-EXTRAEMP03 is retired */
+    return rows.map(e=>{if(!e||!R599MEL(e.name)||!/EXTRA/.test(U(e.code))||U(e.code)==='SJ-EXTRAEMP10')return e;return Object.assign({},e,{code:'SJ-EXTRAEMP10',_r599from:U(e.code)})})
+      .filter(e=>{if(!e||U(e.code)!=='SJ-EXTRAEMP10')return true;if(seen)return false;seen=true;return true})};
+  window.rcadsRosterFor=function(b){const r=(load().branches||{})[U(b)];return r&&r.rows&&r.rows.length?window.rcadsR599Fix(b,r.rows):null};
   window.rcadsRosterInfo=function(b){const r=(load().branches||{})[U(b)];return r?{basis:r.basis,at:r.at,n:(r.rows||[]).length}:null};
 })();
 </script>
@@ -37435,6 +37443,9 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
         const pre=oc.split('-')[0];let hit=[...new Set((cur.get(nk(nm))||[]).filter(c=>c.split('-')[0]===pre&&!/EXTRA/.test(c)))];   /* R538: the same person listed twice is still ONE person */
         if(!hit.length){const a=nk(nm).split(' ');const cand=[];cur.forEach((codes,k)=>{const b=k.split(' ');const [sm,lg]=a.length<=b.length?[a,b]:[b,a];if(sm.length>=2&&sm.every(t=>lg.includes(t)))codes.forEach(c=>{if(c.split('-')[0]===pre&&!/EXTRA/.test(c))cand.push(c)})});hit=[...new Set(cand)]}
         if(hit.length===1)add(hit[0],oc)}}catch(e){}
+    /* R599: Melchor, Jeromie (San Juan) — after regularization his SJ-EXTRAEMP10 TIME IN / OUT go with his new regular code */
+    try{const L=(window.rusticaManagerLoadBranchEmployeeMaster||rusticaManagerLoadBranchEmployeeMaster)('SAN_JUAN')||[];const isM=n=>{const t=U(n).replace(/[^A-Z]/g,' ');return /\bMELCHOR\b/.test(t)&&/\bJEROMIE\b/.test(t)};
+      const r=L.find(e=>e&&isM(e.name)&&!/EXTRA/.test(U(e.code))&&/^SJ-/.test(U(e.code)));if(r)add(r.code,'SJ-EXTRAEMP10')}catch(e){}
     m.forEach((set,n)=>{[...set].forEach(o=>{const more=m.get(o);if(more)more.forEach(x=>{if(x!==n)set.add(x)})})});
     return m}
   /* R539: a schedule / ACS row that has the person's NAME but another code (the old Extra code, or no code) is theirs too */
@@ -37847,9 +37858,10 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   function wrap(){const cur=window.rusticaManagerLoadBranchEmployeeMaster;if(typeof cur!=='function'||cur._r582)return;
     const w=function(code){let rows=[];try{rows=cur.apply(this,arguments)||[]}catch(e){rows=[]}
       if(U(code)!=='SAN_JUAN')return rows;
-      rows=rows.filter(x=>!(x&&isMel(x.name)&&U(x.code)!==MEL.code));
-      const ten=rows.find(x=>x&&U(x.code)===MEL.code);
-      if(!ten)rows=rows.concat([Object.assign({},MEL)]);
+      rows=rows.filter(x=>!(x&&isMel(x.name)&&U(x.code)!==MEL.code&&/EXTRA/.test(U(x.code))));   /* R599: a REGULAR code of Melchor is never hidden */
+      rows=rows.filter(x=>!(x&&U(x.code)==='SJ-EXTRAEMP03'));   /* R600 — HR (Dec 12, 2026): SJ-EXTRAEMP03 is no longer used in San Juan (Melchor = SJ-EXTRAEMP10, Capili = SJ-EMP19). Hidden from every list; old punches and old payroll stay saved. */
+      const ten=rows.find(x=>x&&U(x.code)===MEL.code),reg=rows.find(x=>x&&isMel(x.name)&&!/EXTRA/.test(U(x.code)));
+      if(!ten&&!reg)rows=rows.concat([Object.assign({},MEL)]);
       return rows};
     for(const k in cur)if(/^_r\d+$/.test(k))w[k]=cur[k];w._r582=true;window.rusticaManagerLoadBranchEmployeeMaster=w}
   wrap();setInterval(wrap,1000);
@@ -38109,7 +38121,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     let L=[];try{L=(window.rusticaManagerLoadBranchEmployeeMaster?.(b)||[]).filter(e=>e&&e.code)}catch(e){}
     try{if(!L.length&&b==='SAN_RAFAEL')L=Object.values(employees||{}).filter(e=>e&&e.code)}catch(e){}
     // + the RCPS payroll roster (Employee Master sent by RCPS) — it has the newest codes (transfers, new hires)
-    try{const R=JSON.parse(localStorage.getItem('rcads_r244_payroll_roster_v1')||'{}');const rows=(((R.branches||{})[b]||{}).rows)||[];
+    try{const R=JSON.parse(localStorage.getItem('rcads_r244_payroll_roster_v1')||'{}');let rows=(((R.branches||{})[b]||{}).rows)||[];try{rows=window.rcadsR599Fix?window.rcadsR599Fix(b,rows):rows}catch(_){}
       const have=new Set(L.map(e=>U(e.code)));rows.forEach(e=>{if(e&&e.code&&!have.has(U(e.code))){have.add(U(e.code));L.push(e)}})}catch(e){}
     return {b,L}}
   function sameP(a,b){const A=toks(a),B=new Set(toks(b));if(!A.length||!B.size)return false;const k=A.filter(t=>B.has(t)).length;return k>=Math.min(2,A.length,B.size)}
@@ -38297,7 +38309,13 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
           for(let i=S.hi+1;i<S.a.length;i++){const r=S.a[i];const code=U(r[0]);if(!/^[A-Z]{2,4}-EMP\d+$/.test(code))continue;
             const ex=extras.find(e=>!e.done&&same(e.name,r[S.cN]));if(!ex)continue;
             const empty=!(num(r[S.cD])>0)&&!(num(r[S.cA])>0)&&!(S.cPd>=0&&num(r[S.cPd])>0);
-            if(!empty)continue;   // the new code already has days (or HR edited it) → leave both rows as they are
+            if(!empty){
+              // R598: the new code already has the days (the old Extra punches are read together with the new code) → the EXTRA row is only a copy: leave it out
+              if(num(r[S.cD])>=num(ex.row[X.cD])){
+                if(S.cR>=0){const ref=XLSX.utils.encode_cell({r:i,c:S.cR});const old=S.ws[ref]&&S.ws[ref].v?String(S.ws[ref].v):'';if(old.indexOf('REGULARIZED')<0)S.ws[ref]={t:'s',v:(old?old+' • ':'')+'REGULARIZED from '+ex.code}}
+                for(let c=0;c<ex.row.length;c++){const ref=XLSX.utils.encode_cell({r:ex.i,c});if(X.ws[ref])delete X.ws[ref]}
+                ex.done=true}
+              continue}
             // move the EXTRA values into the new-code row, column by column (same header names)
             S.H.forEach((h,c)=>{if(c<=S.cP||c===S.cR||!h)return;const xc=X.H.indexOf(h);if(xc<0)return;const v=ex.row[xc];if(v===''||v==null)return;
               const ref=XLSX.utils.encode_cell({r:i,c});const src=X.ws[XLSX.utils.encode_cell({r:ex.i,c:xc})];if(src)S.ws[ref]=Object.assign({},src)});
