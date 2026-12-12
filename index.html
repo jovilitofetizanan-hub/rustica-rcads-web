@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
+<title>Rustica RCADS App — R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -5294,7 +5294,12 @@ function parseScheduleRange(cell){
     /* R524: a whole hour without minutes is OK — "8:00-21", "8-21", "10-9PM" → 08:00 – 21:00 */
     const hr=x=>{const t=String(x||'').trim();const m=/^(\d{1,2})\s*(AM|PM)?$/i.exec(t);return m?(m[1]+':00'+(m[2]?' '+m[2]:'')):t};
     const tin=excelTimeToHHMM(hr(parts[0]));
-    const tout=excelTimeToHHMM(hr(parts[1]));
+    let tout=excelTimeToHHMM(hr(parts[1]));
+    /* R605: short form written by the Heads in the ACS "New Sched" — "8-9" = 8:00 AM – 9:00 PM, "8-2" = 8:00 AM – 2:00 PM, "12-9" = 12:00 – 9:00 PM.
+       Only when BOTH are plain hours 1–12 with no AM / PM and the end is not after the start or less than 4 hours after it; 24-hour times ("22-6", "8-21") stay as written. */
+    try{const p0=String(parts[0]).trim(),p1=String(parts[1]).trim();
+      if(tin&&tout&&/^\d{1,2}(:\d{2})?$/.test(p0)&&/^\d{1,2}(:\d{2})?$/.test(p1)){const h0=parseInt(p0,10),h1=parseInt(p1,10);
+        const mi=x=>{const q=x.split(':').map(Number);return q[0]*60+q[1]};if(h0>=1&&h0<=12&&h1>=1&&h1<=12&&(tout<=tin||mi(tout)-mi(tin)<240)){const q=tout.split(':').map(Number);const n=(q[0]%12+12)*60+q[1];const t2=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(t2>tin)tout=t2}}}catch(_){}
     if(tin && tout) return {type:"TIME",in:tin,out:tout,raw};
   }
   return {type:"OTHER",raw};
@@ -33335,9 +33340,14 @@ body.r345-guard #guardHomeScreen{padding-bottom:84px}
          never more than before. e.g. Garcia Nov 26: 7:49 AM – 2:05 PM = 6:15 worked → undertime 1:45 (not 6:55 up to 9:00 PM). */
       try{let H=new Set();try{H=new Set(window.rcadsR347?window.rcadsR347.halfDates(emp,s.cutoff.from,s.cutoff.to):[])}catch(_){}
         const BY=byDay(emp);let cut=0;const notes=[];
-        Object.keys(BY).forEach(k=>{if(k<s.cutoff.from||k>s.cutoff.to||H.has(k))return;const P=BY[k];const lu=dayLateUt(emp,k,P);if(!(lu.ut>0))return;const w=workedMin(P);if(w==null)return;
+        Object.keys(BY).forEach(k=>{if(k<s.cutoff.from||k>s.cutoff.to||H.has(k))return;const P=BY[k];const lu=dayLateUt(emp,k,P);
+          if(window.rcadsR515Free&&window.rcadsR515Free(emp,k))return;const w=workedMin(P);if(w==null)return;
+          /* R606 — HR (Dec 12): a SHORTER approved schedule in the ACS (e.g. "8-2") = approved early out → NO MEMO, but the hours missing from 8 are still UNDERTIME */
+          let span=null;try{const sc=lu.sched;if(sc&&sc.type==='TIME'){const a1=dtrMinutesFromHHMM(sc.in);let b1=dtrMinutesFromHHMM(sc.out);if(a1!=null&&b1!=null){if(b1<=a1)b1+=1440;span=b1-a1}}}catch(_){}
+          if(span!=null&&span<480){const nu=Math.max(0,480-w-(lu.late||0));if(nu!==lu.ut){cut+=lu.ut-nu;notes.push(dLabel(k)+' approved short schedule, '+hm(w)+' worked → UT '+hm(nu))}return}
+          if(!(lu.ut>0))return;
           const nu=Math.min(lu.ut,Math.max(0,480-w-(lu.late||0)));if(nu<lu.ut){cut+=lu.ut-nu;notes.push(dLabel(k)+' '+hm(w)+' worked → UT '+hm(nu))}});
-        if(cut>0){s.undertimeMinutes=Math.max(0,(Number(s.undertimeMinutes)||0)-cut);try{s.undertimeHHMM=dtrHHMM(s.undertimeMinutes)}catch(_){}s.r604Note='UNDERTIME vs 8 HRS WORKED: '+notes.join(', ')}}catch(e){console.warn('R604',e)}
+        if(cut!==0){s.undertimeMinutes=Math.max(0,(Number(s.undertimeMinutes)||0)-cut);try{s.undertimeHHMM=dtrHHMM(s.undertimeMinutes)}catch(_){}s.r604Note='UNDERTIME vs 8 HRS WORKED: '+notes.join(', ')}}catch(e){console.warn('R604',e)}
       if(!A.short.length&&!A.ob.length)return s;
       let late=0,ut=0,hol=0,reg=0,dow=0;
       A.short.forEach(x=>{late+=x.late;ut+=x.ut;let h='';try{h=getRusticaHolidayType(x.k)}catch(e){}if(h==='SPECIAL')hol++;if(h==='REGULAR')reg++;
