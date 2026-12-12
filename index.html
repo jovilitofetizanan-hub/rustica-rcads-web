@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
+<title>Rustica RCADS App — R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -32527,6 +32527,21 @@ body.r330-locked #employeeSimplePanel .r162-nav [data-r162-go]:not([data-r162-go
   function recs(code){let out=recs1(code);try{const olds=window.rcadsR532?window.rcadsR532.oldCodes(code):[];olds.forEach(o=>{out=out.concat(recs1(o))})}catch(e){}return out}   /* R534: + punches under the old (EXTRA) code */
   function pad(n){return String(n).padStart(2,'0')}
   function dk(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  /* R603 — 📅 WHO WORKED ON A DAY: one Excel list of everybody of the branch with a TIME IN on the chosen date (e.g. a local holiday
+     like Nov 27 in Tarlac) — EMPCODE, name, position, department, first TIME IN, last TIME OUT. Same punches as EMPLOYEE DAILY PUNCHES. */
+  function whoWorked(){const x=ctx();if(!x){alert('Choose the branch and cutoff first.');return}if(typeof XLSX==='undefined'){alert('The Excel library did not load. Connect to the internet and open RCADS again.');return}
+    const day=prompt('📅 WHO WORKED ON A DAY — '+x.branchName+'\n\nDate (YYYY-MM-DD):',x.cutoff&&x.cutoff.from&&x.cutoff.from<='2026-11-27'&&x.cutoff.to>='2026-11-27'?'2026-11-27':(x.cutoff?x.cutoff.from:''));if(!day)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(day.trim())){alert('Write the date like 2026-11-27');return}const D=day.trim();
+    const tm=d=>{const z=new Date(d);return isNaN(z)?'':z.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit',hour12:true})};
+    const rows=[];const seen=new Set();const ST=staff(x.branch);const OLD=new Set();ST.forEach(e=>{try{(window.rcadsR532?window.rcadsR532.oldCodes(e.code):[]).forEach(o=>{if(U(o)!==U(e.code))OLD.add(U(o))})}catch(_){}});   /* an old (EXTRA) code joined to a new code is listed once, under the new code */
+    ST.forEach(e=>{const c=U(e.code);if(!c||seen.has(c)||OLD.has(c))return;seen.add(c);
+      const R=recs(c).filter(r=>{const d=new Date(r.date);return !isNaN(d)&&dk(d)===D}).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+      const ins=R.filter(r=>r.type==='IN'),outs=R.filter(r=>r.type==='OUT');if(!ins.length)return;
+      rows.push([c,e.name||'',e.position||'',e.dept||e.department||'',tm(ins[0].date),outs.length?tm(outs[outs.length-1].date):'NO TIME OUT'])});
+    if(!rows.length){alert('Nobody of '+x.branchName+' has a TIME IN on '+D+'.');return}
+    rows.sort((a,b)=>String(a[3]).localeCompare(String(b[3]))||String(a[1]).localeCompare(String(b[1])));
+    const aoa=[['RUSTICA — '+x.branchName.toUpperCase()+' — EMPLOYEES WHO WORKED ON '+D],[],['EMPCODE','COMPLETE NAME','POSITION','DEPARTMENT','FIRST TIME IN','LAST TIME OUT']].concat(rows).concat([[],['TOTAL: '+rows.length+' employee(s)']]);
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:16},{wch:32},{wch:22},{wch:14},{wch:14},{wch:14}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Worked '+D);
+    XLSX.writeFile(wb,'RCADS_'+U(x.branch)+'_WHO_WORKED_'+D+'.xlsx')}
   function modal(title,body){let m=document.getElementById('r334M');if(!m){m=document.createElement('div');m.id='r334M';document.body.appendChild(m)}
     m.innerHTML='<div class="r334-box"><div class="r334-head"><b>'+esc(title)+'</b><button type="button" data-r334-x>✕ CLOSE</button></div><div class="r334-body">'+body+'</div></div>';m.classList.add('show')}
   function viewSummary(){const x=ctx();if(typeof XLSX==='undefined'||typeof window.buildEditableDTRWorkbook!=='function'){alert('The Excel library did not load. Connect to the internet and open RCADS again.');return}
@@ -32554,9 +32569,9 @@ body.r330-locked #employeeSimplePanel .r162-nav [data-r162-go]:not([data-r162-go
       }
     }}
   setInterval(()=>{try{const p=document.getElementById('hrDtrExportPanel');if(!p||document.getElementById('r334Btns'))return;const d=document.createElement('div');d.id='r334Btns';d.className='r334-btns';
-    d.innerHTML='<button type="button" data-r334-view>👁 VIEW DTR SUMMARY ON SCREEN</button><button type="button" data-r334-punch>📋 EMPLOYEE DTR &amp; DAILY PUNCHES</button>';const c=document.getElementById('r184Ctx');const host=c&&c.parentElement&&p.contains(c.parentElement)?c.parentElement:null;if(host)host.insertAdjacentElement('afterend',d);else p.insertBefore(d,p.children[2]||null)}catch(e){}},1500);
+    d.innerHTML='<button type="button" data-r334-view>👁 VIEW DTR SUMMARY ON SCREEN</button><button type="button" data-r334-punch>📋 EMPLOYEE DTR &amp; DAILY PUNCHES</button><button type="button" data-r603-day>📅 WHO WORKED ON A DAY (EXCEL)</button>';const c=document.getElementById('r184Ctx');const host=c&&c.parentElement&&p.contains(c.parentElement)?c.parentElement:null;if(host)host.insertAdjacentElement('afterend',d);else p.insertBefore(d,p.children[2]||null)}catch(e){}},1500);
   document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
-    if(t.closest('[data-r334-view]')){viewSummary();return}if(t.closest('[data-r334-punch]')){openPunches();return}
+    if(t.closest('[data-r334-view]')){viewSummary();return}if(t.closest('[data-r334-punch]')){openPunches();return} if(t.closest('[data-r603-day]')){whoWorked();return}
     if(t.closest('[data-r334-x]')){const m=document.getElementById('r334M');if(m)m.classList.remove('show');return}
     if(t.closest('[data-r334-back]')){const m=document.querySelector('#r334M .r334-body');if(m)m.innerHTML=punchList();return}
     const em=t.closest('[data-r334-emp]');if(em){empPunches(em.getAttribute('data-r334-emp'));return}
@@ -37444,7 +37459,8 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
         if(!hit.length){const a=nk(nm).split(' ');const cand=[];cur.forEach((codes,k)=>{const b=k.split(' ');const [sm,lg]=a.length<=b.length?[a,b]:[b,a];if(sm.length>=2&&sm.every(t=>lg.includes(t)))codes.forEach(c=>{if(c.split('-')[0]===pre&&!/EXTRA/.test(c))cand.push(c)})});hit=[...new Set(cand)]}
         if(hit.length===1)add(hit[0],oc)}}catch(e){}
     /* R599: Melchor, Jeromie (San Juan) — after regularization his SJ-EXTRAEMP10 TIME IN / OUT go with his new regular code */
-    try{const L=(window.rusticaManagerLoadBranchEmployeeMaster||rusticaManagerLoadBranchEmployeeMaster)('SAN_JUAN')||[];const isM=n=>{const t=U(n).replace(/[^A-Z]/g,' ');return /\bMELCHOR\b/.test(t)&&/\bJEROMIE\b/.test(t)};
+    try{let L=[];try{const R=JSON.parse(localStorage.getItem('rcads_r244_payroll_roster_v1')||'{}')||{};L=((R.branches||{}).SAN_JUAN||{}).rows||[]}catch(_){}   /* R601: read from the RCPS roster — calling the employee list here looped (Maximum call stack) */
+      const isM=n=>{const t=U(n).replace(/[^A-Z]/g,' ');return /\bMELCHOR\b/.test(t)&&/\bJEROMIE\b/.test(t)};
       const r=L.find(e=>e&&isM(e.name)&&!/EXTRA/.test(U(e.code))&&/^SJ-/.test(U(e.code)));if(r)add(r.code,'SJ-EXTRAEMP10')}catch(e){}
     m.forEach((set,n)=>{[...set].forEach(o=>{const more=m.get(o);if(more)more.forEach(x=>{if(x!==n)set.add(x)})})});
     return m}
@@ -38308,7 +38324,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
         wb.SheetNames.forEach(n=>{if(n===sx)return;const S=read(n);if(!S)return;
           for(let i=S.hi+1;i<S.a.length;i++){const r=S.a[i];const code=U(r[0]);if(!/^[A-Z]{2,4}-EMP\d+$/.test(code))continue;
             const ex=extras.find(e=>!e.done&&same(e.name,r[S.cN]));if(!ex)continue;
-            const empty=!(num(r[S.cD])>0)&&!(num(r[S.cA])>0)&&!(S.cPd>=0&&num(r[S.cPd])>0);
+            const empty=!(num(r[S.cD])>0)&&!(S.cPd>=0&&num(r[S.cPd])>0);   /* R602: ABSENT alone does not count — a new code with 0 worked days takes the Extra days, so the old code never stays */
             if(!empty){
               // R598: the new code already has the days (the old Extra punches are read together with the new code) → the EXTRA row is only a copy: leave it out
               if(num(r[S.cD])>=num(ex.row[X.cD])){
@@ -38319,6 +38335,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
             // move the EXTRA values into the new-code row, column by column (same header names)
             S.H.forEach((h,c)=>{if(c<=S.cP||c===S.cR||!h)return;const xc=X.H.indexOf(h);if(xc<0)return;const v=ex.row[xc];if(v===''||v==null)return;
               const ref=XLSX.utils.encode_cell({r:i,c});const src=X.ws[XLSX.utils.encode_cell({r:ex.i,c:xc})];if(src)S.ws[ref]=Object.assign({},src)});
+            if(S.cA>=0){const ra=XLSX.utils.encode_cell({r:i,c:S.cA});const xa=X.cA>=0?num(ex.row[X.cA]):0;S.ws[ra]={t:'n',v:xa}}   /* R602: the ABSENT of the moved row is the Extra row's ABSENT */
             if(S.cR>=0){const ref=XLSX.utils.encode_cell({r:i,c:S.cR});const xr=X.cR>=0?String(ex.row[X.cR]||''):'';const t='REGULARIZED from '+ex.code+' — the days under the old Extra code are included'+(xr?' • '+xr:'');S.ws[ref]={t:'s',v:t}}
             // the person leaves the EXTRA sheet
             for(let c=0;c<ex.row.length;c++){const ref=XLSX.utils.encode_cell({r:ex.i,c});if(X.ws[ref])delete X.ws[ref]}
