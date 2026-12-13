@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
+<title>Rustica RCADS App — R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -26231,7 +26231,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     if(!c||c.checking){void oneMake(who);return '<div class="r181-info">Preparing your QR…</div>'}
     if(Date.now()-c.at>(c.ok?GO_MS:10000))void oneMake(who);
     if(c.ok&&c.txt)return '<div class="r181-pass"><div class="r181-qr">'+qrSvg(c.txt)+'</div><b>SHOW THIS TO THE GUARD TO SCAN</b><small>A new QR every second — it works only for a few seconds and only once. A screenshot or a QR sent by chat does NOT work.</small></div>'
-      +((who.ph||'OWN')==='OWN'?'<button type="button" class="r181-btn r580-self" data-r580-self style="margin-top:8px;width:100%">🛡 GUARD BUSY? SCAN THE GUARD TABLE QR YOURSELF<small>2nd choice only — your record shows SELF to HR</small></button>':'')
+      +((who.ph||'OWN')==='OWN'?'<button type="button" class="r181-btn r580-self" data-r580-self style="margin-top:8px;width:100%">🛡 GUARD BUSY / NO GUARD? SCAN THE GUARD TABLE QR YOURSELF<small>TIME IN / TIME OUT (with reason if undertime) • your record shows SELF to HR</small></button>':'')
       +'<button type="button" class="r181-btn ghost" data-r181-scanguard style="margin-top:8px;width:100%">📷 Other way: scan the Guard’s QR</button>';
     return '<div class="r181-warn" role="status"><b>NO QR YET</b><br>'+esc(c.msg||'')+'<br><small>📍 The attendance QR shows only when you are AT the branch, with Location ON.</small></div><button type="button" class="r181-big" data-r479-retry>🔄 TRY AGAIN</button>';
   }
@@ -26281,7 +26281,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     if(!t.closest('[data-r580-self]'))return;
     const me=meFromSession();if(!me){alert('Log in to your own RCADS first.');return}
     const c=ONES[OK(me.code)];if(!c||!c.ok){alert('Your QR must show first (you must be at the branch, Location ON).');return}
-    if(!confirm('GUARD IS BUSY?\n\nUse this ONLY when the Guard cannot scan your QR right now.\nScan the GUARD TABLE QR on the guard table. Your record will show “SELF — TABLE QR” to HR.\n\nContinue?'))return;
+    if(!confirm('GUARD BUSY OR NO GUARD ON DUTY?\n\nUse this ONLY when no Guard can scan your QR right now.\nScan the GUARD TABLE QR on the guard table, then choose TIME IN / TIME OUT (for an early TIME OUT choose the reason).\nYour record will show “SELF — TABLE QR” to HR. Less than 8 hours = UNDERTIME.\n\nContinue?'))return;
     try{selfPrefetch()}catch(_){}
     window.rcadsR181Scan('SCAN THE GUARD TABLE QR (GUARD BUSY)',raw=>{void selfTable(raw).catch(err=>selfBox('<b>✗ NOT RECORDED</b><span>'+esc(err.message)+'</span>','bad'))});
   });
@@ -26297,7 +26297,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     if(!(await refreshAttendanceStatus('r181GuardRes')))return;
     const gl=guardLabel();if(!gl){alert('Log in as a Guard first.');return}
     const v=await verifyPayload(raw);if(!v.ok){resultBox('r181GuardRes','<b>✗ NOT RECORDED</b><span>'+esc(v.msg)+'</span>','bad');return}
-    const p=v.p;try{if(window.rcadsR556&&window.rcadsR556.label()===gl&&U(p.c)===window.rcadsR556.code()){resultBox('r181GuardRes','<b>✗ NOT RECORDED — YOUR OWN QR</b><span>You cannot TIME IN / OUT yourself. Another approver (Kitchen or Dining) must scan your QR.</span>','bad');return}}catch(e){}if(p.t==='GO')goMark(p);
+    const p=v.p;try{if(window.rcadsR556&&window.rcadsR556.label()===gl&&U(p.c)===window.rcadsR556.code()){resultBox('r181GuardRes','<b>✗ NOT RECORDED — YOUR OWN QR</b><span>You cannot TIME IN / OUT yourself. Use the GUARD TABLE QR (🛡 GUARD BUSY / NO GUARD? button under your QR). If it does not work, ask a FELLOW APPROVER (Kitchen or Dining Head / Supervisor / Manager)'+(window.rcadsR556&&window.rcadsR556._mode()&&window.rcadsR556._mode().admin?' or another ADMIN STAFF':'')+' to scan your QR.</span>','bad');return}}catch(e){}if(p.t==='GO')goMark(p);
     if(selfOn()&&gl===SELF.label&&U(p.c)!==SELF.code){resultBox('r181GuardRes','<b>✗ NOT RECORDED</b><span>Self scan is for your OWN attendance only.</span>','bad');return}
     if(p.t!=='PASS'&&p.t!=='GO'){resultBox('r181GuardRes','<b>✗ INCOMPLETE SCAN</b><span>'+esc(v.emp.name)+': THEY must first scan your QR (Guard) before you scan their QR.</span>','bad');return}
     if(p.t==='PASS'&&!guardTokens().includes(p.g)){resultBox('r181GuardRes','<b>✗ THEY DID NOT SCAN YOUR QR</b><span>What they scanned is another guard’s QR or an old one. Have them scan your QR again ('+esc(gl)+').</span>','bad');return}
@@ -27302,7 +27302,46 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
   function undo(code){
     const d=read(),r=d.rows.find(x=>U(x.code)===U(code));if(!r)return;
     if(!confirm('Undo '+(r.kind==='NEW'?'adding '+r.name:r.kind==='REG'?r.name+'’s new code '+r.code+' (back to '+r.oldCode+')':r.name+'’s position change')+'?'))return;
-    d.rows=d.rows.filter(x=>U(x.code)!==U(code));if(write(d)){applyAll(true);renderCurrent()}
+    d.rows=d.rows.filter(x=>U(x.code)!==U(code));if(r.kind==='REG'){try{const sk=JSON.parse(localStorage.getItem(SKIP609)||'{}')||{};sk[U(code)]=new Date().toISOString();localStorage.setItem(SKIP609,JSON.stringify(sk))}catch(_){}}   /* R609: HR undo is respected — not re-applied by itself */
+    if(write(d)){applyAll(true);renderCurrent()}
+  }
+  /* R609 — REGULARIZED / PROMOTED WITH A NEW EMPCODE IN RCPS = AUTOMATIC IN RCADS (Dec 13, 2026, Jovi: Keith Makabante ANG-EXTRAEMP01 → ANG-EMP45 disappeared)
+     After GET LATEST FROM RCPS the old Extra code is joined (hidden) at once, but the NEW code only came in when HR ticked + Applied it.
+     Until then the person was in NO list. Now: when the RCPS roster has a new code whose OLD EMPCODE is in RCADS, the change is applied by itself —
+     same as HR Apply (same PIN, old punches / schedule follow). Nothing is deleted. HR can still Undo it (then it stays undone). */
+  const SKIP609='rcads_r609_reg_skip_v1';
+  function autoReg(){
+    let R=null;try{R=JSON.parse(localStorage.getItem('rcads_r244_payroll_roster_v1')||'null')}catch(e){}
+    if(!R||!R.branches)return 0;
+    let LK={},sk={};try{LK=JSON.parse(localStorage.getItem('rcads_r538_links_v1')||'{}')||{}}catch(e){}try{sk=JSON.parse(localStorage.getItem(SKIP609)||'{}')||{}}catch(e){}
+    const d=read(),have=new Set(d.rows.map(r=>U(r.code))),add=[],moved=[];
+    Object.keys(R.branches).forEach(b=>{(R.branches[b]&&R.branches[b].rows||[]).forEach(r=>{
+      const code=U(r&&r.code);if(!code||have.has(code)||sk[code])return;
+      const olds=(LK[code]||[]).map(U).filter(o=>o&&o!==code);if(!olds.length)return;
+      let g0=null;try{g0=findIn(b,code,'')}catch(e){}if(g0&&g0.how==='code')return;          /* the new code is already in RCADS */
+      let f=null,old='';
+      for(const o of olds.slice().reverse()){let g=null;try{g=findIn(b,o,'')}catch(e){}if(g&&g.how==='code'&&sameName(g.emp.name,r.name)){f=g;old=o;break}}   /* same code AND same person */
+      if(!f){let g=null;try{g=findIn(b,'',r.name)}catch(e){}if(g&&g.how==='name'&&U(g.emp.code)!==code){f=g;old=U(g.emp.code)}}   /* the old code in RCADS differs from RCPS → by NAME */
+      if(!f){ /* the old code was itself ADDED in RCADS from RCPS (NEW row) → that row takes the new code */
+        const nr=d.rows.find(x=>x&&x.kind==='NEW'&&U(x.code)!==code&&U(x.branch)===U(b)&&(olds.includes(U(x.code))&&sameName(x.name,r.name)||sameName(x.name,r.name)));
+        if(nr){const oc=U(nr.code);nr.oldCode=oc;nr.code=code;nr.dept=r.dept||nr.dept;nr.position=r.position||nr.position;nr.basis='AUTO (R609) new code from the RCPS roster (was '+oc+')';nr.at=new Date().toISOString();
+          moved.push({code,oldCode:oc,branch:b,name:nr.name});have.add(code);return}
+      }
+      if(!f){ /* in the RCPS roster but in NO RCADS list (e.g. the Extra code in RCADS belonged to someone else) → added, like HR "NEW" */
+        let inMaster=false;try{inMaster=(window.rusticaManagerLoadBranchEmployeeMaster(b)||[]).some(e=>U(e.code)===code||sameName(e.name,r.name))}catch(e){}
+        if(inMaster)return;
+        if(inTransfers(code,r.name)||olds.some(o=>!o.startsWith(String(code).split('-')[0]+'-')))return;   /* a TRANSFER from another branch → the Transfers module handles it */
+        add.push({kind:'NEW',deptChg:false,branch:b,code,oldCode:'',oldName:'',name:String(r.name||'').trim(),dept:r.dept||'',position:r.position||'',old:'',basis:'AUTO (R609) in RCPS, missing in RCADS (RCPS old code '+olds.join(', ')+')',at:new Date().toISOString(),by:'AUTO R609'});have.add(code);return}
+      add.push({kind:'REG',deptChg:false,branch:b,code,oldCode:old,oldName:'',name:f.emp.name,dept:r.dept||f.emp.dept||'',position:r.position||f.emp.position||'',old:old+' • '+(f.emp.dept||''),basis:'AUTO (R609) from the RCPS roster',at:new Date().toISOString(),by:'AUTO R609'});have.add(code);
+    })});
+    if(!add.length&&!moved.length)return 0;
+    d.rows=d.rows.concat(add);d.at=new Date().toISOString();(d.log=d.log||[]).push({at:d.at,file:'AUTO R609 (regularized / promoted)',pos:0,neu:0,reg:add.length});d.log=d.log.slice(-30);
+    if(!write(d))return 0;
+    add.concat(moved).forEach(x=>{if(x.oldCode)try{carryPin({code:x.code,oldCode:x.oldCode,branch:x.branch,name:x.name})}catch(e){}});
+    try{window.rcadsR532&&window.rcadsR532.reset()}catch(e){}
+    applyAll(true);try{renderCurrent()}catch(e){}
+    try{console.info('R609 auto-applied new codes:',add.concat(moved).map(x=>(x.oldCode||'NEW')+'→'+x.code).join(', '))}catch(e){}
+    return add.length;
   }
   function undoAll(){if(!confirm('Undo ALL positions from RCPS? RCADS goes back to its built-in employee list.'))return;const d=read();d.rows=[];if(write(d)){applyAll(true);renderCurrent()}}
   function mount(){
@@ -27317,10 +27356,12 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
       renderCurrent();
     }
   }
-  window.rcadsR190={read,applyAll,builtIn,diff,parse,sameName,carryPin,regs};
+  window.rcadsR190={read,applyAll,builtIn,diff,parse,sameName,carryPin,regs,autoReg};
+  try{autoReg()}catch(e){}
   applyAll(true);
   setTimeout(()=>{try{applyAll(true);mount()}catch(e){}},400);
   setInterval(()=>{try{applyAll(false);mount()}catch(e){}},1500);
+  setInterval(()=>{try{autoReg()}catch(e){}},5000);   /* R609 */
   window.addEventListener('storage',e=>{if(e.key===KEY){applyAll(true);renderCurrent()}});
 })();
 </script>
@@ -37641,7 +37682,8 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   function bName(c){const b=branches().find(x=>x.code===c);return b?b.name:String(c||'').replace(/_/g,' ')}
   function curBranch(){try{return U(rusticaGetCurrentBranchCode())}catch(e){return ''}}
   function deviceGuard(){try{return getLoggedGuardLabel()||''}catch(e){return ''}}
-  function auth(){try{return window.rcadsR181&&window.rcadsR181.breakAuthority&&window.rcadsR181.breakAuthority()}catch(e){return null}}
+  function auth(){let a=null;try{a=window.rcadsR181&&window.rcadsR181.breakAuthority&&window.rcadsR181.breakAuthority()}catch(e){}
+    if(a)return a;try{return window.rcadsR608Auth?window.rcadsR608Auth():null}catch(e){return null}}   /* R608: San Rafael ADMIN STAFF */
   function branchOf(a){if(!a)return '';if(a.scope&&a.scope!=='ALL')return U(a.scope);   /* Managers: the branch where they are on duty */
     try{if(window.rcadsR409Duty){const d=window.rcadsR409Duty();if(d)return U(d)}}catch(e){}return curBranch()}
   /* ---- which Guards are ON DUTY at a branch (last punch IN, less than 24 h old) ---- */
@@ -37657,7 +37699,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   function label(){
     if(!MODE||Date.now()>MODE.until)return '';
     if(deviceGuard())return '';                       /* a Guard is logged in on this phone → Guard rules */
-    if(onDuty0(MODE.branch).length)return '';         /* a Guard is on duty → Guard only (fresh check) */
+    if(!MODE.admin&&onDuty0(MODE.branch).length)return '';         /* a Guard is on duty → Guard only (fresh check) • R608: Admin Staff may still scan */
     const a=auth();if(!a||U(a.code)!==MODE.code)return '';
     return MODE.label}
   /* R557: location is fetched ONCE when SCAN is pressed (while the camera opens) and reused for 2 minutes — no 15-second GPS wait on every scan */
@@ -37678,21 +37720,40 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
       res.state=res.ok?'INSIDE '+bName(b).toUpperCase()+' ✓ ('+res.distance+' m)':'OUTSIDE '+bName(b).toUpperCase()+' ('+res.distance+' m away, limit '+RADIUS+' m)'+(acc>RADIUS?' • weak GPS ±'+res.accuracy+' m — step near a door / window and scan again':'');
     }catch(e){res.state=e&&e.code===1?'Location is BLOCKED for this app — allow Location, then scan again':'Location is OFF / not available — turn ON Location, then scan again'}
     return res}
-  function base(){return {authorizedDepartment:'Approver — '+(MODE.dept||'')+' (no guard on duty)',approverScan:true,noGuardOnDuty:true,approverCode:MODE.code,handshake:'ONE SCAN by APPROVER (no guard on duty)',dutyBranch:MODE.branch,guardGeoRadius:RADIUS}}
-  window.rcadsR556={label,code:()=>MODE?MODE.code:'',geo,base,onDuty,_mode:()=>MODE};
+  function base(){if(MODE.admin){const nog=!onDuty0(MODE.branch).length;return {authorizedDepartment:'Admin Staff — '+bName(MODE.branch)+' (employee could not use the Guard / Guard Table QR)',approverScan:true,adminStaffScan:true,noGuardOnDuty:nog,approverCode:MODE.code,handshake:'ONE SCAN by ADMIN STAFF ('+(nog?'no guard on duty':'guard busy / not available')+')',dutyBranch:MODE.branch,guardGeoRadius:RADIUS}}
+    return {authorizedDepartment:'Approver — '+(MODE.dept||'')+' (no guard on duty)',approverScan:true,noGuardOnDuty:true,approverCode:MODE.code,handshake:'ONE SCAN by APPROVER (no guard on duty)',dutyBranch:MODE.branch,guardGeoRadius:RADIUS}}
+  window.rcadsR556={label,code:()=>MODE?MODE.code:'',geo,base,onDuty,_mode:()=>MODE,_mount:()=>mount(),_auth:()=>auth()};
 
   /* ---- the card in the approver / manager app ---- */
   const HOLD='r181GuardRes__r556hold';
   function claimRes(){const mine=document.getElementById('r556Res');if(!mine)return;
     const other=document.getElementById('r181GuardRes');if(other&&other!==mine)other.id=HOLD;mine.id='r181GuardRes'}
-  function releaseRes(){const mine=document.querySelector('#r556Card .r181-result');if(mine&&mine.id==='r181GuardRes')mine.id='r556Res';const h=document.getElementById(HOLD);if(h&&!document.getElementById('r181GuardRes'))h.id='r181GuardRes'}
+  function releaseRes(){const mine=document.querySelector('#r556Card .r181-result,#r608Card .r181-result');if(mine&&mine.id==='r181GuardRes')mine.id='r556Res';const h=document.getElementById(HOLD);if(h&&!document.getElementById('r181GuardRes'))h.id='r181GuardRes'}
   function cardHtml(a,b,duty){
     if(duty.length)return '<div class="r181-h">🛂 TIME IN / TIME OUT</div><div class="r556-off">🛡 '+esc(duty.map(x=>x.guard).join(', '))+' is ON DUTY at '+esc(bName(b))+'. TIME IN / OUT is done by the Guard.<br><small>This button opens only when NO guard is on duty. The phone checks the cloud every minute.</small></div><button type="button" class="r181-big" style="margin-top:8px;background:#5b3519" data-r556-refresh>↻ CHECK GUARD NOW</button><div class="r556-note" data-r556-rmsg></div>';
     return '<div class="r181-h">🛂 NO GUARD ON DUTY — TIME IN / TIME OUT</div><div class="r181-sub">'+esc(a.label)+' • '+esc(bName(b))+'</div>'
       +'<button type="button" class="r181-big r556" data-r556-scan>📷 SCAN THE EMPLOYEE’S QR (TIME IN / OUT)</button><div id="r556Res" class="r181-result"></div>'
       +'<small class="r556-note">• For approvers only, while NO guard is on duty. Once a Guard TIMES IN (Table QR), this closes by itself.<br>• You may scan Kitchen and Dining staff and other approvers — <b>not your own QR</b>. Another approver scans you.<br>• Location ON, within '+RADIUS+' m of the branch (kitchen / dining is OK).</small>'}
+  /* R608 — SAN RAFAEL ADMIN STAFF (Office Clerks) may scan staff who could not TIME IN / OUT with the Guard or the Guard Table QR */
+  function mountAdmin(a){
+    const pass=document.getElementById('r181Pass');let c=document.getElementById('r608Card');
+    if(!pass||!pass.parentElement){if(c){releaseRes();c.remove()}return}
+    if(!c){c=document.createElement('div');c.id='r608Card';c.className='r181-card brk'}
+    if(pass.nextElementSibling!==c)pass.insertAdjacentElement('afterend',c);
+    const tab=pass.getAttribute('data-r162-tab');if(tab)c.setAttribute('data-r162-tab',tab);else c.removeAttribute('data-r162-tab');
+    const duty=onDuty(a.scope),key=a.code+'|'+duty.map(x=>x.guard).join(',');
+    if(c.dataset.k!==key){const keep=c.querySelector('.r181-result');const kept=keep&&c.dataset.k?keep.innerHTML:'';releaseRes();c.dataset.k=key;
+      c.innerHTML='<div class="r181-h">🗂 ADMIN STAFF — TIME IN / OUT FOR STAFF WHO CANNOT</div><div class="r181-sub">'+esc(a.label)+' • '+esc(bName(a.scope))+'</div>'
+        +(duty.length?'<div class="r556-off">🛡 '+esc(duty.map(x=>x.guard).join(', '))+' is ON DUTY. Use this only if the employee could NOT TIME IN / OUT with the Guard or the Guard Table QR.</div>':'')
+        +'<button type="button" class="r181-big r556" data-r556-scan>📷 SCAN THE EMPLOYEE’S QR (TIME IN / OUT)</button><div id="r556Res" class="r181-result"></div>'
+        +'<small class="r556-note">• For staff who could not TIME IN / OUT with the Guard or the GUARD TABLE QR.<br>• <b>Not your own QR</b> — another Admin Staff or an approver scans you.<br>• Early TIME OUT needs a reason. Location ON, within '+RADIUS+' m of the branch.<br>• The record shows <b>ADMIN STAFF</b> and your name to HR.</small>';
+      if(kept){const r=c.querySelector('.r181-result');if(r)r.innerHTML=kept}}
+    if(MODE&&MODE.admin)claimRes();
+  }
   function mount(){
     const a=auth();let c=document.getElementById('r556Card');
+    if(a&&a.admin&&!deviceGuard()){if(c){releaseRes();c.remove()}if(MODE&&(!MODE.admin||U(a.code)!==MODE.code||Date.now()>MODE.until)){MODE=null;releaseRes()}mountAdmin(a);return}
+    {const ac=document.getElementById('r608Card');if(ac){releaseRes();ac.remove();if(MODE&&MODE.admin)MODE=null}}
     if(!a||deviceGuard()){if(c){releaseRes();c.remove()}MODE=null;return}
     const brk=document.getElementById('r181Break');if(!brk||!brk.parentElement)return;
     const b=branchOf(a),duty=onDuty(b);
@@ -37720,15 +37781,38 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     pull(true).then(ok=>{DC={};try{mount()}catch(x){}const m2=document.querySelector('[data-r556-rmsg]');if(m2)m2.textContent=ok?'✓ Checked — the Guard is still ON DUTY in the records.':'Could not reach the cloud — check the internet and try again.'})});
   document.addEventListener('click',e=>{
     const t=e.target;if(!t||!t.closest)return;
-    if(t.closest('#r556Card')&&MODE)MODE.until=Date.now()+MODE_MS;   /* any tap in the card keeps the approver mode open */
+    if(t.closest('#r556Card,#r608Card')&&MODE)MODE.until=Date.now()+MODE_MS;   /* any tap in the card keeps the approver mode open */
     if(!t.closest('[data-r556-scan]'))return;
     const a=auth();if(!a){alert('Only approvers (Heads, assistants, Managers) can use this.');return}
-    const b=branchOf(a);const duty=onDuty(b);
+    const b=branchOf(a);const duty=a.admin?[]:onDuty(b);
     if(duty.length){alert(duty.map(x=>x.guard).join(', ')+' is ON DUTY. TIME IN / OUT is done by the Guard.');mount();return}
     if(typeof window.rcadsR181Scan!=='function'||!window.rcadsR181){alert('Scanner not available.');return}
-    MODE={code:U(a.code),label:'APPROVER • '+a.label,branch:b,dept:a.department||'',until:Date.now()+MODE_MS};claimRes();getFix().catch(()=>{});
+    MODE={code:U(a.code),label:a.admin?String(a.label).replace(/^Admin Staff/,'ADMIN STAFF'):'APPROVER • '+a.label,branch:b,dept:a.department||'',admin:!!a.admin,until:Date.now()+MODE_MS};claimRes();getFix().catch(()=>{});
     window.rcadsR181Scan('SCAN THE EMPLOYEE’S QR — TIME IN / OUT',raw=>{if(MODE)MODE.until=Date.now()+MODE_MS;claimRes();window.rcadsR181.guardHandle(raw)});
   });
+})();
+</script>
+<script id="rcadsR608Script">
+/* R608 — SAN RAFAEL ADMIN STAFF CAN SCAN (Dec 13, 2026, Jovi)
+   Admin Staff of San Rafael (Office Clerk / Admin position — e.g. Jurado, Vicente, Silva) get a 📷 SCAN card under their own QR.
+   They may TIME IN / TIME OUT staff who could not do it with the Guard or the Guard Table QR — even while a Guard is on duty.
+   Same scan, action menu, early-out reason and CONFIRM as the Guard (R556 flow). Never their own QR. The record shows ADMIN STAFF + name. */
+(function(){
+  'use strict';
+  const U=c=>String(c||'').trim().toUpperCase();
+  const BR='SAN_RAFAEL';let C={code:'',at:0,v:null};
+  function find(code){let l=[];try{l=(window.rusticaManagerLoadBranchEmployeeMaster&&window.rusticaManagerLoadBranchEmployeeMaster(BR))||[]}catch(e){}
+    try{l=l.concat(Object.values(employees||{}))}catch(e){}
+    return l.find(e=>e&&U(e.code||e.empCode)===code)||null}
+  window.rcadsR608Auth=function(){
+    if(document.body.classList.contains('approver-only-mode'))return null;
+    let e=null;try{e=currentEmployee}catch(_){}if(!e||!e.code)return null;
+    if(!document.getElementById('r181Pass'))return null;
+    const code=U(e.code);
+    if(C.code!==code||Date.now()-C.at>60000){let v=null;
+      try{const f=find(code);if(f&&(/^SRF-/.test(code)||U(f.branch||BR)===BR)&&window.rcadsFormDept&&window.rcadsFormDept(Object.assign({code},f))==='ADMIN')v={admin:true,label:'Admin Staff • '+(f.name||e.name||code),scope:BR,code,department:'Admin Staff',canUndertime:true}}catch(x){}
+      C={code,at:Date.now(),v}}
+    return C.v};
 })();
 </script>
 <!-- RCADS PATCH: R559 201 FILES REMOVED from the screens (no data deleted; the password stays for 💰 PAYROLL FILES) -->
