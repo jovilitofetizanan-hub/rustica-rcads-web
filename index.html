@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
+<title>Rustica RCADS App — R610 GUARD SEES TODAY’S PUNCHES UNDER THE OLD EMPCODE (ALYANA) • R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -25913,7 +25913,11 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     const now=window.rcadsTrueNow&&window.rcadsTrueNow();
     if(now==null)return {state:'NONE',recs:[],unverified:true};
     const day=window.rcadsPunchClassification?window.rcadsPunchClassification.day:(v=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v)));
-    const all=attAll(c).filter(r=>r&&r.date&&Number.isFinite(Date.parse(r.date))&&Date.parse(r.date)<=now&&day(r.date)===day(now)).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+    /* R610: + the OLD EMPCODE(s) joined to this code (regularized / promoted, e.g. Alyana SRF-EXTRAEMP02 → SRF-EMP51 in the middle of the day):
+       today's TIME IN / BREAK under the old code count, so the Guard gets BREAK OUT / TIME OUT — not TIME IN again */
+    let codes=[c];try{codes=[...new Set([String(c||'').toUpperCase()].concat(((window.rcadsR532&&window.rcadsR532.oldCodes(c))||[]).map(x=>String(x||'').toUpperCase())).filter(Boolean))]}catch(e){}
+    const seenP=new Set();
+    const all=codes.flatMap(x=>attAll(x)).filter(r=>{const k=r&&(r.date+'|'+r.type+'|'+(r.kind||''));if(!r||seenP.has(k))return false;seenP.add(k);return true}).filter(r=>r&&r.date&&Number.isFinite(Date.parse(r.date))&&Date.parse(r.date)<=now&&day(r.date)===day(now)).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
     let start=-1;for(let i=all.length-1;i>=0;i--){if(all[i].type==='IN'&&all[i].kind!=='Return'){start=i;break}}
     if(start<0)return {state:'NONE',recs:[]};
     const recs=all.slice(start);const last=recs[recs.length-1];
