@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R610 GUARD SEES TODAY’S PUNCHES UNDER THE OLD EMPCODE (ALYANA) • R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
+<title>Rustica RCADS App — R611 OLD GUARD TABLE QR STOPS AT ONCE (CLOUD CHECK FIRST WHEN ONLINE) • R610 GUARD SEES TODAY’S PUNCHES UNDER THE OLD EMPCODE (ALYANA) • R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -26268,7 +26268,9 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     if(!m){selfBox('<b>✗ NOT THE GUARD TABLE QR</b><span>Scan the printed GUARD TABLE QR on the guard table.</span>','bad');return}
     const b=U(m[1]),k=U(m[5]);selfBox('<b>Checking the table QR and your location…</b>','');
     const tq=()=>lsGet('rcads_r362_gtq_'+b,null);let rec=tq();
-    if((!rec||U(rec.k)!==k)&&PRE&&PRE.pull){try{await PRE.pull}catch(e){}rec=tq()}   /* R583: the cloud check already started */
+    /* R611: when ONLINE, always check the cloud FIRST — an old printed table QR stops at once even on a phone that was not refreshed */
+    if(PRE&&PRE.pull){try{await PRE.pull}catch(e){}rec=tq()}   /* R583: the cloud check already started at the button */
+    else if(navigator.onLine&&Date.now()-PULL_AT>30000&&typeof window.rcadsCloudPullMerge==='function'){try{await Promise.race([window.rcadsCloudPullMerge(),new Promise(r=>setTimeout(r,8000))]);PULL_AT=Date.now()}catch(e){}rec=tq()}
     if(!rec||U(rec.k)!==k){try{if(navigator.onLine&&typeof window.rcadsCloudPullMerge==='function')await Promise.race([window.rcadsCloudPullMerge(),new Promise(r=>setTimeout(r,8000))])}catch(e){}rec=tq()}
     if(!rec||U(rec.k)!==k){selfBox('<b>✗ OLD OR UNKNOWN TABLE QR</b><span>This is not the current Guard Table QR of '+esc(bName(b))+'. Ask the Guard to scan your QR instead.</span>','bad');return}
     let p;try{const pre=PRE&&PRE.gps&&Date.now()-PRE.at<60000?await PRE.gps:null;PRE=null;if(pre&&pre.p)p=pre.p;else p=await selfGps()}catch(e){selfBox('<b>✗ NOT RECORDED</b><span>'+(e&&e.code===1?'Location is BLOCKED for this app. Allow Location, then try again.':'Location is OFF / not available. Turn ON Location, then try again.')+'</span>','bad');return}
@@ -33932,6 +33934,7 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
     const p=raw.split('|');if(p[0]!=='RCADS-GTQ'||p.length!==6){alert('This is not the GUARD TABLE QR. Scan the QR made by HR on the guard table.');return}
     const b=branch();const [_,qb,qlat,qlng,qrad,qk]=p;
     if(U(qb)!==b){alert('⛔ This table QR is for '+bName(U(qb))+', not '+bName(b)+'.');return}
+    if(navigator.onLine)await pull();   /* R611: ONLINE → always check the cloud first, so an OLD printed table QR is refused at once */
     let rec=lsGet(KEY(b),null);if(!rec||rec.k!==qk){await pull();rec=lsGet(KEY(b),null)}
     if(!rec){alert('⛔ This phone has not received the table QR from HR yet.\n\nTurn ON the internet, wait a moment and scan again.');return}
     if(rec.k!==qk){alert('⛔ OLD OR FAKE QR\n\nHR made a new table QR. Scan the NEW QR on the table. (RED FLAG if it is a photo.)');return}
