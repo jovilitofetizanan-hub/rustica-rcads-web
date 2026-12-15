@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R613 ACS: NEW IN + NEW OUT COLUMNS (APPROVED EARLY / LATE OUT) • R612 HR ADD MISSING PUNCH SAVES EVEN IF THE CLOUD CHECK FAILS (LAVARIAS) • R611 OLD GUARD TABLE QR STOPS AT ONCE (CLOUD CHECK FIRST WHEN ONLINE) • R610 GUARD SEES TODAY’S PUNCHES UNDER THE OLD EMPCODE (ALYANA) • R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
+<title>Rustica RCADS App — R615 SCHEDULE / ACS FORM FOLLOWS THE RCPS EMPLOYEE LIST (RCPS EMPCODE, NAME, DEPT) • R614 NEW EMPCODE OF REGULARIZED STAFF (LINTAG SRF-EMP47, PATENTE SRF-EMP46) • R613 ACS: NEW IN + NEW OUT COLUMNS (APPROVED EARLY / LATE OUT) • R612 HR ADD MISSING PUNCH SAVES EVEN IF THE CLOUD CHECK FAILS (LAVARIAS) • R611 OLD GUARD TABLE QR STOPS AT ONCE (CLOUD CHECK FIRST WHEN ONLINE) • R610 GUARD SEES TODAY’S PUNCHES UNDER THE OLD EMPCODE (ALYANA) • R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -29244,6 +29244,78 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
     const pr=window.rcadsRosterFor&&window.rcadsRosterFor(b);
     if(pr){const l=pr.filter(ok);return {list:l,basis:'PAYROLL',n:l.length}}
     const m=(master||[]).filter(ok);return {list:m,basis:'MASTER',n:m.length}};
+})();
+</script>
+<script id="rcadsR614Script">
+/* R614 — SCHEDULE / ACS FORM USES THE NEWEST EMPCODE.
+   A regularized / promoted employee (e.g. LINTAG SRF-EXTRAEMP06 → SRF-EMP47, PATENTE SRF-EXTRAEMP07 → SRF-EMP46) is listed in the
+   Schedule and ACS form under the NEW code only — the same code the payroll (RCPS) uses. Old code → new code comes from:
+   the RCPS payroll roster (same branch, same name, regular code), the RCPS old/new code links, and R532 (old codes of a person).
+   Nothing is deleted: only the code printed on the form changes. Alboc (SRF-EMP48) is left as it is (HR rule). */
+(function(){
+  'use strict';
+  const U=c=>String(c||'').trim().toUpperCase();
+  const nk=n=>U(n).replace(/[^A-Z ]/g,' ').split(/\s+/).filter(t=>t&&!['JR','SR','II','III'].includes(t)).sort().join(' ');
+  const same=(a,b)=>{a=nk(a);b=nk(b);if(!a||!b)return false;if(a===b)return true;const x=a.split(' '),y=b.split(' ');const [sm,lg]=x.length<=y.length?[x,y]:[y,x];return sm.length>=2&&sm.every(t=>lg.includes(t))};
+  const SKIP=new Set(['SRF-EXTRAEMP08','SRF-EMP48']);
+  const pre=c=>U(c).split('-')[0];
+  function rosterRows(b){try{const R=JSON.parse(localStorage.getItem('rcads_r244_payroll_roster_v1')||'{}')||{};return ((R.branches||{})[U(b)]||{}).rows||[]}catch(e){return []}}
+  function links(){try{return JSON.parse(localStorage.getItem('rcads_r538_links_v1')||'{}')||{}}catch(e){return {}}}
+  function sep(c){try{return !!(window.rcadsIsSeparated&&window.rcadsIsSeparated(c))}catch(e){return false}}
+  /* old code → newest code of the same person (same branch only) */
+  function newest(b,e,rows,LK,used){
+    const c=U(e.code);if(!c||SKIP.has(c))return null;
+    let cand='';
+    /* 1. RCPS payroll roster: same name, regular code, same branch prefix */
+    const r=rows.find(x=>x&&x.code&&U(x.code)!==c&&!/EXTRA/.test(U(x.code))&&pre(x.code)===pre(c)&&same(x.name,e.name));
+    if(r&&/EXTRA/.test(c))cand=U(r.code);
+    /* 2. links (new ← old) */
+    if(!cand)Object.keys(LK).some(n=>{const a=(Array.isArray(LK[n])?LK[n]:[LK[n]]).map(U);if(a.includes(c)&&U(n)!==c&&pre(n)===pre(c)){cand=U(n);return true}return false});
+    /* 3. R532 old → new */
+    if(!cand&&used&&used.get(c)&&pre(used.get(c))===pre(c))cand=U(used.get(c));
+    if(!cand||cand===c||SKIP.has(cand)||sep(cand))return null;
+    /* the new code must be the SAME PERSON (name) — e.g. SJ-EXTRAEMP02 is Crisostomo in RCADS but Fausto in RCPS */
+    let tn='';const rr=rows.find(x=>x&&U(x.code)===cand);if(rr)tn=rr.name;if(!tn){try{const m=(window.rusticaManagerLoadBranchEmployeeMaster(b)||[]).find(x=>x&&U(x.code)===cand);if(m)tn=m.name}catch(e){}}
+    if(!tn||!same(tn,e.name))return null;
+    /* follow a chain (EXTRA → EMP → newer EMP) at most 3 steps */
+    return {code:cand,row:rows.find(x=>x&&U(x.code)===cand)||null};
+  }
+  function fix(b,list){
+    const rows=rosterRows(b),LK=links();let used=null;try{used=window.rcadsR532&&window.rcadsR532.used()}catch(e){}
+    let M=[];try{M=(window.rusticaManagerLoadBranchEmployeeMaster(b)||[]).filter(x=>x&&x.code)}catch(e){}
+    const byCode=new Map(M.map(x=>[U(x.code),x])),out=[],seen=new Set(),changed=[];
+    list.forEach(e=>{if(!e||!e.code)return;let cur=e,c=U(e.code);
+      for(let i=0;i<3;i++){const n=newest(b,cur,rows,LK,used);if(!n)break;
+        const m=byCode.get(n.code);
+        cur=m?m:Object.assign({},cur,{code:n.code,dept:(n.row&&n.row.dept)||cur.dept,position:(n.row&&n.row.position)||cur.position,name:cur.name});
+        changed.push(c+'→'+n.code);c=n.code}
+      const k=U(cur.code);if(seen.has(k))return;
+      /* the same person already listed under the new code → keep one */
+      if(out.some(o=>same(o.name,cur.name)&&pre(o.code)===pre(cur.code)&&!/EXTRA/.test(U(o.code))&&/EXTRA/.test(k)))return;
+      const dupOld=out.findIndex(o=>same(o.name,cur.name)&&pre(o.code)===pre(cur.code)&&/EXTRA/.test(U(o.code))&&!/EXTRA/.test(k));
+      if(dupOld>=0){seen.delete(U(out[dupOld].code));out.splice(dupOld,1)}
+      seen.add(k);out.push(cur)});
+    if(changed.length)try{console.info('R614 schedule form uses the new EMPCODE:',changed.join(', '))}catch(e){}
+    return out}
+  /* RCPS IS THE MASTER of the Schedule / ACS form: when RCADS has the RCPS employee list (📥 GET LATEST FROM RCPS → POSITIONS),
+     the form lists exactly the RCPS employees with the RCPS EMPCODE — not the RCADS list based on recent time-ins.
+     + new hires that HR added in RCADS in the last 30 days and that are not in the RCPS list yet. */
+  function newHires(b){let d={};try{d=JSON.parse(localStorage.getItem('rcads_r190_rcps_positions_v1')||'{}')||{}}catch(e){}const lim=Date.now()-30*864e5;
+    return (d.rows||[]).filter(r=>r&&r.kind==='NEW'&&U(r.branch)===U(b)&&Date.parse(r.at||0)>=lim).map(r=>U(r.code))}
+  function fromRcps(b,master){
+    let pr=null;try{pr=window.rcadsRosterFor&&window.rcadsRosterFor(b)}catch(e){}if(!pr||!pr.length)return null;
+    const byCode=new Map((master||[]).filter(e=>e&&e.code).map(e=>[U(e.code),e]));const out=[],seen=new Set();
+    pr.forEach(r=>{if(!r||!r.code)return;const c=U(r.code);if(seen.has(c)||sep(c)||/TOPMGNT/.test(c)||/^TOP/i.test(String(r.dept||'')))return;
+      if(!String(r.position||'').trim())return;   /* RCPS leaves out of its form whoever has no position (no pay) */
+      let m=byCode.get(c);if(m&&!same(m.name,r.name))m=null;   /* the same code is another person in RCADS → RCPS wins (its name) */
+      seen.add(c);out.push(m?Object.assign({},m,{dept:r.dept||m.dept,position:r.position||m.position}):Object.assign({},r,{code:c}))});
+    const inR=new Set(pr.map(r=>U(r&&r.code)));   /* RCPS already decided about everyone in its list */
+    newHires(b).forEach(c=>{if(seen.has(c)||inR.has(c)||sep(c))return;const m=byCode.get(c);if(!m||out.some(o=>same(o.name,m.name)))return;seen.add(c);out.push(m)});
+    return out}
+  function wrap(){const f=window.rcadsFormRoster;if(typeof f!=='function'||f.__r614)return;
+    const g=function(b,master){let r;try{const l=fromRcps(b,master);if(l)r={list:l,basis:'RCPS',n:l.length}}catch(e){}
+      if(!r)r=f.apply(this,arguments)||{};try{if(r.list)r.list=fix(b,r.list);r.n=r.list?r.list.length:r.n}catch(e){}return r};g.__r614=true;window.rcadsFormRoster=g;window.rcadsR614={fix,fromRcps}}
+  wrap();setInterval(wrap,2000);
 })();
 </script>
 <script id="rcadsR215Script">
