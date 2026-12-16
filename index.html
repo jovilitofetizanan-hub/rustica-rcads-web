@@ -124,7 +124,7 @@ This block is COMMENT-ONLY. It does not execute and must not change app behavior
     var gl=document.getElementById('guardLoginScreen');if(gl&&!gl.classList.contains('hidden')&&document.readyState==='complete'&&Date.now()-t0>4000)return true;
     return false}
   function done(){H.classList.remove('r574-boot');var x=document.getElementById('r574Splash');if(x)x.remove()}
-  (function loop(){if(ready()||Date.now()-t0>15000){done();return}setTimeout(loop,120)})();
+  (function loop(){if(ready()||Date.now()-t0>90000){done();return}setTimeout(loop,120)})(); /* R617: 90 s on slow phones (was 15 s → the HR screen showed) */
   window.rcadsR574Done=done;
 })();
 </script>
@@ -259,7 +259,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
   function ready(){const g=document.getElementById('r160Gate');if(g&&getComputedStyle(g).display!=='none')return true;
     const sel=document.getElementById('selectScreen');if(sel&&getComputedStyle(sel).display==='none')return true;
     const B=document.body&&document.body.classList;if(B&&(B.contains('guard-session-active')||B.contains('employee-session-active')||B.contains('employee-simple-mode')||B.contains('approver-only-mode')||B.contains('r345-guard')))return true;const mh=document.getElementById('managerHomeScreen');if(mh&&!mh.classList.contains('hidden')&&getComputedStyle(mh).display!=='none')return true;return false}
-  (function tick(){if(!document.body){return setTimeout(tick,50)}if(Date.now()-t0>15000)return done();/* R447: wait up to 15 s on slow phones / data */if(document.readyState!=='loading'&&ready())return setTimeout(done,150);setTimeout(tick,80)})();
+  (function tick(){if(!document.body){return setTimeout(tick,50)}if(Date.now()-t0>(mine?90000:15000))return done();/* R447: wait up to 15 s on slow phones / data • R617: a LINKED phone waits up to 90 s — it never shows the HR screen while RCADS loads */if(document.readyState!=='loading'&&ready())return setTimeout(done,150);setTimeout(tick,80)})();
 }catch(e){try{document.documentElement.classList.remove('r431-boot')}catch(_){}}})();
 </script>
 <script id="rcadsR447KeypadGuard">
@@ -352,7 +352,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R616 EMPLOYEE APP: ID • SCHEDULE • DTR ONLY (OPEN ALL DUTY + 1 HOUR AFTER TIME OUT), MEMOS / NOTICES HR ONLY, FASTER OPENING, SHORT NEW UPDATE BUTTON • OWNERS: MONTHLY DTR + GUARDS • R615 SCHEDULE / ACS FORM FOLLOWS THE RCPS EMPLOYEE LIST (RCPS EMPCODE, NAME, DEPT) • R614 NEW EMPCODE OF REGULARIZED STAFF (LINTAG SRF-EMP47, PATENTE SRF-EMP46) • R613 ACS: NEW IN + NEW OUT COLUMNS (APPROVED EARLY / LATE OUT) • R612 HR ADD MISSING PUNCH SAVES EVEN IF THE CLOUD CHECK FAILS (LAVARIAS) • R611 OLD GUARD TABLE QR STOPS AT ONCE (CLOUD CHECK FIRST WHEN ONLINE) • R610 GUARD SEES TODAY’S PUNCHES UNDER THE OLD EMPCODE (ALYANA) • R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
+<title>Rustica RCADS App — R617 PHONE NOT LINKED → NO HR SCREEN (ASK HR FOR YOUR QR) • R616 EMPLOYEE APP: ID • SCHEDULE • DTR ONLY (OPEN ALL DUTY + 1 HOUR AFTER TIME OUT), MEMOS / NOTICES HR ONLY, FASTER OPENING, SHORT NEW UPDATE BUTTON • OWNERS: MONTHLY DTR + GUARDS • R615 SCHEDULE / ACS FORM FOLLOWS THE RCPS EMPLOYEE LIST (RCPS EMPCODE, NAME, DEPT) • R614 NEW EMPCODE OF REGULARIZED STAFF (LINTAG SRF-EMP47, PATENTE SRF-EMP46) • R613 ACS: NEW IN + NEW OUT COLUMNS (APPROVED EARLY / LATE OUT) • R612 HR ADD MISSING PUNCH SAVES EVEN IF THE CLOUD CHECK FAILS (LAVARIAS) • R611 OLD GUARD TABLE QR STOPS AT ONCE (CLOUD CHECK FIRST WHEN ONLINE) • R610 GUARD SEES TODAY’S PUNCHES UNDER THE OLD EMPCODE (ALYANA) • R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -38746,6 +38746,59 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(HR_ONLY.test(k)||LOCAL_ONLY.test(k)))ks.push(k)}if(ks.length){try{localStorage.setItem('r609_purged','1')}catch(e){}}ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}catch(e){}}
   wrap();setInterval(wrap,3000);
   setTimeout(purge,2500);setInterval(purge,60000);
+})();
+</script>
+
+<!-- RCADS PATCH: R617 UNLINKED PHONE → NO HR SCREEN -->
+<style id="rcadsR617Css">
+html.r617-nolink body > *:not(#r617NoLink){display:none!important}
+html.r617-nolink body{visibility:visible!important;background:#4c2b17!important}
+#r617NoLink{display:none}
+html.r617-nolink #r617NoLink{display:flex!important;position:fixed;inset:0;z-index:2147483646;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#3d2615,#6b3f1d);font-family:Arial,Helvetica,sans-serif}
+#r617NoLink .c{width:100%;max-width:380px;background:#fffaf2;border-radius:18px;padding:22px 18px;text-align:center;color:#3a2210;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#r617NoLink .t{font:900 13px Arial;letter-spacing:2px;color:#9b5a1a}
+#r617NoLink h2{margin:6px 0 12px;font:900 20px Arial;color:#4a2a12}
+#r617NoLink p{margin:0 0 10px;font:700 14px/1.4 Arial;color:#5b3519}
+#r617NoLink ol{text-align:left;margin:6px 0 14px 18px;padding:0;font:700 13.5px/1.45 Arial;color:#3a2210}
+#r617NoLink button{border:0;border-radius:12px;padding:10px 14px;font:900 12px Arial;cursor:pointer;background:#efe2cc;color:#5b3519;margin-top:6px}
+#r617NoLink small{display:block;margin-top:12px;font:700 11px Arial;color:#8a6a4a}
+</style>
+<script id="rcadsR617Script">
+/* R617 — A PHONE THAT IS NOT LINKED TO ANYBODY NEVER SHOWS THE HR SCREEN (Dec 16, 2026, Jovi)
+   Before: a phone with no personal RCADS (new phone, cleared data, another browser) waited 15 s on "Opening…" and then showed HR RCADS.
+   Now it shows at once: "This phone is not linked yet — ask HR for your personal QR". Nothing else changes:
+   • linked employee / approver / manager / guard / owner phones open their own RCADS as before;
+   • a QR from HR (or from the guard on duty) still opens the setup on this phone;
+   • HR laptops / HR phones are not affected; on a new HR or Manager phone press "HR / MANAGER LOG IN" (asks the PIN as before). */
+(function(){'use strict';
+  if(window.top!==window||window.RCADS_PREVIEW)return;
+  const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  function phone(){return /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'')||(window.matchMedia&&matchMedia('(max-width: 820px)').matches)}
+  function hr(){return ls('rustica_r167_hrdevice_pin_flag')==='1'||ls('r182_device_role')==='HR'||ls('r609_hr_device')==='1'}
+  function linked(){return !!(ls('rustica_r160_mypin_device')||ls('rustica_r206_guard_pin_device')||ls('rustica_r220_owner_pin_device')||(ls('r182_device_role')&&ls('r182_device_role')!=='HR'))}
+  function ticket(){const h=String(location.href||'');return /rcadsAccess=|rcadsPreview=|(?:#|[?&])rcads(?:Dev|Emp|Guard|Owner|Enroll|Setup|Link)\w*=/i.test(h)}
+  function shown(){try{return sessionStorage.getItem('r617_show_login')==='1'}catch(e){return false}}
+  function busy(){const B=document.body&&document.body.classList;if(!B)return false;
+    if(B.contains('employee-simple-mode')||B.contains('approver-only-mode')||B.contains('guard-session-active')||B.contains('employee-session-active')||document.documentElement.classList.contains('r160-gate-open'))return true;
+    const mh=document.getElementById('managerHomeScreen');if(mh&&!mh.classList.contains('hidden')&&getComputedStyle(mh).display!=='none')return true;
+    const m=document.getElementById('simpleHrAdminModal');if(m&&getComputedStyle(m).display!=='none')return true;
+    return !!window.rcadsTopManagementSession}
+  function want(){return phone()&&!hr()&&!linked()&&!ticket()&&!shown()&&!busy()}
+  function panel(){let p=document.getElementById('r617NoLink');if(p)return p;
+    p=document.createElement('div');p.id='r617NoLink';
+    p.innerHTML='<div class="c"><div class="t">RUSTICA • RCADS</div><h2>📱 THIS PHONE IS NOT LINKED YET</h2>'
+      +'<p>RCADS on this phone is not set up for you.</p>'
+      +'<ol><li>Go to <b>HR</b> (or your Head / the Guard on duty).</li><li>Scan <b>your personal QR</b> with this phone’s camera.</li><li>Type or create <b>your PIN</b> — your own RCADS will open.</li></ol>'
+      +'<p style="font-size:12.5px">Already set up before? Use the same browser / the same RCADS icon you used, or ask HR for a new QR.</p>'
+      +'<button type="button" id="r617Login">HR / MANAGER LOG IN</button><small>RCADS — Rustica Central Attendance System</small></div>';
+    p.querySelector('#r617Login').onclick=()=>{try{sessionStorage.setItem('r617_show_login','1')}catch(e){}document.documentElement.classList.remove('r617-nolink')};
+    document.body.appendChild(p);return p}
+  function tick(){if(!document.body)return;const H=document.documentElement;
+    if(want()){panel();if(!H.classList.contains('r617-nolink'))H.classList.add('r617-nolink');H.classList.remove('r431-boot','r574-boot');const sp=document.getElementById('r574Splash');if(sp)sp.remove()}
+    else if(H.classList.contains('r617-nolink'))H.classList.remove('r617-nolink')}
+  document.addEventListener('DOMContentLoaded',tick);
+  (function early(){if(document.body){tick();if(document.readyState==='loading')setTimeout(early,200)}else setTimeout(early,50)})();
+  setInterval(tick,1000);
 })();
 </script>
 </body></html>
