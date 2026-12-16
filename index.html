@@ -96,6 +96,22 @@ This block is COMMENT-ONLY. It does not execute and must not change app behavior
 
 <html lang="en">
 <head>
+<!-- RCADS PATCH: R618 FASTER DTR — date formats made once and re-used (same output); checked on 108 employees -->
+<script id="rcadsR618FastDates">
+(function(){/* R618 speed: re-use date formatters (same output, created once instead of thousands of times per DTR) */
+  try{const DTF=Intl.DateTimeFormat,cache=new Map();
+    const Fast=function(loc,opt){const k=JSON.stringify([loc===undefined?null:loc,opt===undefined?null:opt]);let f=cache.get(k);if(!f){f=new DTF(loc,opt);cache.set(k,f)}return f};
+    Fast.prototype=DTF.prototype;Fast.supportedLocalesOf=DTF.supportedLocalesOf.bind(DTF);
+    Object.defineProperty(Intl,'DateTimeFormat',{value:Fast,configurable:true,writable:true});
+    const dl=Date.prototype.toLocaleDateString,tl=Date.prototype.toLocaleTimeString,al=Date.prototype.toLocaleString;
+    const via=(orig,extra)=>function(loc,opt){if(opt&&typeof opt==='object'&&!('dateStyle' in opt)&&!('timeStyle' in opt)&&isFinite(this.getTime())){try{const o=Object.assign({},extra(opt),opt);return Fast(loc,o).format(this)}catch(e){}}return orig.call(this,loc,opt)};
+    const hasD=o=>'weekday' in o||'year' in o||'month' in o||'day' in o||'dateStyle' in o,hasT=o=>'hour' in o||'minute' in o||'second' in o||'timeStyle' in o||'dayPeriod' in o||'fractionalSecondDigits' in o;
+    Date.prototype.toLocaleDateString=via(dl,o=>hasD(o)?{}:{year:'numeric',month:'numeric',day:'numeric'});
+    Date.prototype.toLocaleTimeString=via(tl,o=>hasT(o)?{}:{hour:'numeric',minute:'numeric',second:'numeric'});
+    Date.prototype.toLocaleString=via(al,o=>(hasD(o)||hasT(o))?{}:{year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
+  }catch(e){}})();
+</script>
+
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet"><meta name="googlebot" content="noindex, nofollow"><!-- R584: hidden from Google / search engines -->
 <style id="rcadsR574Css">html.r574-boot body{visibility:hidden!important}
 #r574Splash{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#2b170c;color:#f3d9a4;font:800 15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.08em;text-align:center}
@@ -352,7 +368,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R617 PHONE NOT LINKED → NO HR SCREEN (ASK HR FOR YOUR QR) • R616 EMPLOYEE APP: ID • SCHEDULE • DTR ONLY (OPEN ALL DUTY + 1 HOUR AFTER TIME OUT), MEMOS / NOTICES HR ONLY, FASTER OPENING, SHORT NEW UPDATE BUTTON • OWNERS: MONTHLY DTR + GUARDS • R615 SCHEDULE / ACS FORM FOLLOWS THE RCPS EMPLOYEE LIST (RCPS EMPCODE, NAME, DEPT) • R614 NEW EMPCODE OF REGULARIZED STAFF (LINTAG SRF-EMP47, PATENTE SRF-EMP46) • R613 ACS: NEW IN + NEW OUT COLUMNS (APPROVED EARLY / LATE OUT) • R612 HR ADD MISSING PUNCH SAVES EVEN IF THE CLOUD CHECK FAILS (LAVARIAS) • R611 OLD GUARD TABLE QR STOPS AT ONCE (CLOUD CHECK FIRST WHEN ONLINE) • R610 GUARD SEES TODAY’S PUNCHES UNDER THE OLD EMPCODE (ALYANA) • R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
+<title>Rustica RCADS App — R619 QR ON 2ND TRY WHEN GPS IS ONLY WEAK • R618 FASTER DTR (SAME RESULTS) • R617 PHONE NOT LINKED → NO HR SCREEN (ASK HR FOR YOUR QR) • R616 EMPLOYEE APP: ID • SCHEDULE • DTR ONLY (OPEN ALL DUTY + 1 HOUR AFTER TIME OUT), MEMOS / NOTICES HR ONLY, FASTER OPENING, SHORT NEW UPDATE BUTTON • OWNERS: MONTHLY DTR + GUARDS • R615 SCHEDULE / ACS FORM FOLLOWS THE RCPS EMPLOYEE LIST (RCPS EMPCODE, NAME, DEPT) • R614 NEW EMPCODE OF REGULARIZED STAFF (LINTAG SRF-EMP47, PATENTE SRF-EMP46) • R613 ACS: NEW IN + NEW OUT COLUMNS (APPROVED EARLY / LATE OUT) • R612 HR ADD MISSING PUNCH SAVES EVEN IF THE CLOUD CHECK FAILS (LAVARIAS) • R611 OLD GUARD TABLE QR STOPS AT ONCE (CLOUD CHECK FIRST WHEN ONLINE) • R610 GUARD SEES TODAY’S PUNCHES UNDER THE OLD EMPCODE (ALYANA) • R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -26226,20 +26242,26 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     navigator.geolocation.getCurrentPosition(p=>{const R=6371000,r=x=>x*Math.PI/180;let best=null;
       pts.forEach(k=>{const a=cfg[k],dl=r(p.coords.latitude-a.lat),dn=r(p.coords.longitude-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(p.coords.latitude))*Math.sin(dn/2)**2,d=2*R*Math.asin(Math.sqrt(h));if(!best||d<best.d)best={k,d}});
       const acc=Math.round(p.coords.accuracy||0),d=Math.round(best.d),RR=Math.max(ONE_R,Math.min(150,+(cfg[best.k]&&cfg[best.k].radius)||ONE_R)),ok=best.d<=RR+Math.min(acc,30);   /* R505 */
-      res(ok?{ok:true,branch:best.k,d,acc}:{ok:false,d,acc,branch:best.k,msg:'You are '+(d>=1000?(d/1000).toFixed(1)+' km':d+' m')+' from '+bName(best.k)+'. The QR shows only at the branch (within '+ONE_R+' m). It does not show at home.'+(acc>ONE_R?' (GPS is weak: ±'+acc+' m — go outside / near the entrance.)':'')})},
-      e=>res({ok:false,msg:e&&e.code===1?'Location is BLOCKED for this app. Allow Location, then press CHECK AGAIN.':'Location is OFF or not available. Turn ON Location, then press CHECK AGAIN.'}),{enableHighAccuracy:true,timeout:15000,maximumAge:10000})})}
+      res(ok?{ok:true,branch:best.k,d,acc}:{ok:false,d,acc,branch:best.k,soft:acc>ONE_R&&best.d<=acc+300,msg:'You are '+(d>=1000?(d/1000).toFixed(1)+' km':d+' m')+' from '+bName(best.k)+'. The QR shows only at the branch (within '+ONE_R+' m). It does not show at home.'+(acc>ONE_R?' (GPS is weak: ±'+acc+' m — go outside / near the entrance.)':'')})},
+      e=>res({ok:false,soft:!!(e&&e.code===3),msg:e&&e.code===1?'Location is BLOCKED for this app. Allow Location, then press CHECK AGAIN.':'Location is OFF or not available. Turn ON Location, then press CHECK AGAIN.'}),{enableHighAccuracy:true,timeout:15000,maximumAge:10000})})}
   /* R505: the QR shows ONLY at the branch (phone within ~50 m of a Rustica branch). At home / Location OFF → NO QR.
      The location is checked first, then again every 60 s in the background while the QR is on the screen. */
   let GEO505={at:0,res:null,busy:false};
+  /* R619 (HR rule, internal): Location must be ON. If the GPS is only weak or slow (not clearly far from the branch), the 2nd try within 5 minutes shows the normal QR.
+     Nothing on the screen is different. The log keeps geo 'GUARDW' so HR can tell. Clearly far away / Location blocked or OFF = no QR, as before. Same rule as RCADS Lite L4. */
+  let SOFT619={n:0,at:0};
+  function soft619(r){if(!r||r.ok)return r;if(!r.soft){SOFT619={n:0,at:0};return r}
+    if(Date.now()-SOFT619.at>5*60000)SOFT619={n:0,at:0};SOFT619={n:SOFT619.n+1,at:Date.now()};
+    return SOFT619.n>=2?{ok:true,w:true,branch:r.branch}:r}
   function geo505Fresh(){return GEO505.res&&Date.now()-GEO505.at<60000}
   async function geo505(force){if(GEO505.busy)return GEO505.res;if(!force&&geo505Fresh())return GEO505.res;GEO505.busy=true;
-    try{const r=await oneGeo();GEO505={at:Date.now(),res:r,busy:false};return r}catch(e){GEO505.busy=false;return {ok:false,msg:'Location is not available. Turn ON Location, then press TRY AGAIN.'}}}
+    try{const r=soft619(await oneGeo());GEO505={at:Date.now(),res:r,busy:false};return r}catch(e){GEO505.busy=false;return {ok:false,msg:'Location is not available. Turn ON Location, then press TRY AGAIN.'}}}
   async function oneMake(who,force){
     const k=OK(who.code);if(!k||oneBusy[k])return;const c=ONES[k];if(!force&&c&&!c.checking&&Date.now()-c.at<(c.ok?GO_MS:10000))return;oneBusy[k]=true;
     try{if(!c)ONES[k]={code:who.code,at:0,checking:true,who};
       let gr=GEO505.res;if(!geo505Fresh()){if(gr&&gr.ok&&!GEO505.busy){void geo505(true).then(()=>{try{renderPassAll();renderBorrow()}catch(_){}})}else gr=await geo505(true)}
       const g={ok:!!(gr&&gr.ok),branch:who.branch||'',msg:gr&&!gr.ok?gr.msg:''};let txt='';
-      if(g.ok){try{txt=await makePayload(who.code,who.branch||'','GO',null,'GUARD',who.ph)}catch(e){g.ok=false;g.msg=e.message}}
+      if(g.ok){try{txt=await makePayload(who.code,who.branch||'','GO',null,(gr&&gr.w)?'GUARDW':'GUARD',who.ph)}catch(e){g.ok=false;g.msg=e.message}}
       ONES[k]={code:who.code,at:Date.now(),ok:g.ok,txt,msg:g.msg||'',branch:g.branch,who};ONE=ONES[k];
     }finally{oneBusy[k]=false}renderPassAll()}
   function oneHtml(who){
