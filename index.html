@@ -97,6 +97,7 @@ This block is COMMENT-ONLY. It does not execute and must not change app behavior
 <html lang="en">
 <head>
 <!-- RCADS PATCH: R618 FASTER DTR — date formats made once and re-used (same output); checked on 108 employees -->
+<script id="rcadsR624Flag">window.__R624_OFF=true;</script>
 <script id="rcadsR618FastDates">
 (function(){/* R618 speed: re-use date formatters (same output, created once instead of thousands of times per DTR) */
   try{const DTF=Intl.DateTimeFormat,cache=new Map();
@@ -368,7 +369,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R622 HR USAGE COUNTER (LOCAL ONLY) • R621 EMPLOYEE MY DTR = CURRENT CUTOFF (TODAY) • R620 FASTER GUARD SCAN • R619 QR ON 2ND TRY WHEN GPS IS ONLY WEAK • R618 FASTER DTR (SAME RESULTS) • R617 PHONE NOT LINKED → NO HR SCREEN (ASK HR FOR YOUR QR) • R616 EMPLOYEE APP: ID • SCHEDULE • DTR ONLY (OPEN ALL DUTY + 1 HOUR AFTER TIME OUT), MEMOS / NOTICES HR ONLY, FASTER OPENING, SHORT NEW UPDATE BUTTON • OWNERS: MONTHLY DTR + GUARDS • R615 SCHEDULE / ACS FORM FOLLOWS THE RCPS EMPLOYEE LIST (RCPS EMPCODE, NAME, DEPT) • R614 NEW EMPCODE OF REGULARIZED STAFF (LINTAG SRF-EMP47, PATENTE SRF-EMP46) • R613 ACS: NEW IN + NEW OUT COLUMNS (APPROVED EARLY / LATE OUT) • R612 HR ADD MISSING PUNCH SAVES EVEN IF THE CLOUD CHECK FAILS (LAVARIAS) • R611 OLD GUARD TABLE QR STOPS AT ONCE (CLOUD CHECK FIRST WHEN ONLINE) • R610 GUARD SEES TODAY’S PUNCHES UNDER THE OLD EMPCODE (ALYANA) • R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
+<title>Rustica RCADS App — R624 REMOVED: TRAINEES • SUSPENSION • PAYROLL PASSWORD & FILES • INCIDENT/NTE • MEMOS (FASTER HR) • R623 RED-FLAG DOTS REMOVED (FASTER HR) • R622 HR USAGE COUNTER (LOCAL ONLY) • R621 EMPLOYEE MY DTR = CURRENT CUTOFF (TODAY) • R620 FASTER GUARD SCAN • R619 QR ON 2ND TRY WHEN GPS IS ONLY WEAK • R618 FASTER DTR (SAME RESULTS) • R617 PHONE NOT LINKED → NO HR SCREEN (ASK HR FOR YOUR QR) • R616 EMPLOYEE APP: ID • SCHEDULE • DTR ONLY (OPEN ALL DUTY + 1 HOUR AFTER TIME OUT), MEMOS / NOTICES HR ONLY, FASTER OPENING, SHORT NEW UPDATE BUTTON • OWNERS: MONTHLY DTR + GUARDS • R615 SCHEDULE / ACS FORM FOLLOWS THE RCPS EMPLOYEE LIST (RCPS EMPCODE, NAME, DEPT) • R614 NEW EMPCODE OF REGULARIZED STAFF (LINTAG SRF-EMP47, PATENTE SRF-EMP46) • R613 ACS: NEW IN + NEW OUT COLUMNS (APPROVED EARLY / LATE OUT) • R612 HR ADD MISSING PUNCH SAVES EVEN IF THE CLOUD CHECK FAILS (LAVARIAS) • R611 OLD GUARD TABLE QR STOPS AT ONCE (CLOUD CHECK FIRST WHEN ONLINE) • R610 GUARD SEES TODAY’S PUNCHES UNDER THE OLD EMPCODE (ALYANA) • R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -21667,6 +21668,7 @@ R144 preserved behavior: HR-targeted rotating QR. HR selects the exact Rustica i
   }
   function boardSignature(v){return JSON.stringify([v.id,board().updatedAt||'',Object.keys(readsOf(v.id)).length,window.rcadsR328?window.rcadsR328.sig():'',window.rcadsR465Sig?window.rcadsR465Sig():''])}
   function ensureBoard(hostEl,id,v,where){
+    if(window.__R624_OFF){const o=document.getElementById(id);if(o)o.remove();return}
     if(!hostEl||!v)return;
     let el=document.getElementById(id);
     if(!el){
@@ -22030,6 +22032,9 @@ R144 preserved behavior: HR-targeted rotating QR. HR selects the exact Rustica i
 
   /* ---------------- HR SECTION ---------------- */
   function hrSectionHtml(){
+    if(window.__R624_OFF)return '<div class="r159-hr-title">📍 BRANCH LOCATION FOR THE GPS CHECK OF QR SCANS</div><div class="r159-hr-grid">'
+    +'<div class="r159-hr-card"><h4>📍 BRANCH LOCATION FOR GPS CHECK</h4><div class="r159-info">Stand inside the branch and press USE MY CURRENT LOCATION, or paste the coordinates from Google Maps (e.g. 15.2741, 120.9952). Employee/guard scans are RED FLAGGED when outside the radius.</div><div id="r159GeoList"></div></div>'
+    +'<div class="r159-hr-card"><h4>📍 LOCATION CHECK LOG (latest)</h4><div id="r159LocLog"></div></div></div>';
     const bopts=branches().map(b=>'<option value="'+esc(b.code)+'">'+esc(b.name)+'</option>').join('');
     return '<div class="r159-hr-title">📢 HR NOTICE BOARD • CODE OF DISCIPLINE • MEMO CIRCULAR • BRANCH LOCATION</div>'
     +'<nav class="r373-hr-shortcuts" aria-label="Notices and documents"><b>NOTICES &amp; DOCUMENTS</b><button type="button" data-r373-hr-jump="r159NList">📢 Notices</button><button type="button" data-r373-hr-doc="ORG">🏢 Organizational Chart</button><button type="button" data-r373-hr-doc="COD">📘 Code of Discipline</button><button type="button" data-r373-hr-doc="MC">📄 Memo Circulars</button><button type="button" data-r373-hr-doc="CV">⭐ Core Values</button><button type="button" data-r373-hr-jump="r373OrgTitle">⬆ Upload Chart</button></nav>'
@@ -22097,18 +22102,20 @@ R144 preserved behavior: HR-targeted rotating QR. HR selects the exact Rustica i
     const admin=document.getElementById('simpleHrAdminModal');if(!admin)return;
     const main=admin.querySelector('.rcads-hr-main');if(!main)return;
     const nav=admin.querySelector('.rcads-hr-nav');
-    if(nav&&!document.getElementById('r159HrNavBtn')){const bt=document.createElement('button');bt.id='r159HrNavBtn';bt.textContent='📢 Notice Board / Memo';bt.onclick=()=>rcadsHrGo('r159HrSection');nav.appendChild(bt)}
+    if(nav&&!document.getElementById('r159HrNavBtn')){const bt=document.createElement('button');bt.id='r159HrNavBtn';bt.textContent=window.__R624_OFF?'📍 Branch Location (GPS)':'📢 Notice Board / Memo';bt.onclick=()=>rcadsHrGo('r159HrSection');nav.appendChild(bt)}
     let sec=document.getElementById('r159HrSection');
     if(!sec){
       sec=document.createElement('div');sec.id='r159HrSection';sec.className='rcads-dashboard-section r159-hr';sec.innerHTML=hrSectionHtml();main.appendChild(sec);
+      if(!window.__R624_OFF){
       const aud=sec.querySelector('#r159NAud');aud.addEventListener('change',()=>{sec.querySelector('#r159NBranchWrap').hidden=aud.value!=='BRANCH';sec.querySelector('#r159NPersonWrap').hidden=aud.value!=='PERSON';if(aud.value==='PERSON')fillCodeList()});
       const bv=board();if(bv.cv){sec.querySelector('#r159VTitle').value=bv.cv.title||'';sec.querySelector('#r159VBody').value=bv.cv.body||''}
       const b=board();if(b.cod){sec.querySelector('#r159CTitle').value=b.cod.title||'';sec.querySelector('#r159CEff').value=b.cod.effective||'';sec.querySelector('#r159CBody').value=b.cod.body||''}
+      }
       sec.dataset.sig='';
     }
     if(admin.style.display!=='none'&&sec.offsetParent!==null){
       const sig=JSON.stringify([board().updatedAt||'',localStorage.length]);
-      if(sec.dataset.sig!==sig){sec.dataset.sig=sig;renderNoticeList();renderMcList();renderGeo();renderLocLog()}
+      if(sec.dataset.sig!==sig){sec.dataset.sig=sig;if(!window.__R624_OFF){renderNoticeList();renderMcList()}renderGeo();renderLocLog()}
       const org=read('rcads_r373_org_chart_v1',null),saved=sec.querySelector('#r373OrgSaved');if(saved)saved.textContent=org?'Saved: '+(org.att&&org.att.name||org.title)+' • '+fmtStamp(org.updatedAt):'No Organizational Chart saved on this device yet.';
       {const ol=document.getElementById('r159HrLate');if(ol)ol.remove()}   /* R513: replaced by ⏰ Late Summary (monthly) */
     }
@@ -24961,7 +24968,7 @@ body.r162-has-nav{padding-bottom:78px!important}
 .r175-dname{font-size:17px;font-weight:900;color:#3d2412;text-align:center}.r175-dsub{font-size:11px;color:#7a5a3d;text-align:center;margin-bottom:4px}
 .r175-ob,.r175-card,.r174-my,#r175Alert{color:#3d2412}.r175-ob .r173-file b{color:#3d2412}
 </style>
-<script id="rcadsR175Script">
+<script type="text/plain" data-r624-off="201 / PAYROLL PASSWORD" id="rcadsR175Script">
 (function(){
   'use strict';
   /* ============================================================
@@ -25773,7 +25780,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
   function pref(){try{return localStorage.getItem('rcads_r377_device_view')||''}catch(e){return ''}}
   function wantMobile(){const p=pref();if(p==='mobile')return true;if(p==='desktop')return false;return window.innerWidth<=760}
   let tab='home',section='',q='';
-  const SECTIONS=[['r335Sec','🛂','HR Time In / Out','Scan any employee'],['r218HrSection','⏱','Overtime','Head 1 • ACS • Management'],['r173HrSection','🔑','Payroll Password','Password • staff access • PIN sync'],['r160HrSection','🔐','Personal PIN & QR','Setup codes • PIN'],['r167HrSection','🪪','Rustica ID','ID cards'],['r159HrSection','📢','Notice / Memo','COD • Core Values'],['hrApprovalAttendanceControl','✓','Attendance Control','Approvals'],['hrDtrExportPanel','▤','DTR / Export','Excel'],['hrScheduleUploadPanel','▦','Schedule Upload','Weekly schedule'],['hrCutoffArchiveMaintenancePanel','◷','Cutoff / Archive','Maintenance'],['rcadsApproverAccessSection','⚙','Approver / Guard Access','Accounts'],['r170HrSection','🚪','Separated','Last pay • 13th'],['centralDbStatus','●','Database','Test connection'],['rcadsCentralHrIdentityCard','👤','HR Identity','Profile'],['rcadsBiometricHrTopBlock','◫','Biometric Import','Deli E3765'],['rcadsR132CameraPanel','🧪','Camera / QR Tools','Tests']];
+  const SECTIONS=[['r335Sec','🛂','HR Time In / Out','Scan any employee'],['r218HrSection','⏱','Overtime','Head 1 • ACS • Management'],['r160HrSection','🔐','Personal PIN & QR','Setup codes • PIN'],['r167HrSection','🪪','Rustica ID','ID cards'],['r159HrSection','📍','Branch Location','GPS check of QR scans'],['hrApprovalAttendanceControl','✓','Attendance Control','Approvals'],['hrDtrExportPanel','▤','DTR / Export','Excel'],['hrScheduleUploadPanel','▦','Schedule Upload','Weekly schedule'],['hrCutoffArchiveMaintenancePanel','◷','Cutoff / Archive','Maintenance'],['rcadsApproverAccessSection','⚙','Approver / Guard Access','Accounts'],['r170HrSection','🚪','Separated','Last pay • 13th'],['centralDbStatus','●','Database','Test connection'],['rcadsCentralHrIdentityCard','👤','HR Identity','Profile'],['rcadsBiometricHrTopBlock','◫','Biometric Import','Deli E3765'],['rcadsR132CameraPanel','🧪','Camera / QR Tools','Tests']];
   const LIVE=[['hrSharedMonitoringPanel','🟢','Approvers in today / All employees','Live attendance of all branches'],['rcadsApprovalTimerBox','🚩','Red flag monitoring','Late • undertime • absent per branch'],['rcadsR97HrLivePanel','👔','Managers today','Live management status'],['rcadsR110HrOwnerMonitor','👑','Top Management online','Owners / Managers online']];
   function flagsList(){
     const out=[];const t=new Date();t.setHours(0,0,0,0);
@@ -25810,7 +25817,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     return '<div class="r178-title">🔎 SEARCH EMPLOYEE</div><input id="r178Q" class="r178-q" placeholder="Name, EMPCODE or RUST-ID (all branches)" value="'+esc(q)+'" autocomplete="off">'
       +'<div id="r178Res">'+(qq.length<2?'<div class="r178-hint">Type at least 2 letters.</div>':(res.length?res.slice(0,30).map(([e,b])=>personRow(e,b)).join('')+(res.length>30?'<div class="r178-hint">+'+(res.length-30)+' yet — add more letters to the search.</div>':''):'<div class="r178-hint">No match.</div>'))+'</div>';
   }
-  function navHtml(){const t=[['home','🏠','HOME'],['live','🟢','LIVE'],['people','🔎','PEOPLE'],['notices','📢','NOTICES'],['more','☰','MORE']];return '<nav class="r178-nav">'+t.map(([k,i,l])=>'<button type="button" data-r178-tab="'+k+'"'+(tab===k?' class="on"':'')+'><span>'+i+'</span>'+l+'</button>').join('')+'</nav>'}
+  function navHtml(){const t=[['home','🏠','HOME'],['live','🟢','LIVE'],['people','🔎','PEOPLE'],['notices','📍','LOCATION'],['more','☰','MORE']];return '<nav class="r178-nav">'+t.map(([k,i,l])=>'<button type="button" data-r178-tab="'+k+'"'+(tab===k?' class="on"':'')+'><span>'+i+'</span>'+l+'</button>').join('')+'</nav>'}
   function body(){return tab==='live'?liveHtml():tab==='people'?peopleHtml():tab==='more'?moreHtml():homeHtml()}
   function app(){let a=document.getElementById('r178App');if(!a){a=document.createElement('div');a.id='r178App';document.documentElement.appendChild(a)}return a}
   function render(force){
@@ -27575,7 +27582,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
 .r193-ck{display:flex;gap:6px;align-items:center;font-size:11.5px;margin:2px 0}
 #r193HrNavBtn[data-flag]:not([data-flag=""])::after{content:attr(data-flag);margin-left:6px;background:#b3261e;color:#fff;border-radius:999px;padding:0 7px;font-size:10px}
 </style>
-<script id="rcadsR193Script">
+<script type="text/plain" data-r624-off="TRAINEES" id="rcadsR193Script">
 /* R193 — TRAINEES
    • HR → 🎓 Trainees: add a trainee (name, branch, department, position, gender, training start).
      Code = branch prefix + "-TRN" + number (e.g. SRF-TRN01). Trainees are NOT in the payroll yet.
@@ -27797,7 +27804,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
 .r194-hs{margin-top:4px}
 .r194-agree input{width:auto!important;margin:0!important;flex:0 0 auto}.r194-agree{justify-content:flex-start;text-align:left}
 </style>
-<script id="rcadsR194Script">
+<script type="text/plain" data-r624-off="TRAINEE AGREEMENT" id="rcadsR194Script">
 /* R194 — TRAINEE AGREEMENT (Trainee ↔ HR)
    • Every trainee sees the agreement in his/her RCADS app (HOME) and signs it there (draw with the finger or upload a photo).
    • HR’s signature is added automatically (HR signature of the Rustica ID, R171).
@@ -27963,7 +27970,16 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
 .r196-exh{border:1px solid #e6d3b8;border-radius:10px;padding:10px;margin-bottom:8px;background:#fff;font-size:12px}.r196-exh p{margin:6px 0;white-space:pre-wrap}
 .r196-exh button{margin:6px 6px 0 0;border:0;border-radius:7px;padding:6px 10px;background:#2d6a36;color:#fff;font-weight:800;font-size:11px;cursor:pointer}.r196-exh button.ghost{background:#fff;color:#8f3028;border:1px solid #d9a199}
 </style>
-<script id="rcadsR196Script">
+<script id="rcadsR624SyncStub">
+/* R624 — features removed (Dec 19, 2026, Jovi): Trainees, Trainee decisions, Suspension + uploads, Payroll Password (201),
+   Payroll Files, Incident Report & NTE, Notice Board / Memos. Their scripts are kept in the file as text but never run.
+   Their data stays on the server and on the phones (nothing deleted) but is no longer downloaded to other phones. */
+(function(){const orig=window.rcadsCloudShouldSyncKey;if(typeof orig!=='function')return;
+  const OFF=['rcads_r194_agree_','rcads_r196_doc_','rcads_r196_expl_','rcads_r201_att_','rcads_r201_remind_','rcads_r175_201flags_','rcads_r200_nte_','rcads_r200_rep_'];
+  window.rcadsCloudShouldSyncKey=function(k){if(!orig.apply(this,arguments))return false;k=String(k||'');let applying=false;try{applying=rcadsCloudApplyingRemote}catch(e){}
+    if(applying&&OFF.some(p=>k.indexOf(p)===0))return false;return true}})();
+</script>
+<script type="text/plain" data-r624-off="SUSPENSION + UPLOADS" id="rcadsR196Script">
 /* R196 — AUTOMATIC SUSPENSION (incomplete requirements after the 1-month grace) + EMPLOYEE UPLOADS + HEAD 1 DISCRETION
    • After 1 month (R192 FOR SUSPENSION) the Extra is suspended automatically: 3 to 5 days, depending on how fast
      he/she completes the requirements. Minimum 3 days. The Guard cannot record TIME IN while suspended.
@@ -28188,7 +28204,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
 .r197-hist{margin-top:10px;font-size:11px;color:#6b4a2f}
 #r197HrNavBtn[data-flag]:not([data-flag=""])::after{content:attr(data-flag);margin-left:6px;background:#b3261e;color:#fff;border-radius:999px;padding:0 7px;font-size:10px}
 </style>
-<script id="rcadsR197Script">
+<script type="text/plain" data-r624-off="TRAINEE DECISIONS" id="rcadsR197Script">
 /* R197/R198 — TRAINEE DECISIONS BY POSITION, SUBJECT TO HR APPROVAL
    • R198: + Assistant Deputy (Kitchen Head 2, when the Deputy Chef is not there); Deputy Chef 1 (roving) sees all branches.
      Dining: Supervisor = Dining Head 1 (a Manager on duty substitutes), Captain Waiter = Dining Head 2.
@@ -28301,124 +28317,8 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
 </script>
 
 <!-- RCADS PATCH: R199 HR RED-FLAG DOTS — red (urgent) / yellow (soon) / green (minor) at the top of the HR screen -->
-<style id="rcadsR199Css">
-#r199Bar{position:fixed;top:8px;right:12px;z-index:2147483200;font-family:Arial,Helvetica,sans-serif;max-width:min(440px,calc(100vw - 24px))}
-#r199Bar .r199-dots{display:flex;gap:6px;justify-content:flex-end}
-.r199-dot{display:flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:5px 10px 5px 7px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;font-size:11px;color:#3d2615}
-.r199-dot i{width:14px;height:14px;border-radius:50%;display:inline-block}
-.r199-dot.red i{background:#d32f2f;box-shadow:0 0 0 0 rgba(211,47,47,.6);animation:r199p 1.6s infinite}.r199-dot.yellow i{background:#f2b705}.r199-dot.green i{background:#2e9e4f}
-.r199-dot.zero{opacity:.55}.r199-dot.zero i{animation:none}
-.r199-dot b{font-size:13px}.r199-dot span{font-weight:800;font-size:9.5px;letter-spacing:.4px}
-@keyframes r199p{0%{box-shadow:0 0 0 0 rgba(211,47,47,.6)}70%{box-shadow:0 0 0 8px rgba(211,47,47,0)}100%{box-shadow:0 0 0 0 rgba(211,47,47,0)}}
-#r199Bar .r199-list{margin-top:8px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:10px 12px;max-height:70vh;overflow:auto}
-.r199-lh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.r199-lh small{color:#7a6250;flex:1}
-.r199-x{border:0;background:#eee;border-radius:50%;width:26px;height:26px;cursor:pointer}
-.r199-it{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #eee;padding:7px 0;font-size:12px;color:#3d2615}
-.r199-it b{display:block;font-size:12px}.r199-it small{color:#7a6250;font-size:11px}
-.r199-it button{border:0;border-radius:7px;padding:6px 10px;background:#5b3519;color:#fff;font-weight:800;font-size:11px;cursor:pointer}
-.r199-none{font-size:12px;color:#2d6a36;padding:6px 0}
-@media (max-width:600px){#r199Bar{top:auto;bottom:70px;right:8px}.r199-dot span{display:none}}
-/* the dots replace the small corner pop-ups (transfers, Extra requirements, trainees) so they do not pile up */
-.r185-toast{display:none!important}
-</style>
-<script id="rcadsR199Script">
-/* R199 — HR RED-FLAG DOTS
-   Three dots at the top of the HR screen, with counts:
-     🔴 URGENT   — act today      🟡 SOON — this week      🟢 MINOR — not urgent yet
-   Tap a dot (or the bar) to see the list; each item has GO → opens the right HR page.
-   Sources: Extra requirements (R192), suspensions / uploads / explanation reports (R196), trainees (R193/R194/R197),
-   temporary transfers (R185), 201 contracts and requirements (R175), Rustica ID (R167). Everything is read on this
-   HR device; nothing is sent anywhere. */
-(function(){
-  'use strict';
-  const U=c=>String(c||'').trim().toUpperCase();
-  function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
-  function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
-  function pad(n){return String(n).padStart(2,'0')}
-  function today(){const t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}
-  function parseD(s){const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],m[2]-1,+m[3]):null}
-  function daysTo(s){const d=parseD(s);if(!d)return null;const t=parseD(today());return Math.round((d-t)/864e5)}
-  function fmt(s){const d=parseD(s);return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}
-  function branches(){let s={};try{s=window.RUSTICA_BRANCHES||(typeof RUSTICA_BRANCHES!=='undefined'?RUSTICA_BRANCHES:{})}catch(e){}return Object.values(s||{}).filter(b=>b&&b.code)}
-  function bName(c){const b=branches().find(x=>x.code===c);return b?b.name:String(c||'').replace(/_/g,' ')}
-  function keys(prefix){const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(prefix)===0)o.push(k)}return o}
-  function sep(c){try{return !!(window.rcadsIsSeparated&&window.rcadsIsSeparated(c))}catch(e){return false}}
 
-  function collect(){
-    const R=[],add=(lvl,txt,who,go)=>R.push({lvl,txt,who,go});
-    // Extra requirements (R192)
-    try{(window.rcadsR192&&window.rcadsR192.statusAll()||[]).forEach(x=>{
-      const w=x.name+' • '+bName(x.branch);
-      if(x.stage==='FINAL')add('red','Extra — FINAL WARNING (4th week)',w,'r192HrSection');
-      else if(x.stage==='REMINDER')add('yellow','Extra — requirements reminder (3rd week)',w,'r192HrSection');
-      else if(x.stage==='NOSTART')add('green','Extra — no start date yet',w,'r192HrSection');
-    })}catch(e){}
-    // suspensions, uploads, explanation reports (R196)
-    try{const S=window.rcadsR196?window.rcadsR196.susp():{};Object.values(S).forEach(r=>{const w=r.name+' • '+bName(r.branch);
-      const allowed=r.hrAllow&&r.hrAllow.until&&today()<=r.hrAllow.until;
-      if(r.status==='OVERDUE'&&!allowed)add('red','Suspended — still incomplete after 5 days (HR decision)',w,'r196HrSection');
-      else if(r.status==='ACTIVE'&&!allowed)add('red','Suspended — incomplete requirements',w,'r196HrSection');
-      else if(r.status==='COMPLETE_WAIT')add('green','Suspended — complete, waiting for the 3rd day',w,'r196HrSection');
-      const heads=(r.overrides||[]).filter(o=>o.head);if(heads.length>1)add('red','Power of discretion used more than once',w,'r196HrSection');else if(heads.length===1&&heads[0].date===today())add('green','Head 1 used power of discretion today ('+heads[0].by+')',w,'r196HrSection');
-    })}catch(e){}
-    keys('rcads_r196_doc_').forEach(k=>{const d=lsGet(k,null);if(d&&d.status==='PENDING'&&d.img)add('yellow','Uploaded requirement to check',d.code+' • '+d.type,'r196HrSection')});
-    keys('rcads_r196_expl_').forEach(k=>{const x=lsGet(k,null);if(x&&x.status==='SENT')add('red','Explanation report — waiting for HR decision',x.name+' • '+bName(x.branch),'r196HrSection')});
-    // trainees (R193/R194/R197)
-    try{const L=window.rcadsR193?window.rcadsR193.read().list:[];L.forEach(t=>{if(t.status!=='TRAINING')return;const w=t.name+' • '+bName(t.branch)+' • '+t.code;
-      const c=window.rcadsR193.cleared?window.rcadsR193.cleared(t):{brgy:true,nbi:true};
-      if(!c.brgy||!c.nbi)add('yellow','Trainee — no Barangay / NBI-Police clearance (cannot start)',w,'r193HrSection');
-      if(window.rcadsR194&&!window.rcadsR194.signedAt(t.code))add('yellow','Trainee — agreement not signed yet',w,'r193HrSection');
-      const d=parseD(t.start);if(d){const n=Math.round((parseD(today())-d)/864e5)+1,dd=Math.min(14,Math.max(7,+t.days||7));if(n>dd)add('red','Trainee — training finished '+(n-dd)+' day(s) ago, decide PASSED / STOP (allowance due)',w,'r193HrSection');else if(n===dd)add('yellow','Trainee — last training day today (allowance due after)',w,'r193HrSection')}
-      if(t.decision&&t.decision.status==='PENDING')add('yellow','Trainee decision for HR approval: '+t.decision.type+' ('+t.decision.by+')',w,'r197HrSection');
-    })}catch(e){}
-    // temporary transfers (R185)
-    try{const T=window.rcadsR185?window.rcadsR185.live():[];T.forEach(x=>{if(x.type!=='LOAN'||x.status!=='ACTIVE')return;const left=daysTo(x.until);const w=x.name+' • '+bName(x.from)+' → '+bName(x.to);
-      if(left!=null&&left<0)add('red','Temporary transfer OVERDUE by '+(-left)+' day(s)',w,'r185HrSection');else if(left!=null&&left<=5)add('yellow','Temporary transfer ends in '+left+' day(s) ('+fmt(x.until)+')',w,'r185HrSection')})}catch(e){}
-    // 201: contracts + requirements (R175 flags) — R559: 201 removed
-    if(false)branches().forEach(b=>{const f=lsGet('rcads_r175_201flags_'+b.code,null);(f&&f.emps||[]).forEach(e=>{if(sep(e.c))return;const w=(e.n||e.c)+' • '+b.name;
-      if(e.ct&&e.ct!=='REGULAR'&&e.e){const d=daysTo(e.e);if(d!=null&&d<0)add('red','Contract ENDED '+fmt(e.e)+' — renew, regularize or separate',w,'r173HrSection');else if(d!=null&&d<=5)add('yellow','Contract ends in '+d+' day(s) ('+fmt(e.e)+')',w,'r173HrSection')}
-      const m=(e.m||[]).filter(t=>t!=='CONTRACT');if(m.length&&!/EXTRAEMP|TRN/.test(U(e.c)))add('green','201 — '+m.length+' requirement(s) missing',w,'r173HrSection');
-    })});
-    // Rustica ID (R167)
-    keys('rcads_r167_idcard_').forEach(k=>{const r=lsGet(k,null);if(!r)return;const w=(r.name||r.code)+' • '+bName(r.branch);
-      if(r.status==='PENDING')add('yellow','Rustica ID — waiting for HR approval',w,'r167HrSection');
-      else if(r.status==='ACTIVE'&&r.validUntil){const d=daysTo(String(r.validUntil).slice(0,10));if(d!=null&&d<0)add('red','Rustica ID EXPIRED '+fmt(String(r.validUntil).slice(0,10)),w,'r167HrSection');else if(d!=null&&d<=30)add('green','Rustica ID expires in '+d+' day(s)',w,'r167HrSection')}});
-    try{(window.rcadsR200&&window.rcadsR200.flags()||[]).forEach(x=>add(x.lvl,x.txt,x.who,x.go))}catch(e){}
-    try{(window.rcadsR208&&window.rcadsR208.flags()||[]).forEach(x=>add(x.lvl,x.txt,x.who,x.go))}catch(e){}
-    try{(window.rcadsR213&&window.rcadsR213.flags()||[]).forEach(x=>add(x.lvl,x.txt,x.who,x.go))}catch(e){}
-    try{(window.rcadsR215&&window.rcadsR215.flags()||[]).forEach(x=>add(x.lvl,x.txt,x.who,x.go))}catch(e){}
-    try{(window.rcadsR217&&window.rcadsR217.flags()||[]).forEach(x=>add(x.lvl,x.txt,x.who,x.go))}catch(e){}
-    try{(window.rcadsR218&&window.rcadsR218.flags()||[]).forEach(x=>add(x.lvl,x.txt,x.who,x.go))}catch(e){}
-    try{(window.rcadsR224Card&&window.rcadsR224Card.flags()||[]).forEach(x=>add(x.lvl,x.txt,x.who,x.go))}catch(e){}
-    try{(window.rcadsR228&&window.rcadsR228.flags()||[]).forEach(x=>add(x.lvl,x.txt,x.who,x.go))}catch(e){}
-    return R;
-  }
-
-  const LV={red:['🔴','URGENT','act today'],yellow:['🟡','SOON','this week'],green:['🟢','MINOR','not urgent yet']};
-  let open='',lastSig='';
-  function barHtml(L){const n=k=>L.filter(x=>x.lvl===k).length;
-    return ['red','yellow','green'].map(k=>'<button type="button" class="r199-dot '+k+(n(k)?'':' zero')+'" data-r199="'+k+'" title="'+LV[k][1]+' — '+LV[k][2]+'"><i></i><b>'+n(k)+'</b><span>'+LV[k][1]+'</span></button>').join('');}
-  function listHtml(L,k){const items=L.filter(x=>x.lvl===k);
-    return '<div class="r199-lh"><b>'+LV[k][0]+' '+LV[k][1]+'</b> <small>'+LV[k][2]+' • '+items.length+'</small><button type="button" class="r199-x" data-r199x>✕</button></div>'+
-      (items.length?items.map(x=>'<div class="r199-it"><div><b>'+esc(x.txt)+'</b><small>'+esc(x.who)+'</small></div>'+(x.go?'<button type="button" data-r199go="'+esc(x.go)+'">GO</button>':'')+'</div>').join(''):'<div class="r199-none">✓ Nothing here.</div>');}
-  function render(){
-    const m=document.getElementById('simpleHrAdminModal');if(!m||getComputedStyle(m).display==='none'){const b=document.getElementById('r199Bar');if(b)b.style.display='none';return}
-    let bar=document.getElementById('r199Bar');
-    if(!bar){bar=document.createElement('div');bar.id='r199Bar';bar.innerHTML='<div class="r199-dots"></div><div class="r199-list"></div>';document.body.appendChild(bar);
-      bar.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-r199],[data-r199x],[data-r199go]');if(!t)return;
-        if(t.dataset.r199x!==undefined&&t.hasAttribute('data-r199x')){open='';lastSig='';render();return}
-        if(t.dataset.r199go){const id=t.dataset.r199go;open='';lastSig='';render();try{rcadsHrGo(id)}catch(err){const s=document.getElementById(id);if(s)s.scrollIntoView({behavior:'smooth'})}return}
-        open=open===t.dataset.r199?'':t.dataset.r199;lastSig='';render()})}
-    bar.style.display='';
-    const L=collect(),sig=JSON.stringify([open,L.map(x=>x.lvl+x.txt+x.who)]);if(sig===lastSig)return;lastSig=sig;
-    bar.querySelector('.r199-dots').innerHTML=barHtml(L);const li=bar.querySelector('.r199-list');li.innerHTML=open?listHtml(L,open):'';li.style.display=open?'':'none';
-    // first look of the day: open the most urgent list once
-    try{const k='r199_seen_'+today();if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');const top=['red','yellow'].find(x=>L.some(y=>y.lvl===x));if(top){open=top;lastSig='';setTimeout(render,50)}}}catch(e){}
-  }
-  window.rcadsR199={collect};
-  setInterval(()=>{try{render()}catch(e){console.warn('R199',e)}},2000);
-})();
-</script>
+<!-- R623: R199 HR RED-FLAG DOTS removed (they were already hidden by R426 but still recomputed every 2 s) -->
 
 <!-- RCADS PATCH: R200 ATTENDANCE SIGNALS (absent / late / undertime per cutoff: 1st green, 2nd yellow, 3rd+ red) + AUTOMATIC NOTICE TO EXPLAIN in the employee app, 5 days to answer -->
 <style id="rcadsR200Css">
@@ -28629,6 +28529,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
 
   window.rcadsR200={scan,incidents,flags,allNte,issue,runCut,closedCut,cutTxt,hm};
   setInterval(()=>{try{
+    if(window.__R624_OFF)return;
     if(mountHr()){if(Date.now()-lastScan>60000){lastScan=Date.now();ROWS=scan();
       /* R405: NTE only after the DTR Summary Log of the branch + cut-off was sent (late / undertime are final then) */
       issue(ROWS.map(r=>Object.assign({},r,{inc:r.inc.filter(x=>{try{return window.rcadsNteAllowed?window.rcadsNteAllowed(r.branch,x.date):false}catch(e){return false}})})).filter(r=>r.inc.length))}render(false)}
@@ -28647,7 +28548,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
 .r201-sent{flex:none;font-size:10.5px;color:#2d6a36;font-weight:800}
 .r201-rem{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#fff3d6;border:1px solid #f2b705;font-size:12px;color:#5b3519}
 </style>
-<script id="rcadsR201Script">
+<script type="text/plain" data-r624-off="HEAD ATTENDANCE SIGNALS / NTE" id="rcadsR201Script">
 /* R201 — ATTENDANCE SIGNALS FOR KITCHEN HEAD 1 / DINING HEAD 1
    • HR’s device writes a small summary per branch (no explanations, only counts): rcads_r201_att_<BRANCH>.
    • Kitchen Head 1 sees the Kitchen staff, Dining Head 1 sees the Dining staff (Extra by position) of the branch:
@@ -28746,7 +28647,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
 .r249-new{margin:6px 0;padding:8px 10px;border-radius:10px;background:#fdecea;border:1px solid #d9827a;color:#8c1d14;font-weight:800;font-size:12px}
 .r202-card .r173-row{display:flex;gap:6px}.r202-card .r173-row input{flex:1;min-width:0;padding:9px;border:1px solid #b9d3b5;border-radius:9px}
 </style>
-<script id="rcadsR202Script">
+<script type="text/plain" data-r624-off="PAYROLL FILES" id="rcadsR202Script">
 /* R202 — HR ASSISTANT (role HRA, e.g. Ms. Abegail Jurado SRF-EMP42)
    • 201: upload requirements of ALL branches (Extras first) — handled in the R175 STAFF 201 (role HRA).
    • PAYROLL FILES: HR uploads the payroll / payslips / gov't-benefit reports exported from RCPS (PDF / Excel) to the
@@ -29064,7 +28965,7 @@ body.r209-home #r137HrGuardCards{position:absolute!important;left:-99999px!impor
     if(document.getElementById('r160Gate'))return false;if(document.body.classList.contains('employee-simple-mode')||document.body.classList.contains('approver-only-mode')||document.body.classList.contains('guard-session-active'))return false;
     if(window.rcadsTopManagementSession||window.currentManagerSession)return false;return true;
   }
-  function nav(){let n=document.getElementById('r209Nav');if(!n){n=document.createElement('nav');n.id='r209Nav';n.innerHTML='<div class="w">'+[['home','🏠','HOME'],['live','🟢','LIVE'],['people','🔎','PEOPLE'],['notices','📢','NOTICES'],['myid','🪪','MY ID'],['more','☰','MORE']].map(([k,i,l])=>'<button type="button" data-r209="'+k+'"><span>'+i+'</span>'+l+'</button>').join('')+'</div>';document.body.appendChild(n);n.addEventListener('click',click)}return n}
+  function nav(){let n=document.getElementById('r209Nav');if(!n){n=document.createElement('nav');n.id='r209Nav';n.innerHTML='<div class="w">'+[['home','🏠','HOME'],['live','🟢','LIVE'],['people','🔎','PEOPLE'],['notices','📍','LOCATION'],['myid','🪪','MY ID'],['more','☰','MORE']].map(([k,i,l])=>'<button type="button" data-r209="'+k+'"><span>'+i+'</span>'+l+'</button>').join('')+'</div>';document.body.appendChild(n);n.addEventListener('click',click)}return n}
   function tagEmpCard(){const s=document.getElementById('employeeSelect');const c=s&&s.closest('.card');if(c&&!c.id)c.id='r209EmpCard'}
   function moreHead(){if(document.getElementById('r209MoreHead'))return;const h=document.createElement('div');h.id='r209MoreHead';h.textContent='☰ MORE — all RCADS logins and tools. Tap 🏠 HOME to go back to the clean screen.';const ref=document.getElementById('centralBranchSelectorCard');if(ref)ref.insertAdjacentElement('afterend',h)}
   function setTab(k){tab=k;try{sessionStorage.setItem('r209_tab',k)}catch(e){}apply()}
@@ -31871,7 +31772,7 @@ body.r328-open{overflow:hidden}
 .r328-old{font-size:11px;font-weight:800;color:#8a4b00;background:#fff1d6;border-radius:8px;padding:6px 8px;margin:4px 0}
 .r328-cam{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}.r328-cambtn{display:inline-block;padding:10px 14px;border-radius:10px;background:#5b3519;color:#fff!important;font-weight:900;cursor:pointer}.r328-cam .r328-chk{flex-basis:100%;margin:2px 0!important}
 </style>
-<script id="rcadsR328Script">
+<script type="text/plain" data-r624-off="MEMOS" id="rcadsR328Script">
 (function(){
   'use strict';
   /* ============================================================
@@ -32212,7 +32113,7 @@ body.r328-open{overflow:hidden}
 .r329-tw td{padding:5px 6px;border-bottom:1px solid #f0e4d2;white-space:nowrap}.r329-tw td small{display:block;color:#8a7058;font-size:10px}.r329-tw tr.inc td{background:#fff3f1}
 .r329-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.r329-bar input[data-r329-q]{flex:1;min-width:180px;padding:8px;border:1px solid #d8bfa1;border-radius:10px}.r329-bar label{font-size:12px;font-weight:800;display:flex;gap:5px;align-items:center}.r329-bar label input{width:auto}
 </style>
-<script id="rcadsR329Script">
+<script type="text/plain" data-r624-off="GOV'T NUMBERS (201)" id="rcadsR329Script">
 (function(){
   'use strict';
   /* R329 — GOV'T NUMBERS (SSS • PhilHealth • Pag-IBIG • TIN): upload ONE Excel/CSV list of all employees.
@@ -35070,6 +34971,7 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
     const key=myKey();const res=[];let posFile=null;
     for(const it of items){
       if(/\.json$/i.test(it.name)){res.push({it,ok:true,skip:true});continue}
+      if(/\.pdf$/i.test(it.name)&&window.__R624_OFF){continue}
       if(/\.pdf$/i.test(it.name)){ /* R407: Payroll + Payslips PDF from RCPS → 💰 Payroll Files (HELD until HR presses ✅ RELEASE) */
         const e=(man&&man.files||[]).find(x=>x.file===it.name)||payFromName(it.name,it.u8.length);
         if(!e||!/^(PAYROLL|PAYSLIP)$/.test(e.kind)){res.push({it,ok:false,why:'not an RCPS payroll file — left in the folder'});continue}
@@ -36192,7 +36094,7 @@ body.r373-doclocked #employeeSimplePanel [data-r159-doc],body.r373-doclocked #em
 #r417Card .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#r417Card select{padding:8px;border:1px solid #c8b38f;border-radius:9px;font-size:13px;background:#fff}
 #r417Card label.c{display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:700}#r417Card .ok{color:#2f6b3a;font-weight:900;font-size:12px}
 </style>
-<script id="rcadsR417Script">
+<script type="text/plain" data-r624-off="NOTICE READING RULE" id="rcadsR417Script">
 /* R417 — HR → 📢 Notice Board / Memo: 📖 READING RULE (saved in the cloud, all phones follow it)
    • Open again after: ANYTIME / 1 day / 2 days / 3 days / 1 week (default).
    • ☐ Also when RCADS is closed (after TIME OUT / day off) — for ORIENTATION. */
@@ -36708,7 +36610,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   document.addEventListener('input',e=>{if(e.target.id!=='r426Emp')return;const f=X()&&X().findEmp(e.target.value);const w=document.getElementById('r426EmpWho');if(w)w.textContent=f?'✓ '+U(f.emp.name)+' • '+(f.emp.position||'')+' • '+f.branch.name:''});
 
   /* =================== 1b) PERSONAL MEMO: ✍ RECEIVE & OPEN (auto-sign) =================== */
-  function pmGate(){const box=document.getElementById('r328PmBody');const sign=document.getElementById('r328Sign');if(!box||!sign||box.querySelector('.r426-pmgate'))return;const x=X();const PM=x&&x.pm();if(!PM||!PM.cur||PM.cur.signed_at)return;
+  function pmGate(){if(window.__R624_OFF){return}const box=document.getElementById('r328PmBody');const sign=document.getElementById('r328Sign');if(!box||!sign||box.querySelector('.r426-pmgate'))return;const x=X();const PM=x&&x.pm();if(!PM||!PM.cur||PM.cur.signed_at)return;
     if(box.dataset.r426Open===String(PM.cur.id))return;
     const has=!!idSigOf(PM.code);const g=document.createElement('div');g.className='r426-pmgate';
     g.innerHTML='<div class="r426-gbox"><h3>📝 '+esc(PM.cur.title||'MEMO FROM HR')+'</h3><p>By tapping the button, you confirm that you <b>RECEIVED</b> this memo. '+(has?'The signature on your Rustica ID, the date and the time are placed on the memo and the signed copy goes to your 201 FILES.':'You have no signature on your Rustica ID yet — you will sign with your finger at the bottom.')+'</p><button type="button" class="r426-gbtn" data-r426-recv>✍ RECEIVE &amp; OPEN MEMO</button><div class="r426-msg" id="r426PmMsg"></div></div>';
@@ -36723,7 +36625,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-r426-recv]')){recvPm();}});
   /* the app is locked until a new personal memo is received */
   function viewerCode(){for(const el of document.querySelectorAll('.r159-board')){const v=el._r159viewer;if(v&&v.code&&/^(EMPLOYEE|APPROVER|MANAGER)$/.test(v.role||'')&&el.offsetParent!==null)return U(v.code)}return ''}
-  function lockTick(){const x=X();let L=document.getElementById('r426Lock');const pmOpen=document.getElementById('r328Pm')&&getComputedStyle(document.getElementById('r328Pm')).display!=='none';
+  function lockTick(){if(window.__R624_OFF){const L0=document.getElementById('r426Lock');if(L0)L0.remove();return}const x=X();let L=document.getElementById('r426Lock');const pmOpen=document.getElementById('r328Pm')&&getComputedStyle(document.getElementById('r328Pm')).display!=='none';
     const code=viewerCode();const n=x&&code?(x.PMC[code]||0):0;
     if(!n||isHr()||pmOpen||document.getElementById('r160Gate')){if(L)L.remove();return}
     if(!L){L=document.createElement('div');L.id='r426Lock';L.innerHTML='<div class="r426-gbox"><h3>📝 YOU HAVE A NEW MEMO FROM HR</h3><p>Please receive and read it first. RCADS continues after you receive it.</p><button type="button" class="r426-gbtn" data-r426-lockopen>✍ RECEIVE &amp; OPEN</button></div>';document.body.appendChild(L)}
@@ -36737,7 +36639,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   let OPENED=null;
   document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const o=t.closest('[data-r328-open],[data-r328-go]');if(!o)return;const id=o.getAttribute('data-r328-open')||o.getAttribute('data-r328-go');if(!id)return;if(gateMc(id)){e.preventDefault();e.stopImmediatePropagation()}},true);
   document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-r328-sel]');if(!s||!s.value)return;if(gateMc(s.value)){e.stopImmediatePropagation()}},true);
-  function gateMc(id){const x=X();if(!x)return false;const cur=x.cur();if(!cur||cur.kind!=='MC'||!empV(cur.v))return false;const doc=(x.lib('MC')||[]).find(d=>d.id===id);if(!doc||doc.legacy)return false;
+  function gateMc(id){if(window.__R624_OFF)return false;const x=X();if(!x)return false;const cur=x.cur();if(!cur||cur.kind!=='MC'||!empV(cur.v))return false;const doc=(x.lib('MC')||[]).find(d=>d.id===id);if(!doc||doc.legacy)return false;
     const code=U(cur.v.code);if(acks(code)[id]){OPENED={code,id};return false}
     const has=idSigOf(code);let g=document.getElementById('r426Gate');if(g)g.remove();g=document.createElement('div');g.id='r426Gate';
     g.innerHTML='<div class="r426-gbox"><h3>📄 '+esc((doc.doc_no?doc.doc_no+' — ':'')+(doc.title||'MEMO CIRCULAR'))+'</h3><p>By tapping the button, you confirm that you <b>RECEIVED</b> this memo circular. Your name'+(has?', the signature on your Rustica ID,':'')+' the date and the time are recorded for HR.</p><button type="button" class="r426-gbtn" data-r426-mcok>✍ RECEIVE &amp; OPEN MEMO</button><button type="button" class="r426-gbtn light" data-r426-mcx>NOT NOW</button></div>';
@@ -36808,7 +36710,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
       msg.textContent=bad.length?'⚠ Not posted to: '+bad.join(', ')+' (check the internet, then post again).':'✓ Posted to '+(tb.length===branches().length?'ALL BRANCHES':tb.map(bName).join(', '))+' • '+audTxt(r)+'.';document.querySelectorAll('#r426RemPick input:checked').forEach(i=>i.checked=false);renderMine();return}
     const d=t.closest('[data-r426-remdel]');if(d){const id=d.getAttribute('data-r426-remdel');const my=J(MYK,[])||[];const r=my.find(z=>z.id===id);if(!r||!confirm('Remove this reminder from all its branches?'))return;
       const gone=Object.assign({},r,{deleted:true,removedAt:now().toISOString()});for(const b of r.branches){try{await pushTo(b,RK+id,gone)}catch(err){}}r.deleted=true;put(MYK,my);renderMine()}});
-  function remTick(){
+  function remTick(){if(window.__R624_OFF){return}
     document.querySelectorAll('.r159-board').forEach(el=>{const v=el._r159viewer;const h=remHtml(v);let box=el.querySelector(':scope > .r426-rem');
       if(!h){if(box)box.remove();return}if(!box){box=document.createElement('div');box.className='r426-rem';el.insertBefore(box,el.firstChild)}else if(el.firstChild!==box)el.insertBefore(box,el.firstChild);
       if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h}
@@ -36833,7 +36735,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     const pmo=document.getElementById('r328Pm');if(pmo&&getComputedStyle(pmo).display!=='none')return null;
     for(const el of document.querySelectorAll('.r159-board')){const v=el._r159viewer;if(empV(v))return {key:U(v.code),v,emp:true}}
     const s=window.rcadsTopManagementSession;const th=document.getElementById('topManagementHomeScreen');if(s&&th&&getComputedStyle(th).display!=='none')return {key:'OWNER_'+(s.ownerAccountKey||s.ownerLabel||''),v:null,emp:false};return null}
-  function popTick(){if(document.getElementById('r430Pop'))return;const pv=popViewer();if(!pv)return;
+  function popTick(){if(window.__R624_OFF){return}if(document.getElementById('r430Pop'))return;const pv=popViewer();if(!pv)return;
     const K='r430_pop_'+pv.key;const shown=J(K,{})||{};const items=[];
     remList().filter(r=>!pv.emp||viewerSees(r,pv.v)).forEach(r=>{if(!shown['R'+r.id])items.push({k:'R'+r.id,t:'📌 '+r.text,s:r.by})});
     if(pv.emp){const x=X();const a=acks(pv.key);((x&&x.lib('MC'))||[]).filter(d=>!d.legacy&&!a[d.id]).forEach(d=>{if(!shown['M'+d.id])items.push({k:'M'+d.id,t:'📄 '+((d.doc_no?d.doc_no+' — ':'')+(d.title||'Memo Circular')),s:'Memo Circular — open NOTICES → MEMO CIRCULARS and tap RECEIVE & OPEN'})})}
@@ -36874,7 +36776,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   function storeShell(){return '<h4>💾 HR LAPTOP STORAGE</h4><div class="r159-info">If an upload says <b>"device storage is full"</b>, check here and remove old unused attachments.</div><button type="button" class="r159-btn" id="r433Check">💾 CHECK STORAGE</button><div id="r433Out"></div>'}
   function drawStore(){const o=document.getElementById('r433Out');if(!o)return;try{o.innerHTML=storeHtml().replace('<h4>💾 HR LAPTOP STORAGE</h4>','')+attListHtml()}catch(err){o.innerHTML='<div class="r426-msg bad">⚠ '+esc(err&&err.message||err)+'</div>'}}
   document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#r433Check'))drawStore()});
-  setInterval(()=>{try{const sec=document.getElementById('r159HrSection');const grid=sec&&sec.querySelector('.r159-hr-grid');if(!grid)return;let c=document.getElementById('r432Store');
+  setInterval(()=>{try{if(window.__R624_OFF)return;const sec=document.getElementById('r159HrSection');const grid=sec&&sec.querySelector('.r159-hr-grid');if(!grid)return;let c=document.getElementById('r432Store');
     if(!c){c=document.createElement('div');c.id='r432Store';c.className='r159-hr-card r426-card';c.innerHTML=storeShell();const w=document.getElementById('r426Writer');if(w)w.insertAdjacentElement('afterend',c);else grid.insertBefore(c,grid.firstChild)}}catch(e){}},2000);
   /* R433: whenever RCADS says the storage is full, offer the clean-up right away */
   (function(){const oa=window.alert;window.alert=function(m){const r=oa.apply(this,arguments);try{if(/storage is full/i.test(String(m||''))){const n=orphans().length;if(n&&confirm('RCADS found '+n+' old attachment(s) that are no longer used.\n\nRemove them now to free space? (Current notices, memos and charts are not touched.)')){const x=cleanOrphans();oa.call(window,'✓ Removed '+x.n+' old attachment(s) — '+MB(x.b)+' freed. Please try the upload again.')}else if(!n){oa.call(window,'No unused old attachments found. Delete an old notice or memo that has an attachment, then try again.')}}}catch(e){}return r}})();
@@ -36955,7 +36857,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
 .r465-lock{text-align:center;padding:26px 12px;color:#3d2615}.r465-lock .i{font-size:44px}.r465-lock b{display:block;font-size:16px;margin:8px 0}
 @media print{body.r465-printing>*:not(#r465Print){display:none!important}#r465Print{display:block!important}}
 </style>
-<script id="rcadsR465Script">
+<script type="text/plain" data-r624-off="INCIDENT REPORT / NTE / DOCUMENTS" id="rcadsR465Script">
 /* R465 — Nov 12, 2026
    1) DOCUMENTS: Top Management, Managers and Approvers (Heads) open Memo Circulars, Code of Discipline,
       Organizational Chart and Core Values ANY DAY. Employees: on MONDAYS only, each document ONCE a week.
@@ -37332,7 +37234,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
 })();
 </script>
 
-<script id="rcadsR467Script">
+<script type="text/plain" data-r624-off="TEXT MEMOS" id="rcadsR467Script">
 /* R467 — Nov 12, 2026: TEXT MEMOS (low data)
    ✍ WRITE A MEMO (type or PASTE from Word / WPS / Notes) is saved in Supabase as TEXT (a few KB),
    not as page pictures (150–300 KB per page). Each phone draws the Legal page itself, so the
