@@ -369,7 +369,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R624 REMOVED: TRAINEES • SUSPENSION • PAYROLL PASSWORD & FILES • INCIDENT/NTE • MEMOS (FASTER HR) • R623 RED-FLAG DOTS REMOVED (FASTER HR) • R622 HR USAGE COUNTER (LOCAL ONLY) • R621 EMPLOYEE MY DTR = CURRENT CUTOFF (TODAY) • R620 FASTER GUARD SCAN • R619 QR ON 2ND TRY WHEN GPS IS ONLY WEAK • R618 FASTER DTR (SAME RESULTS) • R617 PHONE NOT LINKED → NO HR SCREEN (ASK HR FOR YOUR QR) • R616 EMPLOYEE APP: ID • SCHEDULE • DTR ONLY (OPEN ALL DUTY + 1 HOUR AFTER TIME OUT), MEMOS / NOTICES HR ONLY, FASTER OPENING, SHORT NEW UPDATE BUTTON • OWNERS: MONTHLY DTR + GUARDS • R615 SCHEDULE / ACS FORM FOLLOWS THE RCPS EMPLOYEE LIST (RCPS EMPCODE, NAME, DEPT) • R614 NEW EMPCODE OF REGULARIZED STAFF (LINTAG SRF-EMP47, PATENTE SRF-EMP46) • R613 ACS: NEW IN + NEW OUT COLUMNS (APPROVED EARLY / LATE OUT) • R612 HR ADD MISSING PUNCH SAVES EVEN IF THE CLOUD CHECK FAILS (LAVARIAS) • R611 OLD GUARD TABLE QR STOPS AT ONCE (CLOUD CHECK FIRST WHEN ONLINE) • R610 GUARD SEES TODAY’S PUNCHES UNDER THE OLD EMPCODE (ALYANA) • R609 REGULARIZED NEW EMPCODE FROM RCPS APPLIED BY ITSELF (KEITH ANG-EMP45) • R608 SAN RAFAEL ADMIN STAFF CAN SCAN STAFF WHO CANNOT TIME IN / OUT • R607 NO GUARD → GUARD TABLE QR, ELSE A FELLOW APPROVER • R606 SHORT ACS SCHEDULE STILL HAS UNDERTIME • R605 ACS 8-9 = 8AM–9PM • R604 UNDERTIME = 8 HRS − HOURS WORKED • R603 WHO WORKED ON A DAY (EXCEL) • R602 REGULARIZED = NEW CODE ONLY • R601 FIX VIEW DTR SUMMARY (call stack) • R600 SJ-EXTRAEMP03 RETIRED • R599 MELCHOR = SJ-EXTRAEMP10 ONLY • R598 ALL REGULARIZED LEAVE THE EXTRA SHEET • R597 FASTER DTR SUMMARY • R595 BRANCH NAME = DUTY</title>
+<title>Rustica RCADS App — R625 SLOW CLOUD ≠ OFFLINE • UPLOAD RETRY • CLOUD CHECK (tap badge) • R624</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -26177,8 +26177,8 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     try{
       if(!navigator.onLine||typeof window.rcadsCloudPullMerge!=='function')throw new Error('Offline');
       if(selfOn()&&PULL_AT&&Date.now()-PULL_AT<90000){r287Off=false;return true}   /* R583: self scan — the cloud was checked seconds ago (while scanning) */
-      await Promise.race([window.rcadsCloudPullMerge(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),8000))]);r287Off=false;return true;
-    }catch(e){r287Off=true;return true}
+      await Promise.race([window.rcadsCloudPullMerge(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),15000))]);r287Off=false;return true;
+    }catch(e){r287Off=true;try{window.__r625OffWhy=navigator.onLine?'slow':'off'}catch(_){}return true}
   }
   let breakWriteBusy=false;
   async function refreshBeforeBreak(resultId){
@@ -26338,7 +26338,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
   /* ---------------- GUARD: scan the employee PASS ---------------- */
   function guardLabel(){if(selfOn())return SELF.label;try{const a556=window.rcadsR556&&window.rcadsR556.label();if(a556)return a556}catch(e){}if(window.__r335HrMode)return window.rcadsR335Label;try{return getLoggedGuardLabel()||''}catch(e){return ''}}
   function guardTokens(){if(window.__r335HrMode&&window.rcadsR335Tokens)return window.rcadsR335Tokens();const t=[];try{t.push(rcadsGuardCurrentToken(new Date()));t.push(rcadsGuardCurrentToken(new Date(Date.now()-PASS_MS)))}catch(e){}return t.filter(Boolean)}
-  function resultBox(id,html,cls){if(selfOn()&&id==='r181GuardRes'){selfBox(html,cls);return}if(window.__r335HrMode&&id==='r181GuardRes'&&document.getElementById('r335Res'))id='r335Res';if(Math.abs(window.__r301skew||0)>120000&&(id==='r181GuardRes'||id==='r181BreakRes'))html='<span class="r301-clock">⚠ This phone\'s clock is wrong by '+Math.abs(Math.round((window.__r301skew||0)/60000))+' min. RCADS used the correct internet time. HR can see this.</span>'+html;if(r287Off&&(id==='r181GuardRes'||id==='r181BreakRes'))html='<span class="r287off">📴 OFFLINE MODE — records are saved on this phone and will sync automatically when internet returns. Do not clear browser data.</span>'+html;const b=document.getElementById(id);if(b){b.className='r181-result '+(cls||'');b.innerHTML=html;b.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  function resultBox(id,html,cls){if(selfOn()&&id==='r181GuardRes'){selfBox(html,cls);return}if(window.__r335HrMode&&id==='r181GuardRes'&&document.getElementById('r335Res'))id='r335Res';if(Math.abs(window.__r301skew||0)>120000&&(id==='r181GuardRes'||id==='r181BreakRes'))html='<span class="r301-clock">⚠ This phone\'s clock is wrong by '+Math.abs(Math.round((window.__r301skew||0)/60000))+' min. RCADS used the correct internet time. HR can see this.</span>'+html;if(r287Off&&(id==='r181GuardRes'||id==='r181BreakRes'))html='<span class="r287off">'+(window.__r625OffWhy==='slow'?'⏳ SLOW CONNECTION TO THE CLOUD — the record is SAVED on this phone and uploads by itself. Do not scan again. Do not clear browser data.':'📴 OFFLINE MODE — records are saved on this phone and will sync automatically when internet returns. Do not clear browser data.')+'</span>'+html;const b=document.getElementById(id);if(b){b.className='r181-result '+(cls||'');b.innerHTML=html;b.scrollIntoView({block:'nearest',behavior:'smooth'})}}
   async function guardHandle(raw){
     GO_SCAN_AT=goNow();
     if(/^RCADSGPASS:/.test(String(raw||''))&&window.rcadsR331){return window.rcadsR331.onDutyScan(String(raw))}
@@ -31639,7 +31639,7 @@ window.rcadsR272Branch=async function(file){try{const wb=XLSX.read(new Uint8Arra
   function count(){return Object.keys(getP()).length}
   function badge(){try{let b=document.getElementById('r287Badge');if(!b){if(!document.body)return;b=document.createElement('div');b.id='r287Badge';document.body.appendChild(b)}
     const n=count();if(n&&!navigator.onLine){b.textContent='📴 OFFLINE • '+n+' attendance record(s) waiting to sync';b.style.display='block'}
-    else if(n){b.textContent='⏳ Syncing '+n+' attendance record(s)…';b.style.display='block'}else b.style.display='none'}catch(e){}}
+    else if(n){b.textContent='⏳ Uploading '+n+' saved record(s)… (tap)';b.style.display='block'}else b.style.display='none'}catch(e){}}
   let busy=false;
   async function sync(){
     if(busy)return false;const p=getP();const keys=Object.keys(p);badge();
@@ -31648,7 +31648,7 @@ window.rcadsR272Branch=async function(file){try{const wb=XLSX.read(new Uint8Arra
     busy=true;
     try{
       /* 1) pull and merge record by record — offline records and other phones' records are both kept */
-      if(typeof window.rcadsCloudPullMerge==='function')await window.rcadsCloudPullMerge();
+      if(typeof window.rcadsCloudPullMerge==='function'){try{await window.rcadsCloudPullMerge()}catch(e1){await new Promise(r=>setTimeout(r,4000));window.__r588Force=true;try{await window.rcadsCloudPullMerge()}finally{window.__r588Force=false}}}   /* R625: one retry */
       /* 2) push every attendance file written on this phone */
       for(const k of keys){
         const v=localStorage.getItem(k);if(v==null){continue}
@@ -38783,6 +38783,36 @@ html.r617-nolink #r617NoLink{display:flex!important;position:fixed;inset:0;z-ind
     const b=document.createElement('button');b.type='button';b.id='r622UsageBtn';b.textContent='📊 HR USAGE (R622)';b.style.cssText='display:block;margin:18px auto 24px;border:1px solid #c9a77a;border-radius:10px;padding:8px 14px;background:#fff8ee;color:#5b3519;font:800 12px Arial;cursor:pointer';b.onclick=sheet;main.appendChild(b)}catch(e){}}
   function tick(){wrapGo();ensureBtn()}
   setInterval(tick,3000);document.addEventListener('DOMContentLoaded',tick);setTimeout(tick,500);
+})();
+</script>
+<!-- RCADS PATCH: R625 SLOW CLOUD = NOT OFFLINE + CLOUD CHECK (tap the badge) -->
+<style id="rcadsR625Css">#r287Badge{cursor:pointer}#r625Diag{position:fixed;inset:0;z-index:2147483600;background:rgba(40,22,10,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#r625Diag .in{background:#fffaf2;color:#3d2615;border-radius:16px;max-width:400px;width:100%;padding:16px;font:600 13px system-ui,sans-serif;line-height:1.5}
+#r625Diag b.h{display:block;font-size:16px;color:#5b3519;margin-bottom:6px}#r625Diag button{width:100%;margin-top:8px;padding:12px;border:0;border-radius:11px;font-weight:900;font-size:14px;background:#5b3519;color:#fff}#r625Diag button.x{background:#eee;color:#5b3519}</style>
+<script id="rcadsR625Script">
+/* R625 (Dec 21, 2026) — Cabanatuan phones showed OFFLINE MODE even with internet.
+   • A slow cloud now says "SLOW CONNECTION" (not OFFLINE) and waits 15 s instead of 8 s.
+   • The upload of saved records retries the cloud check once before waiting for the next round.
+   • Tap the "Uploading N saved record(s)" badge → CLOUD CHECK: last result, time taken, error, and UPLOAD NOW.
+   Nothing is deleted. Merge rules, DTR, scans and approvals are unchanged. */
+(function(){'use strict';
+  const LOG={};window.rcadsR625Log=LOG;
+  function wrap(){const o=window.rcadsCloudRpc;if(typeof o!=='function'||o.__r625)return;
+    const f=async function(name){const t=Date.now();const g=/list_kv/.test(name)?'pull':(/upsert_kv/.test(name)?'push':'');
+      try{const r=await o.apply(this,arguments);if(g)LOG[g]={ok:true,at:Date.now(),ms:Date.now()-t};return r}
+      catch(e){if(g)LOG[g]={ok:false,at:Date.now(),ms:Date.now()-t,err:String(e&&e.message||e).slice(0,160)};throw e}};
+    Object.keys(o).forEach(k=>{try{f[k]=o[k]}catch(e){}});f.__r625=true;window.rcadsCloudRpc=f}
+  wrap();setInterval(wrap,2000);
+  const tm=t=>t?new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
+  const line=(lbl,x)=>'<div>'+lbl+': '+(!x?'not yet tried':(x.ok?'✅ OK':'❌ FAILED')+' at '+tm(x.at)+' • '+(x.ms/1000).toFixed(1)+' s'+(x.err?'<br><small>'+String(x.err).replace(/[<>&]/g,'')+'</small>':''))+'</div>';
+  function show(msg){let d=document.getElementById('r625Diag');if(!d){d=document.createElement('div');d.id='r625Diag';document.body.appendChild(d)}
+    let n=0;try{n=Object.keys(window.rcadsR287Pending()||{}).length}catch(e){}
+    let ver='';try{ver=(String(document.title).match(/R\d+/)||[''])[0]}catch(e){}
+    d.innerHTML='<div class="in"><b class="h">☁ CLOUD CHECK</b><div>'+ver+' • Internet: '+(navigator.onLine?'✅ ON':'❌ OFF')+'</div><div>Saved on this phone, waiting to upload: <b>'+n+'</b></div>'+line('Download from cloud',LOG.pull)+line('Upload to cloud',LOG.push)+(msg?'<div style="margin-top:6px;font-weight:900">'+msg+'</div>':'')+'<div style="margin-top:6px;font-size:11px;color:#7a6250">Records stay safe on this phone. Do not clear browser data. Screenshot this for HR if it keeps failing.</div><button type="button" data-r625-now>⬆ UPLOAD NOW</button><button type="button" class="x" data-r625-x>CLOSE</button></div>'}
+  document.addEventListener('click',async e=>{const t=e.target;if(!t||!t.closest)return;
+    if(t.closest('#r287Badge')){e.preventDefault();e.stopPropagation();show('');return}
+    if(t.closest('[data-r625-x]')){const d=document.getElementById('r625Diag');if(d)d.remove();return}
+    if(t.closest('[data-r625-now]')){show('Uploading… please wait');let ok=false;try{ok=await window.rcadsR287Sync()}catch(_){}show(ok?'✅ Done.':'⏳ Not yet — will retry by itself every 30 seconds.')}},true);
 })();
 </script>
 </body></html>
