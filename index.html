@@ -369,7 +369,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R629 SCHEDULE/ACS HEADER STAYS ON TOP WHEN SCROLLING • R628 EACH WEEK UPLOADED / NOT UPLOADED • R625 CLOUD CHECK</title>
+<title>Rustica RCADS App — R631 DTR SUMMARY LOG: REVIEW ONLY IN ALL BRANCHES (HR edits) • R630 HIDDEN HR LOG IN / NOT YOUR ACCOUNT • R629 • R625 CLOUD CHECK</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -35416,7 +35416,7 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
   }
   /* R578 — BRANCHES NO LONGER ON PILOT (fully live): the Head 1 / Manager / Schedule Maker can only REVIEW the DTR SUMMARY LOG.
      Only HR edits it. A concern → ⬇ DOWNLOAD the Excel, correct it there, send it to HR. Add a branch code here to lock it too. */
-  const DLOCK=['CABANATUAN','SAN_RAFAEL'];
+  const DLOCK=['CABANATUAN','SAN_RAFAEL','ANGELES','SAN_JUAN','SAN_FERNANDO'];   /* R631 (Dec 23, 2026, Jovi): REVIEW ONLY in ALL 5 branches — only HR edits the DTR Summary Log */
   const dLockB=b=>DLOCK.indexOf(String(b||'').trim().toUpperCase())>=0;
   /* R587: a SCHEDULE MAKER (e.g. the Inventory Clerk) may REVIEW the DTR Summary Log in every branch, but never edit it.
      A DTR Summary Log maker (R518, e.g. Ms. Rosa Mercado) and the Head 1 follow the branch rule above. */
@@ -38831,5 +38831,80 @@ html.r617-nolink #r617NoLink{display:flex!important;position:fixed;inset:0;z-ind
   sc.querySelectorAll('*').forEach(el=>{if(el.offsetParent===null)return;const cs=getComputedStyle(el);if(cs.position!=='sticky'||box.contains(el))return;const r=el.getBoundingClientRect();if(r.top-top<80&&r.height<160)off=Math.max(off,r.bottom-top)});
   const v=Math.max(0,Math.round(off))+'px';if(box.style.getPropertyValue('--r629top')!==v)box.style.setProperty('--r629top',v)}catch(e){}}
  setInterval(fit,1500);window.addEventListener('resize',fit)})();
+</script>
+<!-- RCADS PATCH: R630 HIDDEN "HR / MANAGER LOG IN" ON NOT-LINKED PHONES + WRONG HR PIN LOG -->
+<style id="rcadsR630Css">
+html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrdev) #r160NotMe,html:not(.r630-hrbtn):not(.r630-hrdev) #r206NotMe,html:not(.r630-hrbtn):not(.r630-hrdev) #r220NotMe{display:none!important}
+#r617NoLink .t,.r160-brand{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#r630Sheet{position:fixed;inset:0;z-index:2147483600;background:rgba(40,22,10,.6);display:flex;align-items:center;justify-content:center;padding:14px}
+#r630Sheet .in{background:#fffaf2;color:#3d2615;border-radius:16px;max-width:760px;width:100%;max-height:86vh;overflow:auto;padding:16px;font:600 12.5px system-ui,sans-serif}
+#r630Sheet h3{margin:0 0 4px;color:#5b3519;font-size:16px}#r630Sheet table{width:100%;border-collapse:collapse;margin-top:8px}
+#r630Sheet th,#r630Sheet td{border:1px solid #eadbc6;padding:5px 6px;text-align:left;vertical-align:top}#r630Sheet th{background:#f6ead8}
+#r630Sheet button{margin-top:10px;padding:11px 16px;border:0;border-radius:11px;font-weight:900;background:#5b3519;color:#fff}
+#r630Btn{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:2px solid #a1281f;background:#fff4f2;color:#a1281f;font-weight:900;font-size:13px}
+</style>
+<script id="rcadsR630Script">
+/* R630 (Dec 22, 2026, Jovi)
+   1) On a phone that is NOT linked, the "HR / MANAGER LOG IN" button is HIDDEN.
+      To show it (HR or a Manager setting up a new phone): PRESS AND HOLD the words "RUSTICA • RCADS" for 2 seconds
+      (or tap them 5 times). Everything else on that screen is the same.
+   2) Every WRONG HR PIN is written down: when, which phone (model), which EMPCODE was typed on that phone,
+      which personal RCADS the phone is linked to. Saved on the phone and sent to the cloud (key rcads_r630_hrlogin_fail_<device>).
+      HR sees the list: HR screen → "🔐 WRONG HR PIN ATTEMPTS" (bottom of the HR menu).
+   3) "Not your account?" under the personal / guard / top-management screen is HIDDEN on phones (staff pressed it by mistake
+      and landed on the HR log-in). Same trick to show it: press and hold "RUSTICA • RCADS" 2 s, or tap it 5 times (hides again after 1 minute).
+   The HR PIN itself, the server check (only an enrolled HR device opens HR) and the 15-minute lock are unchanged. */
+(function(){'use strict';
+  const H=document.documentElement;const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  /* ---- 1) hidden button ---- */
+  let taps=[],holdT=0;
+  let hideT=0;function reveal(){H.classList.add('r630-hrbtn');clearTimeout(hideT);hideT=setTimeout(()=>H.classList.remove('r630-hrbtn'),60000)}
+  const SEL='#r617NoLink .t, .r160-brand';
+  setInterval(()=>{try{const hd=String(ls('r182_device_role')||'').toUpperCase()==='HR'||ls('rustica_r167_hrdevice_pin_flag')==='1';H.classList.toggle('r630-hrdev',hd)}catch(e){}},1500);
+  document.addEventListener('pointerdown',e=>{const t=e.target&&e.target.closest&&e.target.closest(SEL);if(!t)return;clearTimeout(holdT);holdT=setTimeout(reveal,2000)},true);
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,()=>clearTimeout(holdT),true));
+  document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest(SEL);if(!t)return;const now=Date.now();taps=taps.filter(x=>now-x<4000);taps.push(now);if(taps.length>=5){taps=[];reveal()}},true);
+  /* ---- 2) wrong HR PIN log ---- */
+  const CODE=/^[A-Z]{2,4}-(?:EXTRA)?EMP\d+$/i;
+  document.addEventListener('input',e=>{try{const v=String(e.target&&e.target.value||'').trim();if(CODE.test(v))localStorage.setItem('r630_last_emp',v.toUpperCase())}catch(_){}},true);
+  function devId(){try{if(typeof rcadsCloudDeviceId==='function'){const d=rcadsCloudDeviceId();if(d)return String(d)}}catch(e){}
+    let d=ls('r630_dev');if(!d){d='D'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('r630_dev',d)}catch(e){}}return d}
+  function model(){const u=String(navigator.userAgent||'');let m=(u.match(/Android[^;]*;\s*([^;)]+?)(?:\s+Build|\))/)||[])[1]||'';
+    if(!m&&/iPhone/.test(u))m='iPhone';if(!m&&/iPad/.test(u))m='iPad';if(!m)m=/Windows/.test(u)?'Windows PC':(/Mac/.test(u)?'Mac':'device');
+    const b=/SamsungBrowser/.test(u)?'Samsung Internet':/EdgA?\//.test(u)?'Edge':/FBAN|FBAV|FB_IAB|Messenger/.test(u)?'Facebook/Messenger in-app':/Viber/.test(u)?'Viber in-app':/CriOS|Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'browser';
+    return m.trim()+' • '+b}
+  function linkedAs(){const v=ls('rustica_r160_mypin_device')||'';try{const o=JSON.parse(v);return o&&(o.c||o.code||o.employeeCode||o.emp)||''}catch(e){return v.slice(0,30)}}
+  function log(why){try{const id=devId();const key='rcads_r630_hrlogin_fail_'+id;let L=[];try{L=JSON.parse(ls(key)||'[]')}catch(e){}if(!Array.isArray(L))L=[];
+    L.push({at:new Date().toISOString(),dev:id,phone:model(),emp:ls('r630_last_emp')||'',linked:linkedAs(),role:ls('r182_device_role')||'',why:String(why||'').slice(0,90)});L=L.slice(-30);
+    const v=JSON.stringify(L);localStorage.setItem(key,v);
+    try{if(typeof rcadsCloudReady==='function'&&rcadsCloudReady()&&typeof rcadsCloudPushKey==='function')rcadsCloudPushKey(key,v).catch(()=>{})}catch(e){}}catch(e){}}
+  window.rcadsR630Log=log;
+  setInterval(()=>{try{const key='rcads_r630_hrlogin_fail_'+devId();const v=ls(key);if(!v||ls('r630_sent')===v)return;
+    if(typeof rcadsCloudReady==='function'&&rcadsCloudReady()&&typeof rcadsCloudPushKey==='function')rcadsCloudPushKey(key,v).then(ok=>{if(ok)try{localStorage.setItem('r630_sent',v)}catch(e){}}).catch(()=>{})}catch(e){}},60000);
+  /* the list goes UP from every phone, but comes DOWN only to the HR device */
+  (function(){const o=window.rcadsCloudShouldSyncKey;if(typeof o!=='function'||o.__r630)return;const w=function(k){if(!o.apply(this,arguments))return false;
+    if(String(k||'').indexOf('rcads_r630_hrlogin_fail_')===0){let ap=false;try{ap=rcadsCloudApplyingRemote}catch(e){}if(ap)return String(ls('r182_device_role')||'').toUpperCase()==='HR'||ls('rustica_r167_hrdevice_pin_flag')==='1'}return true};
+    w.__r630=1;window.rcadsCloudShouldSyncKey=w;try{rcadsCloudShouldSyncKey=w}catch(e){}})();
+  function wrap(){const o=window.rcadsConfirmHrPin;if(typeof o!=='function'||o.__r630)return;
+    const w=async function(){const p=String((document.getElementById('rcadsHrPinInput')||{}).value||'').trim();let r;try{r=await o.apply(this,arguments)}catch(e){if(p)log('error: '+(e&&e.message||e));throw e}
+      try{const st=String((document.getElementById('rcadsHrPinStatus')||{}).textContent||'');const m=document.getElementById('simpleHrAdminModal');const open=m&&getComputedStyle(m).display!=='none'&&!document.getElementById('rcadsHrPinInput')?.offsetParent;
+        if(p&&(r===false||/wrong|incorrect|too many|lock/i.test(st))&&!/internet|connect/i.test(st))log(st||'wrong HR PIN')}catch(e){}
+      return r};w.__r630=1;window.rcadsConfirmHrPin=w;try{rcadsConfirmHrPin=w}catch(e){}}
+  wrap();setInterval(wrap,2000);
+  /* ---- HR view ---- */
+  const isHR=()=>String(ls('r182_device_role')||'').toUpperCase()==='HR';
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function all(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('rcads_r630_hrlogin_fail_')===0){try{(JSON.parse(localStorage.getItem(k))||[]).forEach(x=>out.push(x))}catch(e){}}}}catch(e){}
+    return out.sort((a,b)=>String(b.at).localeCompare(String(a.at)))}
+  function show(){const L=all();let d=document.getElementById('r630Sheet');if(d)d.remove();d=document.createElement('div');d.id='r630Sheet';
+    const fmt=t=>{try{return new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return t}};
+    d.innerHTML='<div class="in"><h3>🔐 WRONG HR PIN ATTEMPTS</h3><div style="font-size:11.5px;color:#7a6250">Newest first. Only an enrolled HR device can open HR, and the server locks the HR PIN for 15 minutes after many wrong tries. Phones send this list to the cloud when they are online; press ↓ GET THE DATA FROM THE CLOUD to see the newest.</div>'
+      +(L.length?'<table><thead><tr><th>When</th><th>Phone</th><th>EMPCODE typed on that phone</th><th>Linked to</th><th>Result</th></tr></thead><tbody>'+L.slice(0,200).map(x=>'<tr><td>'+esc(fmt(x.at))+'</td><td>'+esc(x.phone)+'<br><small>'+esc(x.dev)+'</small></td><td><b>'+esc(x.emp||'—')+'</b></td><td>'+esc(x.linked||(x.role==='HR'?'HR device':'not linked'))+'</td><td>'+esc(x.why)+'</td></tr>').join('')+'</tbody></table>':'<p style="margin-top:10px;font-size:13px">✅ No wrong HR PIN recorded.</p>')
+      +'<button type="button" data-r630-x>CLOSE</button></div>';
+    d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-r630-x]'))d.remove()});document.body.appendChild(d)}
+  setInterval(()=>{try{if(!isHR())return;const main=document.querySelector('#simpleHrAdminModal .rcads-hr-main');if(!main||document.getElementById('r630Btn'))return;
+    const b=document.createElement('button');b.type='button';b.id='r630Btn';b.onclick=show;const n=all().length;b.textContent='🔐 WRONG HR PIN ATTEMPTS'+(n?' ('+n+')':'');
+    const u=document.getElementById('r622UsageBtn');if(u&&u.parentNode)u.parentNode.insertBefore(b,u.nextSibling);else main.appendChild(b)}catch(e){}},2000);
+})();
 </script>
 </body></html>
