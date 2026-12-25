@@ -369,7 +369,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R631 DTR SUMMARY LOG: REVIEW ONLY IN ALL BRANCHES (HR edits) • R630 HIDDEN HR LOG IN / NOT YOUR ACCOUNT • R629 • R625 CLOUD CHECK</title>
+<title>Rustica RCADS App — R632 "SET UP MY RCADS HERE" ON NOT-LINKED PHONES (iPhone app) • R631 DTR LOG REVIEW ONLY ALL BRANCHES • R630 • R625 CLOUD CHECK</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -38905,6 +38905,23 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
   setInterval(()=>{try{if(!isHR())return;const main=document.querySelector('#simpleHrAdminModal .rcads-hr-main');if(!main||document.getElementById('r630Btn'))return;
     const b=document.createElement('button');b.type='button';b.id='r630Btn';b.onclick=show;const n=all().length;b.textContent='🔐 WRONG HR PIN ATTEMPTS'+(n?' ('+n+')':'');
     const u=document.getElementById('r622UsageBtn');if(u&&u.parentNode)u.parentNode.insertBefore(b,u.nextSibling);else main.appendChild(b)}catch(e){}},2000);
+})();
+</script>
+<!-- RCADS PATCH: R632 "SET UP MY RCADS HERE" ON THE NOT-LINKED SCREEN (iPhone installed app) -->
+<style id="rcadsR632Css">#r632Setup{display:block;width:100%;margin:12px 0 6px;padding:14px;border:0;border-radius:14px;background:#2f6b3a;color:#fff;font-weight:900;font-size:15px;line-height:1.3}#r632Setup small{display:block;font-weight:700;font-size:11.5px;opacity:.9;margin-top:3px}
+#r298Card.r632-hi{box-shadow:0 0 0 4px #f2c94c}</style>
+<script id="rcadsR632Script">
+/* R632 (Dec 25, 2026, Jovi): on an iPhone the INSTALLED RCADS (Home Screen icon) keeps its own storage, apart from Safari,
+   so a link made in Safari is not in the icon (Ms. Princess Hipolito SJ-EMP45 always saw "NOT LINKED YET").
+   The not-linked screen now has a big green button "SET UP MY RCADS HERE" → it opens 👤 MY PERSONAL RCADS (R298) inside this app:
+   type the EMPCODE → NEXT → own PIN, or 📷 SCAN MY QR FROM HR HERE. HR / MANAGER LOG IN and "Not your account?" stay hidden (R630). */
+(function(){'use strict';
+  function go(){try{sessionStorage.setItem('r617_show_login','1')}catch(e){}document.documentElement.classList.remove('r617-nolink');
+    let n=0;const t=setInterval(()=>{n++;const c=document.getElementById('r298Card');if(c){clearInterval(t);try{c.scrollIntoView({block:'center'})}catch(e){}c.classList.add('r632-hi');setTimeout(()=>c.classList.remove('r632-hi'),6000);const i=document.getElementById('r298Code');if(i)try{i.focus()}catch(e){}}else if(n>40)clearInterval(t)},150)}
+  setInterval(()=>{try{const p=document.getElementById('r617NoLink');if(!p||document.getElementById('r632Setup'))return;const c=p.querySelector('.c')||p;const b=document.createElement('button');b.type='button';b.id='r632Setup';
+    b.innerHTML='👤 SET UP MY RCADS HERE<small>type your EMPCODE + your PIN, or scan your QR from HR — do it inside this app</small>';b.onclick=go;
+    const L=c.querySelector('#r617Login');if(L&&L.parentNode)L.parentNode.insertBefore(b,L);else c.appendChild(b)}catch(e){}},700);
+  window.rcadsR632Setup=go;
 })();
 </script>
 </body></html>
