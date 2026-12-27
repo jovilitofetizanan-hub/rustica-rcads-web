@@ -369,7 +369,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R632 "SET UP MY RCADS HERE" ON NOT-LINKED PHONES (iPhone app) • R631 DTR LOG REVIEW ONLY ALL BRANCHES • R630 • R625 CLOUD CHECK</title>
+<title>Rustica RCADS App — R634 HEAD 1 EDITS THE ACS IN RCADS (SEARCH NAME / EMPCODE) • R633 GUARD 2ND SCAN • FIND THE EMPLOYEE • ACS UNDERTIME APPROVED</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -26000,7 +26000,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
   function storeClosedTime(){return Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',hour:'2-digit',hourCycle:'h23'}).format(nowStampLocal().date))>=21}
   async function appendRecord(c,name,rec){
     if(!window.rcadsSyncClock||!(await window.rcadsSyncClock())){alert('NOT RECORDED: Philippine server time could not be verified. Connect and scan again.');return false}
-    const verified=nowStampLocal();rec=Object.assign({},rec,{date:verified.date.toISOString(),time:verified.time,timeSource:'official-server',timeZone:'Asia/Manila'});
+    const verified=nowStampLocal();rec=Object.assign({},rec,{date:verified.date.toISOString(),time:verified.time,timeSource:(window.__r633fallback?'phone time corrected (R633 — server time not reachable)':'official-server'),timeZone:'Asia/Manila'});
     if(rec.attendanceAction){
       const expected={TIME_IN:['IN','Start'],BREAK_IN:['IN','Return'],ERRAND_IN:['IN','Return'],ROVING_IN:['IN',rec.kind==='Return'?'Return':'Start'],BREAK_OUT:['OUT','Break'],ERRAND_OUT:['OUT','Break'],ROVING_OUT:['OUT','Break'],TIME_OUT:['OUT','End Shift']}[rec.attendanceAction];
       if(!expected||rec.type!==expected[0]||rec.kind!==expected[1]||!!rec.errand!==(rec.attendanceAction==='ERRAND_OUT'||rec.attendanceAction==='ROVING_OUT')||!!rec.errandReturn!==(rec.attendanceAction==='ERRAND_IN'||(rec.attendanceAction==='ROVING_IN'&&rec.kind==='Return'))||!canGuardAction(rec.attendanceAction,shiftState(c))){alert('NOT RECORDED: action/status changed. Scan again and choose the actual action.');return false}
@@ -26044,12 +26044,12 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
   }
   let scanStop=null;
   async function openScanner(title,onText){
-    closeScanner();
+    closeScanner();try{window.__r633cam={guard:onText===guardHandle,at:0,read:false,open:Date.now()}}catch(e){}
     const o=document.createElement('div');o.id='r181Scan';o.innerHTML='<div class="r181-sbox"><div class="r181-sh"><b>'+esc(title)+'</b><button type="button" id="r181ScanClose">✕</button></div><video id="r181Video" playsinline muted></video><div class="r181-frame"></div><div class="r181-smsg" id="r181ScanMsg">Opening the camera…</div><label class="r424-photo">📸 CANNOT SCAN? TAKE A PHOTO OF THE QR<input type="file" accept="image/*" capture="environment" id="r424Photo" hidden></label></div>';
     document.documentElement.appendChild(o);o.querySelector('#r181ScanClose').onclick=closeScanner;
     /* R424: phones whose browser has no built-in QR reader — a sharp PHOTO of the QR is read instead of the live video */
     o.querySelector('#r424Photo').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;msg('Reading the photo…');
-      try{const fn=await loadJsQR();const txt=await r424ReadPhoto(f,fn);if(txt&&!stopped){closeScanner();onText(txt);return}msg('No QR found in the photo. Take it again: the WHOLE QR, close and sharp, no glare.')}catch(e){msg(e.message||'Could not read the photo.')}ev.target.value=''};
+      try{const fn=await loadJsQR();const txt=await r424ReadPhoto(f,fn);if(txt&&!stopped){try{if(window.__r633cam)window.__r633cam.read=true}catch(e){}closeScanner();onText(txt);return}msg('No QR found in the photo. Take it again: the WHOLE QR, close and sharp, no glare.')}catch(e){msg(e.message||'Could not read the photo.')}ev.target.value=''};
     let stream=null,timer=null,stopped=false,misses=0,det=null,jq=null,fallbackError='',detFails=0,frameN=0;
     const stop=()=>{stopped=true;clearTimeout(timer);try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}};
     scanStop=stop;
@@ -26058,7 +26058,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     try{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}catch(e1){if(e1&&e1.name==='NotAllowedError')throw e1;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}   /* R424: higher resolution */
       try{const tr=stream.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.focusMode&&cap.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(_){}}catch(e){msg(e&&e.name==='NotAllowedError'?'Camera not allowed. Allow it in the browser settings.':'Cannot open the camera. Close other camera apps and reopen the scanner.');return}
     if(stopped){stop();return}
-    const v=o.querySelector('#r181Video');v.srcObject=stream;try{await v.play()}catch(e){msg('Camera preview could not start. Close and reopen the scanner.');return}
+    const v=o.querySelector('#r181Video');v.srcObject=stream;try{await v.play()}catch(e){msg('Camera preview could not start. Close and reopen the scanner.');return}try{if(window.__r633cam)window.__r633cam.at=Date.now()}catch(e){}
     if(stopped)return;
     if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['qr_code']})}catch(e){}}
     const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
@@ -26079,7 +26079,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
               else{const sc=Math.min(1,640/Math.max(w,h)),cw=Math.round(w*sc),ch=Math.round(h*sc);if(cv2.width!==cw||cv2.height!==ch){cv2.width=cw;cv2.height=ch}g2.drawImage(v,0,0,cw,ch);C=cv2;G=g2}   /* R558: whole frame max 800 */
               const d=G.getImageData(0,0,C.width,C.height);const r=jq(d.data,C.width,C.height,{inversionAttempts:frameN%4===0?'attemptBoth':'dontInvert'});if(r)txt=String(r.data||'')}}catch(e){msg('QR image could not be read. Hold the QR steady or reopen the scanner.')}}
         }
-        if(txt.trim()&&!stopped){closeScanner();onText(txt.trim());return}
+        if(txt.trim()&&!stopped){try{if(window.__r633cam)window.__r633cam.read=true}catch(e){}closeScanner();onText(txt.trim());return}
       }
       if(!stopped)timer=setTimeout(tick,document.hidden?1500:(jq&&!det)?450:250);   /* R558: backup reader rests a little between frames */
     };tick();
@@ -26145,7 +26145,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     if(r.status!=='ACTIVE')return {ok:false,msg:p.c+': access is '+r.status+'.'};
     let good=false;try{good=(await hmac(r.pinHash,canon(p)))===p.s}catch(e){}
     if(!good)return {ok:false,msg:'FAKE or altered QR (RED FLAG). Do not record.'};
-    if(p.t==='GO'){const at=(GO_SCAN_AT&&Date.now()-GO_SCAN_AT<120000)?GO_SCAN_AT:goNow();const ag=at-Number(p.ts);if(!(ag<=GO_OK&&ag>-GO_SKEW))return {ok:false,msg:'⏱ The employee QR is '+(ag<0?'ahead by '+Math.round(-ag/1000)+' s':Math.round(ag/1000)+' s old')+' (limit 10 s). Ask the employee to show the NEW QR, then scan again.'+(Math.abs(ag)>60000?' If this repeats: set BOTH phones to Automatic date & time, and turn ON internet on the employee phone.':'')};if(goUsed(p))return {ok:false,msg:'⛔ This QR was already scanned. Ask the employee to show the NEW QR (it changes every second).'}}
+    if(p.t==='GO'){const at=(GO_SCAN_AT&&Date.now()-GO_SCAN_AT<120000)?GO_SCAN_AT:goNow();const ag=at-Number(p.ts);if(!(ag<=GO_OK&&ag>-GO_SKEW)&&!(window.rcadsR633&&window.rcadsR633.second(p.c)&&ag<=120000&&ag>-120000))return {ok:false,msg:'⏱ The employee QR is '+(ag<0?'ahead by '+Math.round(-ag/1000)+' s':Math.round(ag/1000)+' s old')+' (limit 10 s). Ask the employee to show the NEW QR, then scan again.'+(Math.abs(ag)>60000?' If this repeats: set BOTH phones to Automatic date & time, and turn ON internet on the employee phone.':'')};if(goUsed(p)&&!(window.rcadsR633&&window.rcadsR633.second(p.c)&&!window.rcadsR633.savedRecently(p.c)))return {ok:false,msg:'⛔ This QR was already scanned. Ask the employee to show the NEW QR (it changes every second).'}}
     if(p.t==='PASS'&&p.geo!=='OK')return {ok:false,msg:'⛔ NOT AT THE BRANCH — GPS: '+(p.geo==='OUT'?'OUTSIDE the branch':'location OFF / not checked')+'. Do not record. The employee must turn ON Location, stand in front of you, and scan your QR again.'};
     const age=Date.now()-Number(p.ts);if(!(age<=MAX_AGE&&age>-60000))return {ok:false,msg:'The QR has expired (2 minutes only). Ask the employee to refresh it.'};
     if(isSep(p.c))return {ok:false,msg:p.c+' is already SEPARATED. Attendance not allowed.'};try{const tg=window.rcadsR193&&window.rcadsR193.gate(p.c);if(tg)return {ok:false,msg:tg}}catch(e){}
@@ -26338,9 +26338,9 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
   /* ---------------- GUARD: scan the employee PASS ---------------- */
   function guardLabel(){if(selfOn())return SELF.label;try{const a556=window.rcadsR556&&window.rcadsR556.label();if(a556)return a556}catch(e){}if(window.__r335HrMode)return window.rcadsR335Label;try{return getLoggedGuardLabel()||''}catch(e){return ''}}
   function guardTokens(){if(window.__r335HrMode&&window.rcadsR335Tokens)return window.rcadsR335Tokens();const t=[];try{t.push(rcadsGuardCurrentToken(new Date()));t.push(rcadsGuardCurrentToken(new Date(Date.now()-PASS_MS)))}catch(e){}return t.filter(Boolean)}
-  function resultBox(id,html,cls){if(selfOn()&&id==='r181GuardRes'){selfBox(html,cls);return}if(window.__r335HrMode&&id==='r181GuardRes'&&document.getElementById('r335Res'))id='r335Res';if(Math.abs(window.__r301skew||0)>120000&&(id==='r181GuardRes'||id==='r181BreakRes'))html='<span class="r301-clock">⚠ This phone\'s clock is wrong by '+Math.abs(Math.round((window.__r301skew||0)/60000))+' min. RCADS used the correct internet time. HR can see this.</span>'+html;if(r287Off&&(id==='r181GuardRes'||id==='r181BreakRes'))html='<span class="r287off">'+(window.__r625OffWhy==='slow'?'⏳ SLOW CONNECTION TO THE CLOUD — the record is SAVED on this phone and uploads by itself. Do not scan again. Do not clear browser data.':'📴 OFFLINE MODE — records are saved on this phone and will sync automatically when internet returns. Do not clear browser data.')+'</span>'+html;const b=document.getElementById(id);if(b){b.className='r181-result '+(cls||'');b.innerHTML=html;b.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  function resultBox(id,html,cls){try{if(id==='r181GuardRes'&&window.rcadsR633)window.rcadsR633.onResult(html,cls)}catch(e){}if(selfOn()&&id==='r181GuardRes'){selfBox(html,cls);return}if(window.__r335HrMode&&id==='r181GuardRes'&&document.getElementById('r335Res'))id='r335Res';if(Math.abs(window.__r301skew||0)>120000&&(id==='r181GuardRes'||id==='r181BreakRes'))html='<span class="r301-clock">⚠ This phone\'s clock is wrong by '+Math.abs(Math.round((window.__r301skew||0)/60000))+' min. RCADS used the correct internet time. HR can see this.</span>'+html;if(r287Off&&(id==='r181GuardRes'||id==='r181BreakRes'))html='<span class="r287off">'+(window.__r625OffWhy==='slow'?'⏳ SLOW CONNECTION TO THE CLOUD — the record is SAVED on this phone and uploads by itself. Do not scan again. Do not clear browser data.':'📴 OFFLINE MODE — records are saved on this phone and will sync automatically when internet returns. Do not clear browser data.')+'</span>'+html;const b=document.getElementById(id);if(b){b.className='r181-result '+(cls||'');b.innerHTML=html;b.scrollIntoView({block:'nearest',behavior:'smooth'})}}
   async function guardHandle(raw){
-    GO_SCAN_AT=goNow();
+    GO_SCAN_AT=goNow();try{window.__r633cur=window.rcadsR633?window.rcadsR633.codeOf(raw):'';window.rcadsR633&&window.rcadsR633.scanStart(window.__r633cur)}catch(e){}
     if(/^RCADSGPASS:/.test(String(raw||''))&&window.rcadsR331){return window.rcadsR331.onDutyScan(String(raw))}
     pendingOut=null;
     if(!(await refreshAttendanceStatus('r181GuardRes')))return;
@@ -26374,7 +26374,8 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
       if(!pos&&pendingOut&&pendingOut.emp)pos=pendingOut.emp.position||'';
       if(!pos)try{const l=JSON.parse(localStorage.getItem('rcads_r175_201staff_v1')||'[]')||[];const r=l.find(x=>U(x.code)===c);pos=r&&(r.position||r.role)||''}catch(x){}
       return true /* R458: every employee may be sent to another branch (roving / assigned duty) */}catch(e){return true}}
-  function canGuardAction(action,st){
+  function canGuardAction(action,st){return true}   /* R633: every log is always open — the Guard chooses. HR sees a tag when the status did not match. */
+  function canGuardAction0(action,st){
     if(st.unverified)return false;
     if(action==='TIME_IN')return st.state==='NONE';
     if(action==='BREAK_IN')return st.state==='BREAK'&&!st.last.errand;
@@ -26398,7 +26399,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     if(guardChoiceBusy||!pendingOut)return;
     resultBox('r181GuardRes',pendingOut.head+'<form id="r397BreakForm"><h3>BREAK OUT</h3><label>Reason<select name="reason" required><option value="">Choose reason</option>'+guardBreakReasons.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></label><label>Details (required for Other)<input name="note" maxlength="500"></label><button type="submit" class="r181-btn">CONFIRM BREAK OUT</button><button type="button" class="r181-btn ghost" data-r395-back>BACK — NOT RECORDED</button><p role="status"></p></form>','');
   }
-  function choiceFresh(p,base){return pendingOut&&pendingOut.p===p&&guardLabel()===base.authorizedBy&&(p.t!=='PASS'||guardTokens().includes(p.g))&&Date.now()-Number(p.ts)<=MAX_AGE;}
+  function choiceFresh(p,base){return pendingOut&&pendingOut.p===p&&guardLabel()===base.authorizedBy&&(p.t!=='PASS'||guardTokens().includes(p.g))&&(p.t==='MANUAL'||Date.now()-Number(p.ts)<=MAX_AGE);}
   function showErrandForm(){
     if(guardChoiceBusy)return;
     if(!pendingOut){resultBox('r181GuardRes','<b>SCAN AGAIN</b><span>No active employee scan. Nothing recorded.</span>','warn');return;}
@@ -26441,7 +26442,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
       if(action==='ROVING_IN'){let here='';try{here=rusticaGetCurrentBranchCode()}catch(e){}
         if(st.state==='BREAK'){rovingKind='Return';Object.assign(extra,{errandReturn:true,rovingArrive:true,errandMinutes:Math.max(0,Math.round((nowStampLocal().date-Date.parse(st.last.date))/60000)),reason:'Roving in at '+String(here).replace(/_/g,' ')+' (travel counted as working hours)'})}
         else{rovingKind='Start';Object.assign(extra,{rovingArriveClaim:true,reason:'Roving in at '+String(here).replace(/_/g,' ')+' — arrived from another branch'})}}
-      if(action==='ERRAND_IN')Object.assign(extra,{errandReturn:true,errandMinutes:Math.max(0,Math.round((nowStampLocal().date-Date.parse(st.last.date))/60000))});
+      if(action==='ERRAND_IN')Object.assign(extra,{errandReturn:true,errandMinutes:(st.last&&st.last.date)?Math.max(0,Math.round((nowStampLocal().date-Date.parse(st.last.date))/60000)):0});
       if(action==='TIME_OUT'){
         if(storeClosedTime()){
           Object.assign(extra,{reason:'TIME OUT / CLOSING',reasonApproved:'N/A',automaticClosingTimeOut:true,requiresHrReview:st.state==='BREAK'});
@@ -26455,11 +26456,11 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
         Object.assign(extra,{reason:details.reason+(note?' — '+note:''),reasonApproved:details.verbal&&by?'YES':'N/A',approvedBy:by,approvalMethod:details.verbal&&by?'VERBAL — recorded by Guard':'',requiresHrReview:early||st.state==='BREAK',approvedEarlyLeave:early&&workedInfo(p.c).worked<NEED});
         }
       }
-      if(!['BREAK_OUT','ERRAND_OUT','ROVING_OUT','TIME_OUT'].includes(action)&&!(Date.now()-(window.__r478ok||0)<8000)&&!confirm(actionLabel(action)+' — '+name+' ('+p.c+')\n\nRecord this exact action in the employee DTR?'))return false;
+      if(p.t==='MANUAL'){if(!(await window.rcadsR633.countdown(actionLabel(action),name,p.c)))return false}else if(!['BREAK_OUT','ERRAND_OUT','ROVING_OUT','TIME_OUT'].includes(action)&&!(Date.now()-(window.__r478ok||0)<8000)&&!confirm(actionLabel(action)+' — '+name+' ('+p.c+')\n\nRecord this exact action in the employee DTR?'))return false;
       if(!(await refreshBeforeBreak('r181GuardRes'))||!choiceFresh(p,base)||!canGuardAction(action,shiftState(p.c))){resultBox('r181GuardRes','<b>NOT RECORDED</b><span>Status/session changed. Scan again.</span>','bad');return false;}
       const stamp=nowStampLocal();const mapping={TIME_IN:['IN','Start'],BREAK_IN:['IN','Return'],ERRAND_IN:['IN','Return'],BREAK_OUT:['OUT','Break'],ERRAND_OUT:['OUT','Break'],ROVING_OUT:['OUT','Break'],ROVING_IN:['IN',rovingKind||'Start'],TIME_OUT:['OUT','End Shift']};
-      const [type,kind]=mapping[action];const rec=Object.assign({},base,extra,{type,kind,date:stamp.date.toISOString(),time:stamp.time,actionSelectedAt:stamp.date.toISOString()});
-      if(!(await appendRecord(p.c,name,rec)))return false;
+      const [type,kind]=mapping[action];try{if(p.t!=='MANUAL'&&window.rcadsR633&&window.rcadsR633.wasSecond(p.c))extra.handshake=(base.handshake||'')+' • 2ND SCAN (R633)'}catch(e){}try{const s0=shiftState(p.c);if(!canGuardAction0(action,s0)){extra.r633StatusDidNotMatch=s0.unverified?'status not verified':s0.state;extra.requiresHrReview=true}}catch(e){}const rec=Object.assign({},base,extra,{type,kind,date:stamp.date.toISOString(),time:stamp.time,actionSelectedAt:stamp.date.toISOString()});
+      if(!(await appendRecord(p.c,name,rec))){try{window.rcadsR633&&window.rcadsR633.onResult('save failed','bad')}catch(e){}return false;}
       if(extra.approvedEarlyLeave)flagUtApproved(p.c,extra.reason,extra.approvedBy||base.authorizedBy);
       resultBox('r181GuardRes','<b class="big ok">'+esc(actionLabel(action))+' • '+esc(name)+' • '+esc(stamp.time)+'</b><span>Saved to '+esc(actionLabel(action))+' in the DTR.</span>','ok');pendingOut=null;return true;
     }finally{guardChoiceBusy=false;}
@@ -26480,6 +26481,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
   document.addEventListener('submit',e=>{if(e.target.id!=='r397BreakForm')return;e.preventDefault();if(guardChoiceBusy)return;const form=e.target,details={reason:form.elements.reason.value,note:form.elements.note.value},status=form.querySelector('[role="status"]'),button=form.querySelector('[type="submit"]');status.textContent='Checking attendance and saving…';button.disabled=true;void commitGuardAction('BREAK_OUT',details).catch(guardActionError).finally(()=>{button.disabled=false;if(status.isConnected)status.textContent='Not recorded. Check the selected reason or scan again.'})});
 
   let pendingOut=null;
+  window.rcadsR633Inner={setPending:o=>{pendingOut=o},getPending:()=>pendingOut,menu:(h,c)=>guardActionMenu(h,shiftState(c)),resultBox,shiftState,guardLabel,curBranch,isSep,person,findEmp,bName,rustId,closeScanner:()=>closeScanner(),codeOf:raw=>{try{return /^RCADSPASS:/.test(String(raw||''))?U(JSON.parse(unb64u(String(raw).slice(10))).c):''}catch(e){return ''}}};
   /* ===== R217: 8-HOUR RULE • UNDERTIME only by Head 1 (with reason) • LEFT WITHOUT PERMISSION flag ===== */
   const NEED=480;
   function workedInfo(c){const st=shiftState(c);const recs=st.recs||[];let w=0,brk=0,inAt=null,brkAt=null;
@@ -29368,21 +29370,21 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
   function acsLongBreakMinutes(code,dk){const br=branchOfCode(code)||(typeof rusticaGetCurrentBranchCode==='function'?rusticaGetCurrentBranchCode():'');
     const L=lib().filter(x=>x&&String(x.branch||'').toUpperCase()===U(br)&&isAcs(x)).sort((a,c)=>String(c.savedAt||'').localeCompare(String(a.savedAt||'')));
     for(const x of L)for(const w of (x.weeklyBlocks||[])){const col=(w.dateCols||[]).find(c=>c.date===dk);if(!col)continue;const cc=acsCols(w,col);if(!cc)continue;
-      const row=(w.matrix||[]).slice(w.dataStartRow,w.dataEndRow).find(r=>U(r[w.empIdx])===U(code));if(!row)continue;const v=lbMinutes(row[cc.lb]);if(v!=null)return v}
+      const row=(w.matrix||[]).slice(w.dataStartRow,w.dataEndRow).find(r=>U(r[w.empIdx])===U(code));if(!row)continue;const v=lbMinutes(row[cc.lb]);if(v!=null)return v;if(x.r634&&x.r634.cells&&x.r634.cells[U(code)+'|'+dk])return null}
     return null}
-  function otHours(v){if(v===null||v===undefined||v==='')return 0;if(typeof v==='number')return v<1&&v>0?v*24:v;const t=String(v).trim();let m=t.match(/^(\d{1,2}):(\d{2})$/);if(m)return +m[1]+(+m[2])/60;m=t.match(/^(\d+(?:\.\d+)?)/);return m?+m[1]:0}
+  function otHours(v){if(v===null||v===undefined||v==='')return 0;if(typeof v==='number')return v>0&&v<0.25?v*24:v; /* R633: 0.5 in the ACS = HALF AN HOUR (it was read as 12:00 = 12 hours); only a real Excel time (below 6:00) is read as time */const t=String(v).trim();let m=t.match(/^(\d{1,2}):(\d{2})$/);if(m)return +m[1]+(+m[2])/60;m=t.match(/^(\d+(?:\.\d+)?)/);return m?+m[1]:0}
   function acsOtMinutes(code,dk){const br=branchOfCode(code)||(typeof rusticaGetCurrentBranchCode==='function'?rusticaGetCurrentBranchCode():'');
     const L=lib().filter(x=>x&&String(x.branch||'').toUpperCase()===U(br)&&isAcs(x)).sort((a,c)=>String(c.savedAt||'').localeCompare(String(a.savedAt||'')));
     for(const x of L)for(const w of (x.weeklyBlocks||[])){const col=(w.dateCols||[]).find(c=>c.date===dk);if(!col)continue;const lay=acsCols(w,col);let oi=lay&&lay.ot>=0?lay.ot:-1;
       if(oi<0){const sub=acsSub(w)||(w.matrix[w.headerRow+1]||[]).map(v=>U(v));if(!/O\.?\s*T/.test(sub[col.idx+2]||''))continue;oi=col.idx+2}   /* R405: "Aprvd .O.T." of the RCPS form • R613: found by its label */
-      const row=(w.matrix||[]).slice(w.dataStartRow,w.dataEndRow).find(r=>U(r[w.empIdx])===U(code));if(!row)continue;const h=Math.floor(otHours(row[oi]));if(h>0)return h*60}
+      const row=(w.matrix||[]).slice(w.dataStartRow,w.dataEndRow).find(r=>U(r[w.empIdx])===U(code));if(!row)continue;const m=Math.floor(otHours(row[oi])*2+1e-9)*30;if(m>0)return m;if(x.r634&&x.r634.cells&&x.r634.cells[U(code)+'|'+dk])return 0} /* R633: ACS O.T. 0.5 = 30 min, 1.5 = 1 h 30 min (was whole hours only) */
     return 0}
   const origOt=window.getApprovedOtMinutesForDate;
   if(typeof origOt==='function')window.getApprovedOtMinutesForDate=function(emp,dk,excess){let base=0;try{base=origOt.apply(this,arguments)||0}catch(e){}
     try{if(typeof isManagementEmployee==='function'&&isManagementEmployee(emp))return 0;const a=acsOtMinutes(U(emp&&emp.code),dk);if(a>0)return Math.max(base,Math.min(Math.max(0,excess||0),a))}catch(e){}return base};
   /* ---------- status per branch / department ---------- */
   function status(b,dept){
-    const L=lib().filter(x=>x&&x.branch===b);const t=today(),mon=monday(t),nextMon=addD(mon,7);
+    const L=lib().filter(x=>x&&x.branch===b&&!x.r634);const t=today(),mon=monday(t),nextMon=addD(mon,7);
     const origFor=m=>L.filter(x=>cat(x)===dept&&entryDates(x).some(d=>d>=m&&d<=addD(m,6))).sort((a,c)=>String(c.savedAt).localeCompare(String(a.savedAt)))[0]||null;
     const acs=L.filter(x=>cat(x)===dept+' ACS').sort((a,c)=>String(c.savedAt).localeCompare(String(a.savedAt)))[0]||null;
     let cutTo='';try{const c=getSavedHrCutoffPeriod();cutTo=c&&c.to||''}catch(e){}
@@ -29566,7 +29568,7 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
   function acsMin(code,dk){try{return window.rcadsR215&&window.rcadsR215.acsOtMinutes?window.rcadsR215.acsOtMinutes(code,dk):0}catch(e){return 0}}
   function hasInToday(code){let recs=[];try{recs=getEmployeeAttendanceRecordsForDtr({code})||[]}catch(e){}const t=today();return recs.some(r=>{let k='';try{k=dtrDateKey(r.date)}catch(e){}return k===t&&r.type==='IN'})}
   function sameDay(r){const d=new Date(r.at);return !isNaN(d)&&(d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()))===r.date}
-  function hoursFloor(m){return Math.floor(Math.max(0,m)/60)*60}
+  function hoursFloor(m){return Math.floor(Math.max(0,m)/30)*30} /* R633 (HR, Dec 27, 2026): OT in 30-minute steps — 0.5 / 1.5 in the ACS = 30 min / 1 h 30 min (was whole hours only) */
 
   /* ---- DTR: approved OT in whole hours, lower of app / ACS / actual ---- */
   const prev=window.getApprovedOtMinutesForDate;
@@ -32644,7 +32646,7 @@ body.r330-locked #employeeSimplePanel .r162-nav [data-r162-go]:not([data-r162-go
     const R=recs(code).filter(r=>{const d=new Date(r.date);if(isNaN(d))return false;const k=dk(d);return (!from||k>=from)&&(!to||k<=to)}).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
     const days={};R.forEach(r=>{const k=dk(new Date(r.date));(days[k]=days[k]||[]).push(r)});
     const label=r=>r.type==='IN'?(r.kind==='Return'?(r.rovingArrive?'🚗 ROVING IN • '+String(r.branch||'').replace(/_/g,' '):r.errandReturn?'🛵 BACK FROM ERRAND':'☕ BREAK IN'):'🟢 TIME IN'):(r.kind==='Break'?(r.roving?'🚗 ROVING / ASSIGNED DUTY TO → '+String(r.rovingTo||'').replace(/_/g,' '):r.errand?'🛵 ERRAND OUT':'☕ BREAK OUT'):'🔴 TIME OUT');
-    const flags=r=>[r.handshake?'✓ '+r.handshake:'',r.geo==='OK'?'GPS ✓':(r.geo?'⚠ GPS '+r.geo:''),r.offline?'📴 saved offline':'',r.clockCorrected?'⏰ phone clock corrected':'',String(r.phone||'').indexOf('BORROWED')===0?'👥 borrowed phone':'',r.dutyBranch&&x&&r.dutyBranch!==x.branch?'⚠ at '+r.dutyBranch:'',r.reason&&r.reason!=='—'?r.reason:''].filter(Boolean).join(' • ');
+    const flags=r=>[r.handshake?'✓ '+r.handshake:'',r.geo==='OK'?'GPS ✓':(r.geo?'⚠ GPS '+r.geo:''),r.offline?'📴 saved offline':'',r.clockCorrected?'⏰ phone clock corrected':'',r.r633StatusDidNotMatch?'⚠ log did not match the status ('+r.r633StatusDidNotMatch+')':'',/R633/.test(r.timeSource||'')?'⏰ phone time (server time not reachable)':'',String(r.phone||'').indexOf('BORROWED')===0?'👥 borrowed phone':'',r.dutyBranch&&x&&r.dutyBranch!==x.branch?'⚠ at '+r.dutyBranch:'',r.reason&&r.reason!=='—'?r.reason:''].filter(Boolean).join(' • ');
     const body='<button type="button" class="r334-back" data-r334-back>← ALL EMPLOYEES</button><div class="r334-emp" data-r334-code="'+esc(code)+'"><b>'+esc(e.name)+'</b> • '+esc(code)+'</div>'
       +(Object.keys(days).length?Object.keys(days).sort().map(k=>{const d=new Date(k+'T00:00:00');return '<div class="r334-day" data-r334-dk="'+esc(k)+'"><div class="r334-dh">'+esc(d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))+'</div>'+days[k].map(r=>'<div class="r334-p"><span class="t">'+esc(r.time||new Date(r.date).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))+'</span><span class="k">'+label(r)+'</span><span class="b">by '+esc(r.authorizedBy||r.approvedBy||'—')+'</span><small>'+esc(flags(r))+'</small></div>').join('')+'</div>'}).join(''):'<div class="r334-empty">No TIME IN / OUT in this cutoff on this device. Press ↻ / GET THE DATA (cloud) if it was recorded on another phone.</div>');
     const m=document.querySelector('#r334M .r334-body');if(m){
@@ -33465,7 +33467,7 @@ body.r345-guard #guardHomeScreen{padding-bottom:84px}
             H.forEach((h,j)=>{const col=j>=cR?j+1:j;if((/^LATE\b/.test(h)||/^UNDERTIME\b/.test(h))&&(r[col]===''||r[col]==null||U(r[col])==='FOR REVIEW'))r[col]=0});
             const notes=[];if(A.review.length)notes.push('FOR REVIEW — '+A.review.map(x=>dLabel(x.k)+': '+x.reason).join('; '));if(A.short.length)notes.push('SHORT DAY (under 5 hrs): '+A.short.map(x=>dLabel(x.k)+' '+hm(x.w)).join(', '));
             if(A.ob.length)notes.push('APPROVED LATE (company errand, no memo): '+A.ob.map(x=>dLabel(x.k)).join(', '));
-            if(notes.length){const o=String(r[cR+1]||'');r[cR+1]=o?o+' • '+notes.join(' • '):notes.join(' • ')}
+            try{const t=window.rcadsR633&&window.rcadsR633.utRemark&&window.rcadsR633.utRemark(code,c.from,c.to);if(t)notes.push(t)}catch(_){} if(notes.length){const o=String(r[cR+1]||'');r[cR+1]=o?o+' • '+notes.join(' • '):notes.join(' • ')}
             return r}
           if(r.length>cR)r.splice(cR,0,'');return r});
         const nw=XLSX.utils.aoa_to_sheet(out);
@@ -37463,7 +37465,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   function close(){const c=document.getElementById('r478C');if(c)c.remove()}
   addEventListener('click',e=>{
     const b=e.target&&e.target.closest?e.target.closest('[data-r391-action]'):null;if(!b||b.disabled)return;
-    const a=b.getAttribute('data-r391-action');if(!ASK.test(a))return;
+    const a=b.getAttribute('data-r391-action');if(!ASK.test(a))return;try{if(window.rcadsR633&&window.rcadsR633.isManual())return}catch(_){}
     if(b.dataset.r478ok==='1'){delete b.dataset.r478ok;return}          /* confirmed → let RCADS record it */
     e.preventDefault();e.stopImmediatePropagation();
     const box=b.closest('.r181-result')||document;const who=box.querySelector('.r181-who b'),sub=box.querySelector('.r181-who span');
@@ -37713,7 +37715,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   let IDX=null,SIG='';
   function index(){let raw='';try{raw=localStorage.getItem('rcads_persistent_schedule_library_v1')||''}catch(e){}const sig=raw.length+'|'+raw.slice(-60);if(IDX&&sig===SIG)return IDX;
     SIG=sig;IDX=new Map();let lib=[];try{lib=rcadsGetScheduleLibrary()||[]}catch(e){}
-    lib.forEach(x=>{const name=U(x.category)+' '+U(x.fileName);if(!/ACS|CHANGE OF SCHEDULE/.test(name))return;const b=U(x.branch);const d=/KITCHEN/.test(name)?'KITCHEN':/DINING/.test(name)?'DINING':'';
+    lib.forEach(x=>{const name=U(x.category)+' '+U(x.fileName);if(!/ACS|CHANGE OF SCHEDULE/.test(name))return;if(x.r634){Object.keys(x.r634.cells||{}).forEach(k=>{const p=k.split('|');IDX.set(U(x.branch)+'|@'+p[0]+'|'+p[1],true)});return}const b=U(x.branch);const d=/KITCHEN/.test(name)?'KITCHEN':/DINING/.test(name)?'DINING':'';
       (x.weeklyBlocks||[]).forEach(w=>(w.dateCols||[]).forEach(c=>{if(!c||!c.date)return;[b+'|'+d+'|'+c.date,b+'||'+c.date].forEach(k=>IDX.set(k,true))}));
       (x.rowData||[]).forEach(r=>{let dk='';try{dk=excelDateToISO(r.DATE)}catch(e){}if(dk){IDX.set(b+'|'+d+'|'+dk,true);IDX.set(b+'||'+dk,true)}})});
     return IDX}
@@ -37722,7 +37724,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
   function dueEnd(dk){const [y,m,d]=dk.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d));const sat=new Date(dt);sat.setUTCDate(d+((7-dt.getUTCDay())%7));   /* R562: Sunday of the Mon–Sun week */
     let cut;if(d<=10)cut=new Date(Date.UTC(y,m-1,10));else if(d<=25)cut=new Date(Date.UTC(y,m-1,25));else cut=new Date(Date.UTC(y,m,10));
     const due=sat<cut?sat:cut;return due.getTime()+24*3600000-8*3600000}   /* end of that day, Asia/Manila */
-  function hasAcs(emp,dk){const ix=index();const b=brOf(emp),d=deptOf(emp);if(!b)return true;
+  function hasAcs(emp,dk){const ix=index();const b=brOf(emp),d=deptOf(emp);if(!b)return true;if(ix.has(b+'|@'+U(emp&&emp.code)+'|'+dk))return true;
     return d?(ix.has(b+'|'+d+'|'+dk)||ix.has(b+'||'+dk)&&!ix.has(b+'|KITCHEN|'+dk)&&!ix.has(b+'|DINING|'+dk)):ix.has(b+'||'+dk)}
   function acsReady(emp,dk){if(!emp||!dk)return true;if(hasAcs(emp,dk))return true;try{return Date.now()>=dueEnd(dk)}catch(e){return true}}
   function install(){const cur=window.rcadsR515Free;if(typeof cur!=='function'||cur._r550)return;
@@ -38922,6 +38924,373 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
     b.innerHTML='👤 SET UP MY RCADS HERE<small>type your EMPCODE + your PIN, or scan your QR from HR — do it inside this app</small>';b.onclick=go;
     const L=c.querySelector('#r617Login');if(L&&L.parentNode)L.parentNode.insertBefore(b,L);else c.appendChild(b)}catch(e){}},700);
   window.rcadsR632Setup=go;
+})();
+</script>
+<style id="rcadsR633Css">.r633-find{display:flex;flex-direction:column;gap:8px}
+.r633-t{font-size:18px;color:#3d2412}
+.r633-s{font-size:13px;color:#5b3a22}
+#r633Q{width:100%;box-sizing:border-box;padding:14px 12px;font-size:18px;border:2px solid #b98a4e;border-radius:12px;background:#fff}
+.r633-list{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.r633-pick{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border-radius:12px;border:1px solid #d8c3a3;background:#fffaf3;color:#3d2412;font-size:16px;cursor:pointer}
+.r633-pick small{font-size:12px;color:#7a6250;margin-top:2px}
+.r633-pick:active{background:#f3e3c8}
+.r633-none{padding:12px;color:#7a6250;font-size:14px}
+.r633-cd{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:6px 0}
+.r633-cdt{font-size:20px;color:#1d6b33}
+.r633-cdn{font-size:15px;color:#3d2412;font-weight:700}
+.r633-num{font-size:56px;font-weight:900;color:#5b2a12;line-height:1}
+.r633-cancel{width:100%;padding:16px;font-size:20px;font-weight:900;border-radius:14px;border:0;background:#a1281f;color:#fff;cursor:pointer;margin-top:6px}
+.r633-cx{padding:4px 0 8px;color:#a1281f;font-size:15px}
+</style>
+<script id="rcadsR633Script">
+/* R633 — GUARD (HR rule, Dec 27, 2026 — internal, never explained to staff)
+   1) 2ND SCAN ALWAYS RECORDS: the staff shows the green QR but the 1st scan does not record →
+      the 2nd scan of the SAME staff within 30 s is accepted even if the QR is up to 2 minutes old,
+      the phones' clocks differ, the QR was already read once, or the server time cannot be reached
+      (the last known internet time is used). A fake / altered QR, a separated or blocked staff and
+      a double record (already saved in the last 2 minutes) are still refused.
+   2) 2nd try also fails (or the camera cannot read the QR 2 times, 5 seconds each) → the
+      🔎 FIND THE EMPLOYEE list opens by itself. Tap the name / EMPCODE → choose the log →
+      3 seconds to ✗ CANCEL → the time of the tap is recorded (no typing of time).
+      HR sees "GUARD MANUAL" in EMPLOYEE DAILY PUNCHES. The staff sees a normal log.
+   3) ALL LOG BUTTONS ARE ALWAYS OPEN (normal scan and manual) — no grey buttons. When the log
+      does not match the status, HR sees a tag (r633StatusDidNotMatch).
+   Nothing else is changed. */
+(function(){
+  'use strict';
+  if(window.RCADS_PREVIEW)return;
+  const U=x=>String(x||'').trim().toUpperCase();
+  const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const WIN=30000,UNREAD_MS=5000,RELAX_MS=60000,MANUAL_RELAX_MS=300000;
+  const F={};            // EMPCODE -> {n, at}  failed tries
+  const SECOND={};       // EMPCODE -> time the 2nd try started
+  let UN={n:0,at:0};     // camera could not read any QR
+  const BR=['SAN_RAFAEL','CABANATUAN','ANGELES','SAN_JUAN','SAN_FERNANDO'];
+  const inner=()=>window.rcadsR633Inner||null;
+  const relaxOn=()=>Date.now()<(window.__r633relaxUntil||0);
+  function relax(ms){window.__r633relaxUntil=Math.max(window.__r633relaxUntil||0,Date.now()+ms)}
+
+  /* ---------- clock: the last known internet time is used on the 2nd try when the server cannot be reached ---------- */
+  const SKEW_KEY='rcads_r633_skew_v1';
+  let lastSkew=null;try{const v=JSON.parse(localStorage.getItem(SKEW_KEY)||'null');if(v&&isFinite(v.s))lastSkew=v.s}catch(e){}
+  const oTrue=window.rcadsTrueNow,oSync=window.rcadsSyncClock;
+  if(typeof oTrue==='function'&&typeof oSync==='function'&&!window.__r633clock){
+    window.__r633clock=true;
+    window.rcadsTrueNow=function(){const t=oTrue();if(t!=null){window.__r633fallback=false;return t}
+      if(relaxOn()){window.__r633fallback=true;return Date.now()-(lastSkew!=null?lastSkew:(window.__r301skew||0))}return null};
+    window.rcadsSyncClock=async function(){
+      let ok=false;
+      try{ok=relaxOn()?await Promise.race([Promise.resolve(oSync.apply(this,arguments)),new Promise(r=>setTimeout(()=>r(false),3000))]):await oSync.apply(this,arguments)}catch(e){ok=false}
+      if(ok){try{const t=oTrue();if(t!=null){lastSkew=Date.now()-t;localStorage.setItem(SKEW_KEY,JSON.stringify({s:lastSkew,at:Date.now()}))}}catch(e){}return true}
+      return relaxOn()?true:ok};
+  }
+
+  /* ---------- tries ---------- */
+  function second(code){code=U(code);const f=F[code];return !!(code&&f&&f.n>=1&&Date.now()-f.at<WIN)}
+  function wasSecond(code){code=U(code);return !!(SECOND[code]&&Date.now()-SECOND[code]<5*60000)}
+  function savedRecently(code){try{const s=JSON.parse(localStorage.getItem('rustica_srf_local_attendance_'+U(code))||'null');const r=(s&&s.records)||[];const now=Date.now();return r.some(x=>x&&x.date&&now-Date.parse(x.date)<120000&&now-Date.parse(x.date)>-60000)}catch(e){return false}}
+  function scanStart(code){code=U(code);if(code&&second(code)){SECOND[code]=Date.now();relax(RELAX_MS)}}
+  const BLOCK=/FAKE|SEPARATED|access is|YOUR OWN QR|Self scan is for|not an employee RCADS QR|INCOMPLETE SCAN|THEY DID NOT SCAN YOUR QR|Log in as a Guard|NOT AT THE BRANCH/i;
+  function onResult(html,cls){
+    const I=inner();const pend=I&&I.getPending&&I.getPending();
+    const text=String(html||'').replace(/<[^>]+>/g,' ');
+    if(cls==='ok'||/class="big ok"/.test(String(html||''))){
+      const c=U(window.__r633cur||(pend&&pend.p&&pend.p.c)||'');if(c){delete F[c];delete SECOND[c]}UN={n:0,at:0};window.__r633relaxUntil=0;return}
+    if(cls!=='bad')return;
+    if(pend&&pend.p&&pend.p.t==='MANUAL')return;      /* the manual entry itself never opens the list again */
+    if(BLOCK.test(text))return;
+    const code=U(window.__r633cur||(pend&&pend.p&&pend.p.c)||'');if(!code)return;
+    const f=F[code];
+    if(f&&Date.now()-f.at<WIN){f.n++;f.at=Date.now()}else F[code]={n:1,at:Date.now()};
+    if(F[code].n>=2)setTimeout(()=>openManual(code,text.replace(/\s+/g,' ').trim().slice(0,160)),60);
+  }
+
+  /* ---------- camera cannot read the QR (5 s per try) ---------- */
+  setInterval(()=>{try{
+    const cam=window.__r633cam;if(!cam||!cam.guard||!cam.at||cam.read)return;
+    const open=document.getElementById('r181Scan');if(!open)return;
+    const el=Date.now()-cam.at;
+    if(!cam.c1&&el>=UNREAD_MS){cam.c1=true;
+      if(UN.n>=1&&Date.now()-UN.at<WIN){cam.c2=true;UN={n:0,at:0};openManual('','QR could not be read by the camera (2 tries)');return}
+      UN={n:1,at:Date.now()};
+      const m=open.querySelector('#r181ScanMsg');if(m)m.textContent='Cannot read the QR yet — hold the QR steady, closer, no glare…'}
+    if(cam.c1&&!cam.c2&&el>=2*UNREAD_MS){cam.c2=true;UN={n:0,at:0};openManual('','QR could not be read by the camera (2 tries)')}
+  }catch(e){}},400);
+
+  /* ---------- 🔎 FIND THE EMPLOYEE ---------- */
+  let MQ='',MWHY='';
+  function staffAll(){
+    const I=inner();let here='';try{here=U(I.curBranch())}catch(e){}
+    const order=[here].concat(BR.filter(b=>b!==here)).filter(Boolean);const seen=new Set(),out=[];
+    order.forEach(b=>{let L=[];try{L=(typeof window.rusticaManagerLoadBranchEmployeeMaster==='function'&&window.rusticaManagerLoadBranchEmployeeMaster(b))||[]}catch(e){}
+      L.forEach(e=>{const c=U(e&&e.code);if(!c||seen.has(c))return;
+        try{if(I.isSep&&I.isSep(c))return}catch(_){}
+        try{const r=I.person&&I.person(c);if(r&&r.status&&r.status!=='ACTIVE')return}catch(_){}
+        seen.add(c);out.push({code:c,name:e.name||c,pos:e.position||'',branch:b,here:b===here})})});
+    return out}
+  function listHtml(){const q=U(MQ);const L=staffAll().filter(e=>!q||e.code.includes(q)||U(e.name).includes(q)).slice(0,40);
+    if(!L.length)return '<div class="r633-none">No employee found. Type the EMPCODE or part of the name.</div>';
+    return L.map(e=>'<button type="button" class="r633-pick" data-r633-pick="'+esc(e.code)+'"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.pos?' • '+esc(e.pos):'')+(e.here?'':' • '+esc(e.branch.replace(/_/g,' ')))+'</small></button>').join('')}
+  function openManual(code,why){
+    const I=inner();if(!I)return;let gl='';try{gl=I.guardLabel()}catch(e){}if(!gl)return;
+    try{I.closeScanner()}catch(e){}
+    relax(MANUAL_RELAX_MS);MQ=U(code||'');MWHY=why||'';
+    try{I.setPending(null)}catch(e){}
+    I.resultBox('r181GuardRes','<div class="r633-find"><b class="r633-t">🔎 FIND THE EMPLOYEE</b><span class="r633-s">The QR could not be scanned. Tap the employee’s name or EMPCODE, then choose the log.</span><input type="search" id="r633Q" placeholder="Type the EMPCODE or name" value="'+esc(MQ)+'" autocomplete="off"><div id="r633L" class="r633-list">'+listHtml()+'</div><button type="button" class="r181-btn ghost" data-r633-close>CLOSE — NOTHING RECORDED</button></div>','');
+    setTimeout(()=>{const box=document.getElementById('r181GuardRes');if(box)try{box.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}},80);
+  }
+  async function pick(code){
+    const I=inner();if(!I)return;let gl='';try{gl=I.guardLabel()}catch(e){}
+    if(!gl){alert('Log in as a Guard first.');return}
+    let geo={ok:true,post:true,at:new Date().toISOString()};
+    try{if(window.rcadsR556&&window.rcadsR556.label()===gl)geo=await window.rcadsR556.geo()}catch(e){}
+    if(!geo||geo.ok!==true){I.resultBox('r181GuardRes','<b>✗ NOT RECORDED</b><span>'+esc(geo&&geo.state||'Location is OFF or unavailable. Allow location and try again.')+'</span>','bad');return}
+    let f=null;try{f=I.findEmp(code)}catch(e){}
+    const emp=f&&f.emp?f.emp:{code,name:code};const name=emp.name||code;let br='';try{br=I.bName(f?f.branch:I.curBranch())}catch(e){}
+    let rid='';try{rid=I.rustId(code)||''}catch(e){}
+    const base={handshake:'GUARD MANUAL — QR could not be scanned (2 tries)',r633Manual:true,r633Why:MWHY,guardToken:'',guardGeo:geo.post?'POST':'OK',guardGeoCheckedAt:geo.at||new Date().toISOString(),phone:'NO SCAN',authorizedBy:gl,authorizedDepartment:'Security / Guard',dutyBranch:I.curBranch()};
+    try{if(window.rcadsR556&&window.rcadsR556.label()===gl)Object.assign(base,window.rcadsR556.base(),{handshake:base.handshake,r633Manual:true,r633Why:MWHY,phone:'NO SCAN'})}catch(e){}
+    const head='<div class="r181-who"><b>'+esc(name)+'</b><span>'+esc(code)+(rid?' • '+esc(rid):'')+(br?' • '+esc(br):'')+'</span></div>';
+    window.__r633cur=code;relax(MANUAL_RELAX_MS);
+    I.setPending({p:{c:code,t:'MANUAL',ts:Date.now(),g:''},name,base,emp,head});
+    I.resultBox('r181GuardRes',I.menu(head,code),'');
+  }
+  document.addEventListener('input',e=>{if(e.target&&e.target.id==='r633Q'){MQ=e.target.value;const l=document.getElementById('r633L');if(l)l.innerHTML=listHtml()}});
+  document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+    const p=t.closest('[data-r633-pick]');if(p){e.preventDefault();void pick(U(p.getAttribute('data-r633-pick')));return}
+    if(t.closest('[data-r633-close]')){const I=inner();try{I.setPending(null)}catch(_){}window.__r633relaxUntil=0;I&&I.resultBox('r181GuardRes','<b>CLOSED</b><span>Nothing recorded.</span>','warn');return}
+    if(t.closest('[data-r633-cancel]')&&CD){CD.cancel();return}
+  },true);
+
+  /* ---------- 3 seconds to CANCEL ---------- */
+  let CD=null;
+  function countdown(label,name,code){
+    const I=inner();
+    return new Promise(res=>{let n=3,done=false;
+      const paint=()=>I.resultBox('r181GuardRes','<div class="r633-cd"><b class="r633-cdt">'+esc(label)+'</b><span class="r633-cdn">'+esc(name)+' • '+esc(code)+'</span><div class="r633-num">'+n+'</div><span>Recording in '+n+' second'+(n===1?'':'s')+'…</span><button type="button" class="r633-cancel" data-r633-cancel>✗ CANCEL</button></div>','');
+      const fin=v=>{if(done)return;done=true;clearInterval(tm);CD=null;res(v)};
+      CD={cancel:()=>{fin(false);const pend=I.getPending&&I.getPending();setTimeout(()=>{I.resultBox('r181GuardRes','<div class="r633-cx"><b>✗ CANCELLED — NOTHING RECORDED</b></div>'+(pend?I.menu(pend.head,code):''),'warn')},30)}};
+      paint();const tm=setInterval(()=>{n--;if(n<=0){fin(true);return}paint()},1000);
+    })}
+
+  window.rcadsR633={isManual:()=>{try{const p=inner().getPending();return !!(p&&p.p&&p.p.t==='MANUAL')}catch(e){return false}},codeOf:raw=>{const I=inner();return I&&I.codeOf?I.codeOf(raw):''},scanStart,onResult,second,wasSecond,savedRecently,countdown,openManual,_state:()=>({F,SECOND,UN,relax:relaxOn()})};
+})();
+
+/* R633 — HR RULE (Dec 27, 2026): when the ACS puts a SHORTER duty than 8 working hours
+   (e.g. Original 9 AM – 9 PM → ACS 11 AM – 6 PM with 1 h break = 6 h work), the missing hours are
+   UNDERTIME — APPROVED (no memo) but still recorded/deducted. The ACS is always followed, not the
+   Original Schedule. Work hours of the ACS = ACS time in → time out minus the LONG BREAK written in the ACS
+   (blank = no break). Late / over-break / early out are still counted as before; the bigger one wins
+   (never counted twice). Management is not touched (its own short-day rule stays). */
+(function(){
+  'use strict';
+  if(window.RCADS_PREVIEW||window.__r633acsShort)return;window.__r633acsShort=true;
+  const U=c=>String(c||'').trim().toUpperCase();
+  const mins=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):null};
+  const hm=m=>{m=Math.max(0,Math.round(m||0));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+  const lbl=k=>{try{return new Date(k+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}catch(e){return k}};
+  function install(){
+    const prev=window.calculateEmployeeDtrSummary;if(typeof prev!=='function'||prev.__r633)return;
+    const w=function(emp,cutoff){
+      const s=prev.apply(this,arguments);
+      try{
+        if(!s||!s.cutoff||!emp||w.__busy)return s;
+        if(typeof isManagementEmployee==='function'&&isManagementEmployee(emp))return s;
+        const keys=dtrDateRangeKeys(s.cutoff.from,s.cutoff.to);if(!keys||keys.length>40)return s;
+        let recs=[];try{recs=getEmployeeAttendanceRecordsForDtr(emp)||[]}catch(e){}
+        const worked=new Set();recs.forEach(r=>{try{if(r&&r.type==='IN')worked.add(dtrDateKey(r.date))}catch(e){}});
+        let add=0;const days=[];
+        for(const dk of keys){
+          if(!worked.has(dk))continue;
+          let sc=null;try{sc=getScheduleEntryForEmployeeDate(emp,dk)}catch(e){}
+          if(!sc||sc.type!=='TIME'||sc.acs!==true)continue;
+          const a=mins(sc.in),b=mins(sc.out);if(a==null||b==null)continue;
+          let span=b-a;if(span<=0)span+=1440;
+          let lb=null;try{lb=window.rcadsR215&&window.rcadsR215.acsLongBreakMinutes?window.rcadsR215.acsLongBreakMinutes(U(emp.code),dk):null}catch(e){}
+          const work=span-Math.max(0,Number(lb)||0);const short=Math.max(0,480-work);
+          if(short<=0)continue;
+          let dayUt=0,dayLate=0;w.__busy=true;try{const d=prev.call(this,emp,{from:dk,to:dk});dayUt=Number(d&&d.undertimeMinutes)||0;dayLate=Number(d&&d.lateMinutes)||0}catch(e){}finally{w.__busy=false}
+          /* only hours really NOT worked: someone who still worked 8 hours (e.g. came back after the ACS time out) gets no extra undertime */
+          let wk=null;try{const P=recs.filter(r=>{try{return dtrDateKey(r.date)===dk}catch(_){return false}});wk=window.rcadsR348&&window.rcadsR348.workedMin?window.rcadsR348.workedMin(P):null}catch(e){}
+          const target=wk==null?short:Math.min(short,Math.max(0,480-Math.floor(wk)-dayLate));
+          const extra=Math.max(0,target-dayUt);(s.r633AcsTargets=s.r633AcsTargets||{})[dk]=target;
+          if(extra>0){add+=extra;days.push(lbl(dk)+' '+hm(dayUt+extra))}
+        }
+        if(add>0){
+          s.undertimeMinutes=(Number(s.undertimeMinutes)||0)+add;
+          try{s.undertimeHHMM=dtrHHMM(s.undertimeMinutes)}catch(e){}
+          s.r633AcsShortMinutes=add;s.r633AcsShortDays=days;
+          const note='APPROVED UNDERTIME (ACS under 8 hrs): '+days.join(', ');
+          s.r348Note=s.r348Note?s.r348Note+' • '+note:note;
+        }
+      }catch(e){console.warn('R633 ACS short',e)}
+      return s};
+    w.__r633=true;Object.keys(prev).forEach(k=>{try{if(!(k in w))w[k]=prev[k]}catch(e){}});
+    window.calculateEmployeeDtrSummary=w;
+  }
+  install();   /* once only — never wrapped twice */
+})();
+
+/* R633 — REMARKS of the DTR Summary Log (HR rule, Dec 27, 2026):
+   undertime that comes from the ACS (the Head shortened the duty below 8 working hours) = APPROVED;
+   any other undertime (not in the ACS) = NOT APPROVED. Written per day in REMARKS. */
+(function(){
+  'use strict';
+  if(window.RCADS_PREVIEW)return;
+  const U=c=>String(c||'').trim().toUpperCase();
+  const mins=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):null};
+  const hm=m=>{m=Math.max(0,Math.round(m||0));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+  const lbl=k=>{try{return new Date(k+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}catch(e){return k}};
+  const PFX={SRF:'SAN_RAFAEL',CAB:'CABANATUAN',ANG:'ANGELES',SJ:'SAN_JUAN',SF:'SAN_FERNANDO'};
+  function empOf(code){code=U(code);const p=code.split('-')[0];const order=[PFX[p]].concat(Object.values(PFX)).filter(Boolean);
+    for(const b of order){try{const e=(window.rusticaManagerLoadBranchEmployeeMaster(b)||[]).find(x=>U(x.code)===code);if(e)return e}catch(_){}}return {code}}
+  function utRemark(code,from,to){
+    const emp=empOf(code);
+    try{if(typeof isManagementEmployee==='function'&&isManagementEmployee(emp))return ''}catch(e){}
+    let recs=[];try{recs=getEmployeeAttendanceRecordsForDtr(emp)||[]}catch(e){}
+    const worked=new Set();recs.forEach(r=>{try{if(r&&r.type==='IN')worked.add(dtrDateKey(r.date))}catch(e){}});
+    const ap=[],na=[];
+    for(const dk of dtrDateRangeKeys(from,to)){
+      if(!worked.has(dk))continue;
+      let d=null;try{d=window.calculateEmployeeDtrSummary(emp,{from:dk,to:dk})}catch(e){}
+      const u=Number(d&&d.undertimeMinutes)||0;if(u<=0)continue;
+      let short=0;try{const sc=getScheduleEntryForEmployeeDate(emp,dk);
+        if(sc&&sc.type==='TIME'&&sc.acs===true){const a=mins(sc.in),b=mins(sc.out);if(a!=null&&b!=null){let span=b-a;if(span<=0)span+=1440;
+          let lb=null;try{lb=window.rcadsR215.acsLongBreakMinutes(U(code),dk)}catch(_){}short=Math.max(0,480-(span-Math.max(0,Number(lb)||0)))}}}catch(e){}
+      const a=Math.min(u,short),n=u-a;
+      if(a>0)ap.push(lbl(dk)+' '+hm(a));if(n>0)na.push(lbl(dk)+' '+hm(n));
+    }
+    const out=[];if(ap.length)out.push('APPROVED UNDERTIME (ACS): '+ap.join(', '));if(na.length)out.push('NOT APPROVED UNDERTIME: '+na.join(', '));
+    return out.join(' • ');
+  }
+  window.rcadsR633=Object.assign(window.rcadsR633||{},{utRemark});
+})();
+
+
+</script>
+<!-- RCADS PATCH: R634 HEAD 1 EDITS THE ACS IN RCADS (search name / EMPCODE) • auto-approved, HR can undo -->
+<style id="rcadsR634Css">
+.r634-card,.r634-hr{margin:10px 0;padding:12px;border-radius:14px;background:#fffaf2;border:2px solid #2f6b3a;color:#3d2615}
+.r634-h{font-weight:900;font-size:14px;color:#2f6b3a;letter-spacing:.3px;margin-bottom:4px}
+.r634-n{font-size:11.5px;color:#6d5845;margin:4px 0}
+#r634Q{width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid #2f6b3a;border-radius:10px;font-size:15px;font-weight:800;margin:6px 0}
+.r634-pick{display:block;width:100%;text-align:left;margin:4px 0;padding:9px 11px;border-radius:10px;border:1.5px solid #c9b79f;background:#fff;color:#3a2210;cursor:pointer}
+.r634-pick small{display:block;color:#7a5a3d;font-size:11px}
+.r634-f{margin-top:6px;padding:10px;border-radius:12px;background:#fff;border:1.5px solid #d8bfa1}
+.r634-who{font-size:13px;margin-bottom:6px}
+.r634-f label{display:block;font-size:11.5px;font-weight:900;color:#5b3519}
+.r634-f select,.r634-f input{width:100%;box-sizing:border-box;padding:8px;border:1.5px solid #c9b79f;border-radius:9px;font-size:14px;font-weight:800;margin-top:3px;background:#fff;color:#3a2210}
+.r634-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.r634-row{display:flex;gap:8px}.r634-row button{flex:1;padding:11px;border-radius:10px;border:2px solid #c9b79f;background:#fff;font-weight:900;cursor:pointer}
+.r634-row .r634-save{background:linear-gradient(135deg,#2f6b3a,#1f4a28);border-color:#2f6b3a;color:#fff}
+.r634-msg{font-size:12.5px;font-weight:800;color:#2f6b3a;margin-top:6px}.r634-msg.bad{color:#a1281f}
+.r634-log{margin-top:8px;font-size:11.5px;color:#5b3519}.r634-log div{border-top:1px dashed #d8bfa1;padding:3px 0}
+.r634-t{width:100%;border-collapse:collapse;font-size:11.5px}.r634-t th,.r634-t td{border-bottom:1px solid #eadbc6;padding:5px;text-align:left;vertical-align:top}
+.r634-t button{padding:5px 8px;border-radius:8px;border:1.5px solid #a1281f;background:#fff;color:#a1281f;font-weight:900;cursor:pointer}
+</style>
+<script id="rcadsR634Script">
+/* R634 — HEAD 1 EDITS THE ACS IN RCADS (Dec 27, 2026, Jovi)
+   Kitchen Head 1 / Dining Head 1: 🔎 search the NAME or EMPCODE of any staff of the branch → choose the day
+   (current cut-off) → NEW IN, NEW OUT, LONG BREAK, APPROVED OT → SAVE. It is saved as an ACS file of that week
+   (one file per branch + department + week, "…_ACS_HEAD1_EDIT_<Monday>") in the schedule library, so the
+   employee's DTR, MY SCHEDULE, the guard and HR use it right away (cloud sync).
+   AUTO-APPROVED: HR does not approve one by one. HR sees every edit (before → after) in HR → Schedule Upload
+   and can ↩ UNDO it (HR has the final say). Nothing is deleted: every change stays in the log. */
+(function(){'use strict';
+  const U=v=>String(v??'').trim().toUpperCase();const pad=n=>String(n).padStart(2,'0');
+  const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const DAYN=['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
+  const MON3=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const LBS=[['','None — straight duty'],['30','30 minutes'],['60','1 hour'],['90','1 hour 30 min'],['120','2 hours'],['150','2 hours 30 min'],['180','3 hours'],['240','4 hours']];
+  const OTS=[''].concat(Array.from({length:16},(_,i)=>String((i+1)/2)));
+  function lib(){try{return rcadsGetScheduleLibrary()||[]}catch(e){return []}}
+  function saveLib(L){rcadsSaveScheduleLibrary(L);try{rcadsCloudFlushQueue()}catch(e){}}
+  function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function dOf(iso){const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d)}
+  function addD(iso,n){const d=dOf(iso);d.setDate(d.getDate()+n);return ymd(d)}
+  function monday(iso){const d=dOf(iso);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
+  function nowD(){try{const t=window.rcadsTrueNow&&window.rcadsTrueNow();if(t)return new Date(t)}catch(e){}return new Date()}
+  function cutDays(){let r=null;try{r=getCurrentRusticaCutoffRange(window.__r634Now?new Date(window.__r634Now):nowD())}catch(e){}if(!r)return [];const o=[];for(let k=r.from;k<=r.to;k=addD(k,1))o.push(k);return o}
+  function lbl(iso){return dOf(iso).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+  function t12(v){if(!v)return '';let [h,m]=String(v).split(':').map(Number);if(isNaN(h))return String(v);const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+pad(m||0)+' '+ap}
+  function branches(){let s={};try{s=window.RUSTICA_BRANCHES||(typeof RUSTICA_BRANCHES!=='undefined'?RUSTICA_BRANCHES:{})}catch(e){}return Object.values(s||{}).filter(b=>b&&b.code)}
+  function bName(c){const b=branches().find(x=>x.code===c);return b?b.name:String(c||'').replace(/_/g,' ')}
+  function staff(b){let l=[];try{l=(window.rusticaManagerLoadBranchEmployeeMaster?.(b)||[]).filter(x=>x&&x.code)}catch(e){}if(b==='SAN_RAFAEL'){try{const seen=new Set(l.map(x=>U(x.code)));Object.values(employees||{}).forEach(e=>{if(e&&e.code&&!seen.has(U(e.code))){seen.add(U(e.code));l.push(e)}})}catch(e){}}
+    return l.filter(e=>!/RESIGN|TERMINAT|SEPARAT|AWOL|INACTIVE/.test(U(e.status)))}
+  const KITCHEN_RE=/COOK|KITCHEN|DISH|PANTRY|CHEF|PREP|BAKER|BUTCHER|INVENTORY|UTILITY|STEWARD|GRILL|FRY/i;
+  function deptOf(e){let d='';try{d=U(window.rcadsFormDept?window.rcadsFormDept(e):'')}catch(_){}if(d==='KITCHEN'||d==='DINING'||d==='ADMIN')return d;const x=U(e&&e.dept);if(x==='KITCHEN'||x==='DINING')return x;if(/MANAGE|ADMIN/.test(x))return 'ADMIN';return KITCHEN_RE.test((e&&e.position)||'')?'KITCHEN':'DINING'}
+  function ctx(){try{if(window.__r634Ctx)return window.__r634Ctx;const a=typeof getCurrentApproverAssignment==='function'?getCurrentApproverAssignment():null;if(!a||!document.body.classList.contains('approver-only-mode'))return null;
+    if(a.key!=='kitchenHead1'&&a.key!=='diningHead1')return null;const e=currentEmployee;let br=(window.rcadsHeadBranch&&window.rcadsHeadBranch(e))||'';if(!br)for(const x of branches()){if(staff(x.code).some(q=>U(q.code)===U(e.code))){br=x.code;break}}if(!br)return null;
+    return {b:br,dept:a.key==='kitchenHead1'?'KITCHEN':'DINING',by:(a.key==='kitchenHead1'?'KITCHEN HEAD 1':'DINING HEAD 1')+' • '+(e.name||e.code)}}catch(e){return null}}
+  /* ---------- the ACS file of the week (RCPS ACS form layout: NEW IN | NEW OUT | LONG BREAK | APRVD O.T.) ---------- */
+  function fname(b,dept,mon){return b+'_'+dept+'_ACS_HEAD1_EDIT_'+mon+'.xlsx'}
+  function entry(L,b,dept,mon,make){const cat=dept+' ACS',fn=fname(b,dept,mon);let x=L.find(e=>e&&e.branch===b&&U(e.category)===cat&&e.fileName===fn);if(x||!make)return x||null;
+    const W=31,blank=()=>Array(W).fill('');const M=[blank(),blank(),blank(),blank(),blank(),blank(),blank(),blank()];
+    M[0][0]='APPROVED OVER TIME & CHANGE OF SCHEDULE';M[1][0]='BRANCH: '+U(bName(b));M[3][0]='DEPT: '+dept;M[4][0]='DATE: '+lbl(mon)+' – '+lbl(addD(mon,6))+' (EDITED BY HEAD 1 IN RCADS)';
+    M[5][0]='EMPCODE';M[5][1]='NAME';M[5][2]='POSITION';const cols=[];
+    for(let i=0;i<7;i++){const c=3+4*i,dk=addD(mon,i),d=dOf(dk);M[5][c]=DAYN[i];M[6][c]=MON3[d.getMonth()]+'.'+pad(d.getDate());M[7][c]='New \nIN';M[7][c+1]='New \nOUT';M[7][c+2]='Long\n Break';M[7][c+3]='Aprvd\n.O.T.';cols.push({idx:c,outIdx:c+1,header:DAYN[i],date:dk,source:'R634'})}
+    x={branch:b,category:cat,fileName:fn,savedAt:new Date().toISOString(),mode:'WEEKLY',rowData:[],weeklyBlocks:[{sheetName:'ACS '+dept+' (RCADS)',matrix:M,headerRow:5,dateRow:6,dataStartRow:7,dataEndRow:8,headers:M[5].slice(),empIdx:0,dateCols:cols,year:dOf(mon).getFullYear()}],uploadedBy:'',kind:'ACS',r634:{cells:{},log:[]}};
+    L.push(x);return x}
+  function current(emp,dk){const code=U(emp.code);let s=null,lb=null,ot=0;try{s=getScheduleEntryForEmployeeDate(emp,dk)}catch(e){}
+    try{lb=window.rcadsR215.acsLongBreakMinutes(code,dk)}catch(e){}try{ot=window.rcadsR215.acsOtMinutes(code,dk)||0}catch(e){}
+    return {type:s&&s.type||'',in:s&&s.type==='TIME'?s.in:'',out:s&&s.type==='TIME'?s.out:'',status:s&&s.type==='STATUS'?s.status:'',acs:!!(s&&s.acs),lb:lb==null?'':String(lb),ot:ot?String(ot/60):''}}
+  function show(v){if(!v)return '—';const t=v.in&&v.out?t12(v.in)+' – '+t12(v.out):(v.status||'no schedule');return t+' • break '+(v.lb?(+v.lb>=60?(+v.lb/60)+' h':v.lb+' min'):'none')+' • OT '+(v.ot?v.ot+' h':'0')}
+  function apply(b,emp,dk,v,by){
+    if(!v.in||!v.out)return {ok:false,msg:'Put both NEW IN and NEW OUT.'};if(v.in===v.out)return {ok:false,msg:'NEW IN and NEW OUT are the same time.'};
+    const dept=deptOf(emp),before=current(emp,dk),L=lib(),x=entry(L,b,dept,monday(dk),true),w=x.weeklyBlocks[0];
+    const di=(dOf(dk).getDay()+6)%7,c=3+4*di,code=U(emp.code);let row=w.matrix.slice(w.dataStartRow).find(r=>U(r[0])===code);
+    if(!row){row=Array(31).fill('');row[0]=code;row[1]=emp.name||'';row[2]=emp.position||'';w.matrix.push(row);w.dataEndRow=w.matrix.length}
+    row[c]=v.in;row[c+1]=v.out;row[c+2]=v.lb?v.lb+' MIN':'';row[c+3]=v.ot?String(v.ot):'';
+    const at=new Date().toISOString(),key=code+'|'+dk;x.r634=x.r634||{cells:{},log:[]};
+    x.r634.cells[key]={in:v.in,out:v.out,lb:v.lb||'',ot:v.ot||'',by,at};x.r634.log.push({act:'EDIT',key,code,name:emp.name||'',dk,before,after:{in:v.in,out:v.out,lb:v.lb||'',ot:v.ot||''},by,at});
+    x.savedAt=at;x.uploadedBy=by+' • ✏️ edited in RCADS';saveLib(L);return {ok:true,msg:'✓ Saved: '+(emp.name||code)+' • '+lbl(dk)+' → '+show(v)+'. The employee\'s DTR uses it now.'}}
+  function undo(fileKey,key,by){const L=lib(),x=L.find(e=>e&&e.r634&&(e.branch+'|'+e.fileName)===fileKey);if(!x||!x.r634.cells[key])return false;const w=x.weeklyBlocks[0],[code,dk]=key.split('|');
+    const row=w.matrix.slice(w.dataStartRow).find(r=>U(r[0])===code);if(row){const c=3+4*((dOf(dk).getDay()+6)%7);row[c]=row[c+1]=row[c+2]=row[c+3]=''}
+    const was=x.r634.cells[key];delete x.r634.cells[key];const at=new Date().toISOString();x.r634.log.push({act:'UNDO',key,code,name:(row&&row[1])||'',dk,before:was,after:null,by:by||'HR',at});x.savedAt=at;saveLib(L);return true}
+  function logAll(){const o=[];lib().forEach(x=>{if(!x||!x.r634)return;(x.r634.log||[]).forEach(g=>o.push(Object.assign({fileKey:x.branch+'|'+x.fileName,branch:x.branch,dept:U(x.category).replace(/\s*ACS$/,''),live:!!(x.r634.cells||{})[g.key]&&x.r634.cells[g.key].at===g.at},g)))});return o.sort((a,b)=>String(b.at).localeCompare(String(a.at)))}
+  /* ---------- HEAD 1 card ---------- */
+  const S={q:'',code:'',dk:'',msg:'',ok:true};
+  function matches(c){const q=U(S.q);if(!q)return [];const L=staff(c.b);return L.filter(e=>(U(e.name)+' '+U(e.code)).indexOf(q)>=0).slice(0,8)}
+  function empBy(c,code){return staff(c.b).find(e=>U(e.code)===U(code))||null}
+  function listHtml(c){if(!S.q.trim())return '';const m=matches(c);if(!m.length)return '<div class="r634-n">No staff found for "'+esc(S.q)+'".</div>';
+    return m.map(e=>'<button type="button" class="r634-pick" data-r634-pick="'+esc(e.code)+'"><b>'+esc(e.name||'')+'</b><small>'+esc(e.code)+' • '+esc(e.position||'')+' • '+esc(deptOf(e))+'</small></button>').join('')}
+  function formHtml(c){const e=empBy(c,S.code);if(!e)return '';const days=cutDays();if(!S.dk||days.indexOf(S.dk)<0){const t=ymd(nowD());S.dk=days.indexOf(t)>=0?t:(days[0]||'')}
+    const cur=current(e,S.dk),opt=(arr,v)=>arr.map(a=>{const val=Array.isArray(a)?a[0]:a,t=Array.isArray(a)?a[1]:(a?a+' hour'+(a==='1'?'':'s'):'None');return '<option value="'+esc(val)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(t)+'</option>'}).join('');
+    const lbv=LBS.some(a=>a[0]===cur.lb)?cur.lb:(cur.lb?cur.lb:'');const lbs=LBS.some(a=>a[0]===lbv)?LBS:LBS.concat([[lbv,lbv+' minutes']]);const ots=OTS.indexOf(cur.ot)>=0?OTS:OTS.concat([cur.ot]);
+    return '<div class="r634-f"><div class="r634-who"><b>'+esc(e.name||'')+'</b> • '+esc(e.code)+' • '+esc(e.position||'')+'</div>'
+      +'<label>Day <select id="r634Day">'+days.map(k=>'<option value="'+k+'"'+(k===S.dk?' selected':'')+'>'+esc(lbl(k))+'</option>').join('')+'</select></label>'
+      +'<div class="r634-n">Now: '+esc(show(cur))+(cur.acs?' (ACS)':'')+'</div>'
+      +'<div class="r634-g"><label>NEW IN<input type="time" id="r634In" value="'+esc(cur.in)+'"></label><label>NEW OUT<input type="time" id="r634Out" value="'+esc(cur.out)+'"></label>'
+      +'<label>LONG BREAK<select id="r634Lb">'+opt(lbs,lbv)+'</select></label><label>APPROVED OT<select id="r634Ot">'+opt(ots,cur.ot)+'</select></label></div>'
+      +'<div class="r634-row"><button type="button" class="r634-save" data-r634-save="1">💾 SAVE</button><button type="button" data-r634-close="1">CANCEL</button></div></div>'}
+  function myLog(c){const L=logAll().filter(g=>g.branch===c.b&&g.act==='EDIT'&&g.live).slice(0,5);if(!L.length)return '';return '<div class="r634-log"><b>Last edits</b>'+L.map(g=>'<div>'+esc(lbl(g.dk))+' • '+esc(g.name)+' → '+esc(show(g.after))+'</div>').join('')+'</div>'}
+  function cardHtml(c){return '<div class="r634-h">✏️ EDIT ACS — '+esc(bName(c.b))+'</div><div class="r634-n">Search the NAME or EMPCODE of the staff • choose the day • NEW IN, NEW OUT, LONG BREAK, OT • SAVE. It goes to the employee\'s DTR right away.</div>'
+    +'<input type="search" id="r634Q" placeholder="🔎 Name or EMPCODE" value="'+esc(S.q)+'" autocomplete="off"><div id="r634List">'+(S.code?'':listHtml(c))+'</div><div id="r634Form">'+formHtml(c)+'</div>'
+    +'<div class="r634-msg'+(S.ok?'':' bad')+'" id="r634Msg">'+esc(S.msg)+'</div>'+myLog(c)}
+  function draw(el,c){el.innerHTML=cardHtml(c)}
+  function tickHead(){const c=ctx();let el=document.getElementById('r634Card');if(!c){if(el)el.remove();return}
+    const app=document.getElementById('rcadsR131ApproverApp');const host=(app&&app.querySelector('.r131-shell'))||window.__r634Host;if(!host)return;
+    if(!el){el=document.createElement('div');el.id='r634Card';el.className='r634-card';el.setAttribute('data-r162-tab','home');
+      el.addEventListener('input',ev=>{if(ev.target.id==='r634Q'){S.q=ev.target.value;S.code='';S.msg='';const cc=ctx();if(!cc)return;document.getElementById('r634List').innerHTML=listHtml(cc);document.getElementById('r634Form').innerHTML=''}});
+      el.addEventListener('change',ev=>{if(ev.target.id==='r634Day'){S.dk=ev.target.value;const cc=ctx();if(cc)document.getElementById('r634Form').innerHTML=formHtml(cc)}});
+      el.addEventListener('click',ev=>{const cc=ctx();if(!cc)return;const p=ev.target.closest&&ev.target.closest('[data-r634-pick]');
+        if(p){S.code=p.getAttribute('data-r634-pick');S.msg='';draw(el,cc);return}
+        if(ev.target.closest&&ev.target.closest('[data-r634-close]')){S.code='';S.msg='';draw(el,cc);return}
+        if(ev.target.closest&&ev.target.closest('[data-r634-save]')){const e=empBy(cc,S.code);if(!e)return;const g=id=>(document.getElementById(id)||{}).value||'';
+          const r=apply(cc.b,e,S.dk,{in:g('r634In'),out:g('r634Out'),lb:g('r634Lb'),ot:g('r634Ot')},cc.by);S.msg=r.msg;S.ok=r.ok;if(r.ok){S.code='';S.q=''}draw(el,cc)}})}
+    const r215=document.getElementById('r215Card');if(r215&&r215.parentElement===host){if(r215.nextElementSibling!==el)r215.insertAdjacentElement('afterend',el)}else if(el.parentElement!==host)host.appendChild(el);
+    if(!el.innerHTML)draw(el,c)}
+  /* ---------- HR list (auto-approved, HR can UNDO) ---------- */
+  let HSIG='';
+  function tickHr(){const p=document.getElementById('hrScheduleUploadPanel');if(!p)return;let el=document.getElementById('r634Hr');
+    const L=logAll();const sig=L.length+'|'+L.filter(g=>g.live).length;if(el&&el.parentElement===p&&sig===HSIG)return;HSIG=sig;
+    if(!el){el=document.createElement('div');el.id='r634Hr';el.className='r634-hr';el.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-r634-undo]');if(!b)return;const [f,k]=b.getAttribute('data-r634-undo').split('§');
+      if(!confirm('UNDO this ACS edit of Head 1? RCADS goes back to the uploaded ACS / original schedule for that day. (It stays in the list.)'))return;undo(f,k,'HR');HSIG='';tickHr()})}
+    if(el.parentElement!==p)p.appendChild(el);
+    const rows=L.slice(0,60).map(g=>'<tr><td>'+esc(new Date(g.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'</td><td>'+esc(bName(g.branch))+'<br><small>'+esc(g.dept)+'</small></td><td>'+esc(g.name)+'<br><small>'+esc(g.code)+'</small></td><td>'+esc(lbl(g.dk))+'</td><td>'+(g.act==='EDIT'?'<small>'+esc(show(g.before))+'</small><br>→ <b>'+esc(show(g.after))+'</b>':'<b>↩ UNDONE</b>')+'</td><td><small>'+esc(g.by)+'</small></td><td>'+(g.act==='EDIT'&&g.live?'<button type="button" data-r634-undo="'+esc(g.fileKey+'§'+g.key)+'">↩ UNDO</button>':'')+'</td></tr>').join('');
+    el.innerHTML='<div class="r634-h">✏️ ACS EDITED BY HEAD 1 IN RCADS — ✅ AUTO-APPROVED</div><div class="r634-n">Used in the DTR right away. HR does not need to approve each one; ↩ UNDO only when needed.</div>'+(rows?'<div style="overflow:auto"><table class="r634-t"><tr><th>Saved</th><th>Branch</th><th>Employee</th><th>Day</th><th>Before → After</th><th>By</th><th></th></tr>'+rows+'</table></div>':'<div class="r634-n">No edit yet.</div>')}
+  setInterval(()=>{try{tickHead()}catch(e){console.warn('R634 head',e)}try{tickHr()}catch(e){console.warn('R634 hr',e)}},1500);
+  window.rcadsR634={apply,undo,logAll,current,entry,cutDays,deptOf,staff,_S:S,_tick:()=>{tickHead();tickHr()}};
 })();
 </script>
 </body></html>
