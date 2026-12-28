@@ -369,7 +369,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R636 ✏️ EDIT ACS SHOWS FOR EVERY HEAD 1 (APPROVER 1 OF THE BRANCH) • R635 MARKED = OUT OF ACTIVE LISTS • R633 GUARD 2ND SCAN</title>
+<title>Rustica RCADS App — R638 EDIT ACS ALSO FOR THE SCHEDULE MAKERS (e.g. Ms. Rosa) • R637 PHONE BLACK BOX • R636 EDIT ACS FOR EVERY HEAD 1 • R635 MARKED = OUT OF ACTIVE LISTS</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -39224,8 +39224,12 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
   function hostOf(){const app=document.getElementById('rcadsR131ApproverApp');const shell=app&&app.querySelector('.r131-shell');if(shell&&document.body.classList.contains('approver-only-mode')&&getComputedStyle(app).display!=='none')return shell;
     const panel=document.getElementById('employeeSimplePanel');if(panel&&document.body.classList.contains('employee-simple-mode')&&getComputedStyle(panel).display!=='none')return panel;return window.__r634Host||null}
   function ctx(){try{if(window.__r634Ctx)return window.__r634Ctx;let e=null;try{e=currentEmployee}catch(_){}if(!e||!e.code)return null;if(window.rcadsIsSeparated&&window.rcadsIsSeparated(e.code))return null;
-    const h=headOf(e.code);if(h)return {b:h.b,dept:h.dept,by:(h.dept==='KITCHEN'?'KITCHEN HEAD 1':'DINING HEAD 1')+' • '+(e.name||e.code)};
-    return ctx0()}catch(e){return null}}
+    const h=headOf(e.code);
+    /* R638: SCHEDULE MAKERS chosen by HR (HR → 📝 SCHEDULE MAKER, e.g. Ms. Rosa Mercado, the Dining / Admin schedule maker of San Rafael) + Ms. Vivienne Bautista (Dining schedules of San Rafael, San Fernando, Angeles) */
+    let mk=null;try{mk=window.rcadsR420&&window.rcadsR420.mine(e.code)}catch(_){}const X={'ANG-EMP43':['SAN_RAFAEL','SAN_FERNANDO','ANGELES']}[U(e.code)];
+    if(h){const bs=[...new Set([h.b].concat(mk?[mk.b]:[],X||[]))];return {b:h.b,bs,dept:h.dept,by:(h.dept==='KITCHEN'?'KITCHEN HEAD 1':'DINING HEAD 1')+' • '+(e.name||e.code)}}
+    if(mk||X){const bs=[...new Set([].concat(mk?[mk.b]:[],X||[]))];return {b:bs[0],bs,dept:mk?mk.d:'DINING',by:'SCHEDULE MAKER'+(mk?' ('+mk.d+')':' (DINING)')+' • '+(e.name||e.code),maker:true}}
+    const c0=ctx0();if(c0&&!c0.bs)c0.bs=[c0.b];return c0}catch(e){return null}}
   function ctx0(){try{const a=typeof getCurrentApproverAssignment==='function'?getCurrentApproverAssignment():null;if(!a||!document.body.classList.contains('approver-only-mode'))return null;
     if(a.key!=='kitchenHead1'&&a.key!=='diningHead1')return null;const e=currentEmployee;let br=(window.rcadsHeadBranch&&window.rcadsHeadBranch(e))||'';if(!br)for(const x of branches()){if(staff(x.code).some(q=>U(q.code)===U(e.code))){br=x.code;break}}if(!br)return null;
     return {b:br,dept:a.key==='kitchenHead1'?'KITCHEN':'DINING',by:(a.key==='kitchenHead1'?'KITCHEN HEAD 1':'DINING HEAD 1')+' • '+(e.name||e.code)}}catch(e){return null}}
@@ -39257,10 +39261,11 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
   function logAll(){const o=[];lib().forEach(x=>{if(!x||!x.r634)return;(x.r634.log||[]).forEach(g=>o.push(Object.assign({fileKey:x.branch+'|'+x.fileName,branch:x.branch,dept:U(x.category).replace(/\s*ACS$/,''),live:!!(x.r634.cells||{})[g.key]&&x.r634.cells[g.key].at===g.at},g)))});return o.sort((a,b)=>String(b.at).localeCompare(String(a.at)))}
   /* ---------- HEAD 1 card ---------- */
   const S={q:'',code:'',dk:'',msg:'',ok:true};
-  function matches(c){const q=U(S.q);if(!q)return [];const L=staff(c.b);return L.filter(e=>(U(e.name)+' '+U(e.code)).indexOf(q)>=0).slice(0,8)}
-  function empBy(c,code){return staff(c.b).find(e=>U(e.code)===U(code))||null}
+  function allStaff(c){const out=[],seen=new Set();(c.bs||[c.b]).forEach(b=>staff(b).forEach(e=>{const k=U(e.code);if(!seen.has(k)){seen.add(k);out.push(Object.assign({},e,{_b:b}))}}));return out}
+  function matches(c){const q=U(S.q);if(!q)return [];const L=allStaff(c);return L.filter(e=>(U(e.name)+' '+U(e.code)).indexOf(q)>=0).slice(0,8)}
+  function empBy(c,code){return allStaff(c).find(e=>U(e.code)===U(code))||null}
   function listHtml(c){if(!S.q.trim())return '';const m=matches(c);if(!m.length)return '<div class="r634-n">No staff found for "'+esc(S.q)+'".</div>';
-    return m.map(e=>'<button type="button" class="r634-pick" data-r634-pick="'+esc(e.code)+'"><b>'+esc(e.name||'')+'</b><small>'+esc(e.code)+' • '+esc(e.position||'')+' • '+esc(deptOf(e))+'</small></button>').join('')}
+    return m.map(e=>'<button type="button" class="r634-pick" data-r634-pick="'+esc(e.code)+'"><b>'+esc(e.name||'')+'</b><small>'+esc(e.code)+' • '+esc(e.position||'')+' • '+esc(deptOf(e))+((c.bs||[]).length>1?' • '+esc(bName(e._b)):'')+'</small></button>').join('')}
   function formHtml(c){const e=empBy(c,S.code);if(!e)return '';const days=cutDays();if(!S.dk||days.indexOf(S.dk)<0){const t=ymd(nowD());S.dk=days.indexOf(t)>=0?t:(days[0]||'')}
     const cur=current(e,S.dk),opt=(arr,v)=>arr.map(a=>{const val=Array.isArray(a)?a[0]:a,t=Array.isArray(a)?a[1]:(a?a+' hour'+(a==='1'?'':'s'):'None');return '<option value="'+esc(val)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(t)+'</option>'}).join('');
     const lbv=LBS.some(a=>a[0]===cur.lb)?cur.lb:(cur.lb?cur.lb:'');const lbs=LBS.some(a=>a[0]===lbv)?LBS:LBS.concat([[lbv,lbv+' minutes']]);const ots=OTS.indexOf(cur.ot)>=0?OTS:OTS.concat([cur.ot]);
@@ -39270,8 +39275,8 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
       +'<div class="r634-g"><label>NEW IN<input type="time" id="r634In" value="'+esc(cur.in)+'"></label><label>NEW OUT<input type="time" id="r634Out" value="'+esc(cur.out)+'"></label>'
       +'<label>LONG BREAK<select id="r634Lb">'+opt(lbs,lbv)+'</select></label><label>APPROVED OT<select id="r634Ot">'+opt(ots,cur.ot)+'</select></label></div>'
       +'<div class="r634-row"><button type="button" class="r634-save" data-r634-save="1">💾 SAVE</button><button type="button" data-r634-close="1">CANCEL</button></div></div>'}
-  function myLog(c){const L=logAll().filter(g=>g.branch===c.b&&g.act==='EDIT'&&g.live).slice(0,5);if(!L.length)return '';return '<div class="r634-log"><b>Last edits</b>'+L.map(g=>'<div>'+esc(lbl(g.dk))+' • '+esc(g.name)+' → '+esc(show(g.after))+'</div>').join('')+'</div>'}
-  function cardHtml(c){return '<div class="r634-h">✏️ EDIT ACS — '+esc(bName(c.b))+'</div><div class="r634-n">Search the NAME or EMPCODE of the staff • choose the day • NEW IN, NEW OUT, LONG BREAK, OT • SAVE. It goes to the employee\'s DTR right away.</div>'
+  function myLog(c){const L=logAll().filter(g=>(c.bs||[c.b]).includes(g.branch)&&g.act==='EDIT'&&g.live).slice(0,5);if(!L.length)return '';return '<div class="r634-log"><b>Last edits</b>'+L.map(g=>'<div>'+esc(lbl(g.dk))+' • '+esc(g.name)+' → '+esc(show(g.after))+'</div>').join('')+'</div>'}
+  function cardHtml(c){return '<div class="r634-h">✏️ EDIT ACS — '+esc((c.bs||[c.b]).map(bName).join(' / '))+'</div><div class="r634-n">Search the NAME or EMPCODE of the staff • choose the day • NEW IN, NEW OUT, LONG BREAK, OT • SAVE. It goes to the employee\'s DTR right away.</div>'
     +'<input type="search" id="r634Q" placeholder="🔎 Name or EMPCODE" value="'+esc(S.q)+'" autocomplete="off"><div id="r634List">'+(S.code?'':listHtml(c))+'</div><div id="r634Form">'+formHtml(c)+'</div>'
     +'<div class="r634-msg'+(S.ok?'':' bad')+'" id="r634Msg">'+esc(S.msg)+'</div>'+myLog(c)}
   function draw(el,c){el.innerHTML=cardHtml(c)}
@@ -39284,9 +39289,9 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
         if(p){S.code=p.getAttribute('data-r634-pick');S.msg='';draw(el,cc);return}
         if(ev.target.closest&&ev.target.closest('[data-r634-close]')){S.code='';S.msg='';draw(el,cc);return}
         if(ev.target.closest&&ev.target.closest('[data-r634-save]')){const e=empBy(cc,S.code);if(!e)return;const g=id=>(document.getElementById(id)||{}).value||'';
-          const r=apply(cc.b,e,S.dk,{in:g('r634In'),out:g('r634Out'),lb:g('r634Lb'),ot:g('r634Ot')},cc.by);S.msg=r.msg;S.ok=r.ok;if(r.ok){S.code='';S.q=''}draw(el,cc)}})}
+          const r=apply(e._b||cc.b,e,S.dk,{in:g('r634In'),out:g('r634Out'),lb:g('r634Lb'),ot:g('r634Ot')},cc.by);S.msg=r.msg;S.ok=r.ok;if(r.ok){S.code='';S.q=''}draw(el,cc)}})}
     const r215=document.getElementById('r215Card');if(r215&&r215.parentElement===host){if(r215.nextElementSibling!==el)r215.insertAdjacentElement('afterend',el)}else if(el.parentElement!==host)host.appendChild(el);
-    if(!el.innerHTML)draw(el,c)}
+    if(!el.innerHTML||el.dataset.by!==c.by){el.dataset.by=c.by;draw(el,c)}}
   /* ---------- HR list (auto-approved, HR can UNDO) ---------- */
   let HSIG='';
   function tickHr(){const p=document.getElementById('hrScheduleUploadPanel');if(!p)return;let el=document.getElementById('r634Hr');
@@ -39357,6 +39362,108 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
     if(!out.length)return wb;const ws=XLSX.utils.aoa_to_sheet([['RCADS SEPARATED EMPLOYEES — for RCPS (moves them to Previous Employees)'],['EMPCODE','NAME','STATUS','LAST DAY','MARKED ON','BY']].concat(out));
     ws['!cols']=[14,30,16,12,12,22].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'SEPARATED')}catch(e){console.warn('R635',e)}return wb}}
   window.rcadsR635={fromRcps,autoOf,marks:()=>[...marks().values()],iso};
+})();
+</script>
+<!-- RCADS PATCH: R637 PHONE BLACK BOX (HR only) -->
+<style id="rcadsR637Css">
+.r637-hr{padding:14px;border-radius:14px;background:#fffaf2;border:2px solid #5b3519;color:#3d2615;margin:10px 0}
+.r637-h{font-weight:900;font-size:16px;color:#5b3519}.r637-h2{font-weight:900;font-size:14px;color:#5b3519;margin:12px 0 4px}
+.r637-n{font-size:12px;color:#6d5845;margin:4px 0 8px}
+.r637-f{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.r637-f select,.r637-f input,.r637-f button{padding:8px;border-radius:9px;border:1.5px solid #c9b79f;font-weight:800}
+.r637-f button{background:#5b3519;color:#fff;border-color:#5b3519;cursor:pointer}
+.r637-t{width:100%;border-collapse:collapse;font-size:12px}.r637-t th,.r637-t td{border-bottom:1px solid #eadbc6;padding:6px;text-align:left;vertical-align:top}
+.r637-t tr.on{background:#fff1df}.r637-t tr.b{background:#fde3df}.r637-t tr.w{background:#fff6dd}.r637-t tr.e{background:#e9effc}
+.r637-t td b.b{color:#a1281f}.r637-t td b.w{color:#8a5a00}.r637-t td b.e{color:#2a4f9b}.r637-t .ok{color:#2f6b3a;font-weight:800}
+.r637-t button{padding:6px 9px;border-radius:8px;border:1.5px solid #5b3519;background:#fff;font-weight:900;cursor:pointer}
+.r637-tl{margin-top:10px}
+</style>
+<script id="rcadsR637Script">
+/* R637 — 📱 PHONE BLACK BOX (Dec 28, 2026, Jovi) — HR ONLY
+   On the employee's phone (while RCADS is open and the employee is logged in) RCADS keeps a small log:
+   app opened (version), QR shown, internet on/off, PHONE TIME vs REAL (server) TIME, location allowed/off,
+   new phone / data cleared, another person's account on the same phone, battery very low, RCADS errors
+   (with the last button pressed). One log per phone (rcads_r637_bb_<EMPCODE>_<PHONE>), last 150 events,
+   synced to the cloud; only the HR device keeps the copies of everybody.
+   HR → 📱 Phone Black Box: every employee with warnings, and the timeline of each phone.
+   Nothing is shown to the employee. Not on the guard phone, the HR device or a manager session. */
+(function(){'use strict';
+  const U=v=>String(v??'').trim().toUpperCase();const pad=n=>String(n).padStart(2,'0');
+  const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const PFX='rcads_r637_bb_',DEVK='r637_dev',LASTK='r637_last_code',HRF='rustica_r167_hrdevice_pin_flag',MAX=150;
+  const T={OPEN:'App opened',QR:'QR shown',OFF:'No internet',ON:'Internet back',CLOCK:'PHONE TIME IS WRONG',GPS:'Location OFF / not allowed',GPSERR:'Location failed',
+    NEWDEV:'NEW PHONE or DATA CLEARED',SHARED:'ANOTHER ACCOUNT USED THIS PHONE',BATT:'Battery very low',ERR:'RCADS error',LOGIN:'Logged in'};
+  const BAD={CLOCK:1,SHARED:1,NEWDEV:1,GPS:1};
+  function isHr(){try{return localStorage.getItem(HRF)==='1'||localStorage.getItem('r182_device_role')==='HR'}catch(e){return false}}
+  function emp(){let e=null;try{e=currentEmployee}catch(_){}if(!e||!e.code)return null;const B=document.body&&document.body.classList;if(!B)return null;
+    if(B.contains('guard-session-active')||B.contains('hr-session-active')||B.contains('manager-session-active'))return null;
+    if(!(B.contains('employee-simple-mode')||B.contains('approver-only-mode')))return null;if(isHr())return null;return e}
+  function dev(){try{let d=localStorage.getItem(DEVK);if(!d){d=Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem(DEVK,d);return {id:d,fresh:true}}return {id:d,fresh:false}}catch(e){return {id:'NOSTORE',fresh:false}}}
+  const DEV=dev();
+  function ver(){const m=/\bR(\d{3,4})\b/.exec(document.title||'');return m?'R'+m[1]:''}
+  function trueNow(){try{const t=window.rcadsTrueNow&&window.rcadsTrueNow();return t?Number(t):0}catch(e){return 0}}
+  function skewSec(){const t=trueNow();return t?Math.round((Date.now()-t)/1000):null}
+  function ua(){const s=navigator.userAgent||'';const m=/Android [\d.]+|iPhone OS [\d_]+|iPad|Windows NT [\d.]+|Mac OS X [\d_]+/.exec(s);const b=/SamsungBrowser|EdgA?|CriOS|Chrome|Firefox|Safari/.exec(s);
+    const st=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone?'app icon':'browser';return [(m?m[0].replace(/_/g,'.'):'?'),(b?b[0]:''),st].join(' • ')}
+  function key(c){return PFX+U(c)+'_'+DEV.id}
+  function load(c){try{return JSON.parse(localStorage.getItem(key(c))||'null')}catch(e){return null}}
+  let LAST={};
+  function rec(type,detail,minGapSec){const e=emp();if(!e)return;const c=U(e.code),now=Date.now(),k=type+'|'+(detail||'');if(minGapSec&&LAST[k]&&now-LAST[k]<minGapSec*1000)return;LAST[k]=now;
+    const o=load(c)||{code:c,name:e.name||'',dev:DEV.id,ua:ua(),ev:[]};o.name=e.name||o.name;o.ua=ua();o.ver=ver();
+    const sk=skewSec(),tn=trueNow();o.ev.push([tn||now,type,String(detail||'').slice(0,140),sk,navigator.onLine?1:0,tn?1:0]);if(o.ev.length>MAX)o.ev=o.ev.slice(-MAX);o.at=new Date(tn||now).toISOString();
+    try{localStorage.setItem(key(c),JSON.stringify(o))}catch(_){}}
+  /* --- checks --- */
+  let GPSST='',lastClick='';
+  async function gps(){try{if(!navigator.permissions)return;const p=await navigator.permissions.query({name:'geolocation'});GPSST=p.state;if(p.state==='denied')rec('GPS','not allowed',1800);p.onchange=()=>{GPSST=p.state;if(p.state==='denied')rec('GPS','turned to not allowed',60)}}catch(e){}}
+  async function batt(){try{if(!navigator.getBattery)return;const b=await navigator.getBattery();if(b.level<=0.1&&!b.charging)rec('BATT',Math.round(b.level*100)+'%',3600)}catch(e){}}
+  function clock(){const s=skewSec();if(s!=null&&Math.abs(s)>=120)rec('CLOCK',(s>0?'phone AHEAD by ':'phone BEHIND by ')+Math.round(Math.abs(s)/60)+' min',1200)}
+  let SEEN='';
+  function login(){const e=emp();if(!e){SEEN='';return}const c=U(e.code);if(SEEN===c)return;SEEN=c;
+    try{const prev=localStorage.getItem(LASTK);if(prev&&U(prev)!==c)rec('SHARED','before: '+U(prev),60);localStorage.setItem(LASTK,c)}catch(_){}
+    if(DEV.fresh&&!load(c))rec('NEWDEV','first log on this phone',60);
+    rec('LOGIN',ver()+' • '+ua(),300);try{window.rcadsSyncClock&&window.rcadsSyncClock()}catch(_){}setTimeout(clock,4000);gps();batt()}
+  function open(){if(document.visibilityState!=='visible')return;if(!emp())return;rec('OPEN',ver()+(navigator.onLine?'':' • offline'),600);try{window.rcadsSyncClock&&window.rcadsSyncClock()}catch(_){}setTimeout(clock,4000);gps()}
+  function wrapQr(){const f=window.rcadsEmployeeRefreshQr;if(typeof f!=='function'||f.__r637)return;const w=function(){const r=f.apply(this,arguments);try{if(emp()){rec('QR',(navigator.onLine?'online':'NO INTERNET')+(GPSST?' • location '+GPSST:''),600);clock()}}catch(_){}return r};w.__r637=1;window.rcadsEmployeeRefreshQr=w;try{rcadsEmployeeRefreshQr=w}catch(_){}}
+  function wrapGeo(){try{const g=navigator.geolocation;if(!g||g.__r637)return;const W=fn=>function(ok,err,opt){const e2=function(x){try{rec('GPSERR',({1:'not allowed',2:'location off / no signal',3:'too slow'})[x&&x.code]||'failed',600)}catch(_){}if(typeof err==='function')return err.apply(this,arguments)};return fn.call(g,ok,e2,opt)};
+    g.getCurrentPosition=W(g.getCurrentPosition);g.watchPosition=W(g.watchPosition);g.__r637=1}catch(e){}}
+  document.addEventListener('click',ev=>{try{const b=ev.target.closest&&ev.target.closest('button,[role=button],a');if(b)lastClick=String(b.textContent||'').replace(/\s+/g,' ').trim().slice(0,40)}catch(_){}},true);
+  const IGN=/ResizeObserver|Script error|Load failed|NetworkError|Failed to fetch|AbortError|The play\(\) request/i;
+  window.addEventListener('error',ev=>{try{const m=String(ev.message||'');if(!m||IGN.test(m))return;rec('ERR',m.slice(0,90)+(lastClick?' • after: '+lastClick:''),600)}catch(_){}});
+  window.addEventListener('unhandledrejection',ev=>{try{const m=String((ev.reason&&(ev.reason.message||ev.reason))||'');if(!m||IGN.test(m))return;rec('ERR',m.slice(0,90)+(lastClick?' • after: '+lastClick:''),600)}catch(_){}});
+  window.addEventListener('offline',()=>rec('OFF','',60));window.addEventListener('online',()=>{rec('ON','',60);setTimeout(clock,5000)});
+  document.addEventListener('visibilitychange',open);
+  wrapGeo();setInterval(()=>{try{wrapQr();login()}catch(_){}},2000);setInterval(()=>{try{if(emp())clock()}catch(_){}},5*60000);
+  /* --- cloud: only the HR device keeps the other phones' logs; a phone keeps only its own --- */
+  try{const o=window.rcadsCloudShouldSyncKey;if(typeof o==='function'&&!o.__r637){const w=function(k){if(!o.apply(this,arguments))return false;k=String(k||'');if(k.indexOf(PFX)===0){let ap=false;try{ap=rcadsCloudApplyingRemote}catch(e){}if(ap)return isHr()}return true};w.__r637=1;window.rcadsCloudShouldSyncKey=w;try{rcadsCloudShouldSyncKey=w}catch(_){}}}catch(e){}
+  /* ---------- HR ---------- */
+  const RC={SRF:'San Rafael',CAB:'Cabanatuan',SJ:'San Juan',ANG:'Angeles',SF:'San Fernando'};
+  function all(){const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf(PFX)!==0)continue;try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.code)out.push(o)}catch(e){}}return out}
+  function people(days){const lim=Date.now()-days*864e5,by={};all().forEach(o=>{const ev=(o.ev||[]).filter(x=>x[0]>=lim);const p=by[o.code]||(by[o.code]={code:o.code,name:o.name,phones:new Set(),ev:[],devs:[]});p.name=o.name||p.name;p.phones.add(o.dev);p.devs.push({dev:o.dev,ua:o.ua,ver:o.ver});ev.forEach(x=>p.ev.push({t:x[0],type:x[1],d:x[2],sk:x[3],on:x[4],real:x[5],dev:o.dev}))});
+    return Object.values(by).map(p=>{const n=t=>p.ev.filter(x=>x.type===t).length;const qrOff=p.ev.filter(x=>x.type==='QR'&&!x.on).length;
+      const f={clock:n('CLOCK'),shared:n('SHARED'),newdev:n('NEWDEV'),gps:n('GPS')+n('GPSERR'),off:n('OFF')+qrOff,err:n('ERR'),phones:p.phones.size};
+      const score=f.clock*5+f.shared*5+(f.phones>1?4*(f.phones-1):0)+f.newdev*3+f.gps*2+f.off;p.f=f;p.score=score;
+      p.verdict=(f.clock||f.shared||f.phones>1)?'⚠ PHONE WAS CHANGED / SHARED':(f.err&&!f.off&&!f.gps)?'🐞 POSSIBLE RCADS PROBLEM':(f.off||f.gps)?'📴 INTERNET / LOCATION OFF':'✓ OK';return p}).sort((a,b)=>b.score-a.score||String(a.code).localeCompare(String(b.code)))}
+  const S={days:15,br:'',sel:'',q:''};
+  function fmt(t){const d=new Date(t);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
+  function chips(f){const c=[];if(f.clock)c.push('<b class="b">⏰ wrong phone time ×'+f.clock+'</b>');if(f.shared)c.push('<b class="b">👥 other account ×'+f.shared+'</b>');if(f.phones>1)c.push('<b class="b">📱 '+f.phones+' phones</b>');if(f.newdev)c.push('<b class="w">🧹 new phone / data cleared ×'+f.newdev+'</b>');if(f.gps)c.push('<b class="w">📍 location off ×'+f.gps+'</b>');if(f.off)c.push('<b class="w">📴 no internet ×'+f.off+'</b>');if(f.err)c.push('<b class="e">🐞 RCADS error ×'+f.err+'</b>');return c.join(' ')||'<span class="ok">no warning</span>'}
+  function listHtml(){let L=people(S.days);if(S.br)L=L.filter(p=>U(p.code).split('-')[0]===S.br);if(S.q){const q=U(S.q);L=L.filter(p=>(U(p.name)+' '+U(p.code)).indexOf(q)>=0)}
+    if(!L.length)return '<div class="r637-n">No phone log yet'+(S.br||S.q?' for this filter':'')+'. The logs come in when employees open RCADS with the new version (cloud sync).</div>';
+    return '<table class="r637-t"><tr><th>Employee</th><th>Warnings (last '+S.days+' days)</th><th>Result</th><th></th></tr>'+L.map(p=>'<tr'+(p.code===S.sel?' class="on"':'')+'><td><b>'+esc(p.name)+'</b><br><small>'+esc(p.code)+' • '+esc(RC[U(p.code).split('-')[0]]||'')+'</small></td><td>'+chips(p.f)+'</td><td>'+esc(p.verdict)+'</td><td><button type="button" data-r637-open="'+esc(p.code)+'">TIMELINE</button></td></tr>').join('')+'</table>'}
+  function tlHtml(){if(!S.sel)return '';const p=people(S.days).find(x=>x.code===S.sel);if(!p)return '';const ev=p.ev.slice().sort((a,b)=>b.t-a.t).slice(0,300);
+    return '<div class="r637-tl"><div class="r637-h2">📱 '+esc(p.name)+' • '+esc(p.code)+' — '+esc(p.verdict)+'</div><div class="r637-n">Phones: '+p.devs.map(d=>'<b>'+esc(d.dev)+'</b> ('+esc(d.ua||'')+(d.ver?' • '+esc(d.ver):'')+')').join(' • ')+'</div>'
+      +'<table class="r637-t"><tr><th>When (real time)</th><th>What happened</th><th>Detail</th><th>Phone time</th><th>Internet</th><th>Phone</th></tr>'+ev.map(x=>'<tr class="'+(BAD[x.type]?'b':x.type==='ERR'?'e':(x.type==='OFF'||x.type==='GPSERR'||(x.type==='QR'&&!x.on))?'w':'')+'"><td>'+esc(fmt(x.t))+(x.real?'':' <small>(phone clock)</small>')+'</td><td>'+esc(T[x.type]||x.type)+'</td><td>'+esc(x.d)+'</td><td>'+(x.sk==null?'<small>?</small>':Math.abs(x.sk)<120?'OK':'<b>'+(x.sk>0?'+':'−')+Math.round(Math.abs(x.sk)/60)+' min</b>')+'</td><td>'+(x.on?'on':'<b>OFF</b>')+'</td><td>'+esc(x.dev)+'</td></tr>').join('')+'</table></div>'}
+  function secHtml(){return '<div class="r637-h">📱 PHONE BLACK BOX — HR ONLY</div><div class="r637-n">What happened on the employee\'s phone while RCADS was open: wrong phone time, internet off, location off, new phone / data cleared, another account on the same phone, RCADS errors. Use it to check a "RCADS did not work" excuse. Compare with the guard log of the same time.</div>'
+    +'<div class="r637-f"><select id="r637Br"><option value="">All branches</option>'+Object.entries(RC).map(([k,v])=>'<option value="'+k+'"'+(S.br===k?' selected':'')+'>'+v+'</option>').join('')+'</select><select id="r637Days">'+[3,7,15,31,60].map(d=>'<option value="'+d+'"'+(S.days===d?' selected':'')+'>Last '+d+' days</option>').join('')+'</select><input id="r637Q" placeholder="Name or EMPCODE" value="'+esc(S.q)+'"><button type="button" id="r637Ref">↻ REFRESH</button></div>'
+    +'<div id="r637List">'+listHtml()+'</div><div id="r637Tl">'+tlHtml()+'</div>'}
+  function draw(){const sec=document.getElementById('r637HrSection');if(!sec)return;sec.innerHTML=secHtml()}
+  function ensureHr(){const admin=document.getElementById('simpleHrAdminModal');if(!admin)return;const main=admin.querySelector('.rcads-hr-main');if(!main)return;const nav=admin.querySelector('.rcads-hr-nav');
+    if(nav&&!document.getElementById('r637HrNavBtn')){const bt=document.createElement('button');bt.id='r637HrNavBtn';bt.textContent='📱 Phone Black Box';bt.onclick=()=>{try{rcadsHrGo('r637HrSection')}catch(_){}draw()};nav.appendChild(bt)}
+    let sec=document.getElementById('r637HrSection');if(!sec){sec=document.createElement('div');sec.id='r637HrSection';sec.className='rcads-dashboard-section r637-hr';main.appendChild(sec);
+      sec.addEventListener('click',ev=>{const o=ev.target.closest&&ev.target.closest('[data-r637-open]');if(o){S.sel=o.getAttribute('data-r637-open');draw();setTimeout(()=>{const t=document.getElementById('r637Tl');t&&t.scrollIntoView({behavior:'smooth'})},50);return}
+        if(ev.target.id==='r637Ref'){const go=async()=>{try{if(typeof rcadsCloudPullMerge==='function')await rcadsCloudPullMerge()}catch(_){}draw()};go()}});
+      sec.addEventListener('change',ev=>{if(ev.target.id==='r637Br'){S.br=ev.target.value;draw()}if(ev.target.id==='r637Days'){S.days=+ev.target.value;draw()}});
+      sec.addEventListener('input',ev=>{if(ev.target.id==='r637Q'){S.q=ev.target.value;document.getElementById('r637List').innerHTML=listHtml()}});draw()}}
+  setInterval(()=>{try{ensureHr()}catch(e){}},2500);
+  window.rcadsR637={rec,people,all,key,dev:()=>DEV.id,_draw:draw,_login:login,_S:S};
 })();
 </script>
 </body></html>
