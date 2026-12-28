@@ -369,7 +369,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R634 HEAD 1 EDITS THE ACS IN RCADS (SEARCH NAME / EMPCODE) • R633 GUARD 2ND SCAN • FIND THE EMPLOYEE • ACS UNDERTIME APPROVED</title>
+<title>Rustica RCADS App — R635 MARKED RESIGNED / AWOL / TERMINATED / END OF CONTRACT = OUT OF THE ACTIVE LISTS • R634 HEAD 1 EDITS THE ACS • R633 GUARD 2ND SCAN</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -34969,7 +34969,7 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
   }
   async function processFiles(items,report){
     // items: [{name,u8,done:async()=>{}}]; manifest first
-    let man=null;const mi=items.find(x=>/\.json$/i.test(x.name));if(mi){try{man=JSON.parse(TD.decode(mi.u8))}catch(e){}}
+    let man=null;const mi=items.find(x=>/\.json$/i.test(x.name));if(mi){try{man=JSON.parse(TD.decode(mi.u8))}catch(e){}} try{if(man&&Array.isArray(man.separated)&&window.rcadsR635)window.rcadsR635.fromRcps(man.separated,man.created)}catch(e){} /* R635: marked people from RCPS */
     const key=myKey();const res=[];let posFile=null;
     for(const it of items){
       if(/\.json$/i.test(it.name)){res.push({it,ok:true,skip:true});continue}
@@ -39216,7 +39216,7 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
   function branches(){let s={};try{s=window.RUSTICA_BRANCHES||(typeof RUSTICA_BRANCHES!=='undefined'?RUSTICA_BRANCHES:{})}catch(e){}return Object.values(s||{}).filter(b=>b&&b.code)}
   function bName(c){const b=branches().find(x=>x.code===c);return b?b.name:String(c||'').replace(/_/g,' ')}
   function staff(b){let l=[];try{l=(window.rusticaManagerLoadBranchEmployeeMaster?.(b)||[]).filter(x=>x&&x.code)}catch(e){}if(b==='SAN_RAFAEL'){try{const seen=new Set(l.map(x=>U(x.code)));Object.values(employees||{}).forEach(e=>{if(e&&e.code&&!seen.has(U(e.code))){seen.add(U(e.code));l.push(e)}})}catch(e){}}
-    return l.filter(e=>!/RESIGN|TERMINAT|SEPARAT|AWOL|INACTIVE/.test(U(e.status)))}
+    return l.filter(e=>!/RESIGN|TERMINAT|SEPARAT|AWOL|INACTIVE/.test(U(e.status))&&!(window.rcadsIsSeparated&&window.rcadsIsSeparated(e.code)))}
   const KITCHEN_RE=/COOK|KITCHEN|DISH|PANTRY|CHEF|PREP|BAKER|BUTCHER|INVENTORY|UTILITY|STEWARD|GRILL|FRY/i;
   function deptOf(e){let d='';try{d=U(window.rcadsFormDept?window.rcadsFormDept(e):'')}catch(_){}if(d==='KITCHEN'||d==='DINING'||d==='ADMIN')return d;const x=U(e&&e.dept);if(x==='KITCHEN'||x==='DINING')return x;if(/MANAGE|ADMIN/.test(x))return 'ADMIN';return KITCHEN_RE.test((e&&e.position)||'')?'KITCHEN':'DINING'}
   function ctx(){try{if(window.__r634Ctx)return window.__r634Ctx;const a=typeof getCurrentApproverAssignment==='function'?getCurrentApproverAssignment():null;if(!a||!document.body.classList.contains('approver-only-mode'))return null;
@@ -39291,6 +39291,65 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
     el.innerHTML='<div class="r634-h">✏️ ACS EDITED BY HEAD 1 IN RCADS — ✅ AUTO-APPROVED</div><div class="r634-n">Used in the DTR right away. HR does not need to approve each one; ↩ UNDO only when needed.</div>'+(rows?'<div style="overflow:auto"><table class="r634-t"><tr><th>Saved</th><th>Branch</th><th>Employee</th><th>Day</th><th>Before → After</th><th>By</th><th></th></tr>'+rows+'</table></div>':'<div class="r634-n">No edit yet.</div>')}
   setInterval(()=>{try{tickHead()}catch(e){console.warn('R634 head',e)}try{tickHr()}catch(e){console.warn('R634 hr',e)}},1500);
   window.rcadsR634={apply,undo,logAll,current,entry,cutDays,deptOf,staff,_S:S,_tick:()=>{tickHead();tickHr()}};
+})();
+</script>
+<!-- RCADS PATCH: R635 MARKED (RESIGNED / AWOL / TERMINATED / END OF CONTRACT) = OUT OF THE ACTIVE LISTS AUTOMATICALLY -->
+<script id="rcadsR635Script">
+/* R635 — MARKED = OUT OF THE ACTIVE LISTS, AUTOMATICALLY (Dec 28, 2026, Jovi)
+   Only people with a MARK leave: RESIGNED, AWOL, TERMINATED, END OF CONTRACT (ENDO / abandonment).
+   The mark can come from:
+     1) RCPS (Previous Employees, Employee Master "gone", Employee Status Tracker, or the tag in the name,
+        e.g. "DELA CRUZ, JUAN (Resigned Dec.20,2026)") — sent in RCPS_LATEST.json with 📥 GET LATEST FROM RCPS;
+     2) the RCADS employee list (same tag in the name, or STATUS = RESIGNED / AWOL / TERMINATED / END OF CONTRACT);
+     3) HR's 🚪 Separated Employees (unchanged, as before).
+   They leave the day AFTER the last day (no last day = right away): Schedule / ACS forms, DTR Summary Log names,
+   guard search, Head 1 ACS edit search, approver lists, app login. Their DTR, payroll, 13th month and 201 stay.
+   Nobody without a mark is removed. HR's ↩ reinstate in 🚪 always wins.
+   RCADS → RCPS: the DTR Summary Log export carries a SEPARATED sheet (people HR marked in 🚪 in the last
+   120 days, this branch) so RCPS moves them to Previous Employees on import. */
+(function(){'use strict';
+  const U=v=>String(v??'').trim().toUpperCase();const pad=n=>String(n).padStart(2,'0');
+  const KEY='rcads_r635_rcps_separated_v1',SEP_KEY='rcads_r170_separated_v1';
+  const MARK=/\b(RESIGN\w*|AWOL|TERMINAT\w*|END\s+OF\s+CONTRACT|ENDO|ABANDON\w*)\b/i;
+  const MON={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,SEPT:9,OCT:10,NOV:11,DEC:12};
+  function read(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+  function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function today(){try{const t=window.rcadsTrueNow&&window.rcadsTrueNow();if(t)return ymd(new Date(t))}catch(e){}return ymd(new Date())}
+  /* "Dec.20,2026" "DEC 20, 2026" "SEPT.1,2026" "12/20/2026" "2026-12-20" → ISO; bad year → '' */
+  function iso(t){t=String(t||'').trim();if(!t)return '';let m=/(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);if(m)return m[1]+'-'+pad(m[2])+'-'+pad(m[3]);
+    m=/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/.exec(t);if(m)return m[3]+'-'+pad(m[1])+'-'+pad(m[2]);
+    m=/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEPT|SEP|OCT|NOV|DEC)[A-Z]*\.?\s*(\d{1,2})\s*,?\s*(\d{4})\b/i.exec(t);if(m)return m[3]+'-'+pad(MON[U(m[1])])+'-'+pad(m[2]);return ''}
+  function branches(){let s={};try{s=window.RUSTICA_BRANCHES||(typeof RUSTICA_BRANCHES!=='undefined'?RUSTICA_BRANCHES:{})}catch(e){}return Object.values(s||{}).filter(b=>b&&b.code)}
+  const RCPS2RCADS={SRF:'SAN_RAFAEL',CAB:'CABANATUAN',SJ:'SAN_JUAN',ANG:'ANGELES',SF:'SAN_FERNANDO'};
+  /* ---------- the marks ---------- */
+  let BUSY=false,CACHE=null,CAT=0,CSIG='';
+  function build(){const map=new Map();
+    const rc=read(KEY,null);((rc&&rc.list)||[]).forEach(x=>{const c=U(x&&x.code);if(!c||!MARK.test(String(x.status||'')))return;map.set(c,{code:c,name:x.name||'',status:U(x.status),lastDay:iso(x.lastDay),src:'RCPS'})});
+    branches().forEach(b=>{let l=[];try{l=window.rusticaManagerLoadBranchEmployeeMaster?.(b.code)||[]}catch(e){}if(b.code==='SAN_RAFAEL'){try{Object.values(employees||{}).forEach(e=>{if(e&&e.code&&!l.some(x=>U(x.code)===U(e.code)))l.push(e)})}catch(e){}}
+      l.forEach(e=>{if(!e||!e.code)return;const c=U(e.code);if(map.has(c))return;const nm=String(e.name||''),st=String(e.status||'');
+        const tag=/\(([^)]*)\)?\s*$/.exec(nm);let hit=null;if(tag&&MARK.test(tag[1]))hit={status:U(MARK.exec(tag[1])[1]),lastDay:iso(tag[1])};
+        else if(MARK.test(st)&&!/ACTIVE/i.test(st))hit={status:U(MARK.exec(st)[1]),lastDay:iso(e.lastDay||e.last_day||e.separationDate||st)};
+        if(hit)map.set(c,Object.assign({code:c,name:nm,src:'RCADS LIST'},hit))})});
+    return map}
+  function marks(){const raw=String((localStorage.getItem(KEY)||'').length);
+    if(CACHE&&Date.now()-CAT<15000&&raw===CSIG)return CACHE;if(BUSY)return CACHE||new Map();BUSY=true;try{CACHE=build();CAT=Date.now();CSIG=raw}catch(e){CACHE=CACHE||new Map()}finally{BUSY=false}return CACHE}
+  function reinstated(c){try{const d=read(SEP_KEY,null);return !!(d&&d.reinstated&&d.reinstated[c])}catch(e){return false}}
+  function autoOf(code){const c=U(code);if(!c||BUSY)return null;const r=marks().get(c);if(!r)return null;if(reinstated(c))return null;if(r.lastDay&&r.lastDay>=today())return null;return r}
+  const orig=window.rcadsIsSeparated;
+  window.rcadsIsSeparated=function(c){try{if(orig&&orig(c))return true}catch(e){}try{return !!autoOf(c)}catch(e){return false}};
+  /* ---------- from RCPS (📥 GET LATEST FROM RCPS) ---------- */
+  function fromRcps(list,created){if(!Array.isArray(list))return;const rows=list.map(x=>({code:U(x&&x.code),name:String(x&&x.name||''),status:String(x&&x.status||''),lastDay:iso(x&&x.lastDay),branch:RCPS2RCADS[U(String(x&&x.code||'').split('-')[0])]||String(x&&x.branch||'')})).filter(x=>x.code&&MARK.test(x.status));
+    try{localStorage.setItem(KEY,JSON.stringify({at:created||new Date().toISOString(),list:rows}));try{rcadsCloudFlushQueue()}catch(_){}}catch(e){}CACHE=null}
+  /* ---------- RCADS → RCPS: SEPARATED sheet in the DTR Summary Log export ---------- */
+  const prevWb=window.buildEditableDTRWorkbook;
+  if(typeof prevWb==='function'){window.buildEditableDTRWorkbook=function(){const wb=prevWb.apply(this,arguments);try{
+    if(!wb||typeof XLSX==='undefined'||wb.SheetNames.indexOf('SEPARATED')>=0)return wb;let b='';try{b=rcadsR158DtrExportContext().branch}catch(e){}if(!b)return wb;
+    const d=read(SEP_KEY,null),lim=Date.now()-120*864e5,out=[];Object.values((d&&d.people)||{}).forEach(r=>{if(!r||!r.code||U(r.by)==='RUSTICA ID REGISTRY')return;if(d.reinstated&&d.reinstated[U(r.code)])return;
+      const br=r.branch||RCPS2RCADS[U(String(r.code).split('-')[0])]||'';if(br!==b)return;if(!(Date.parse(r.at||'')>=lim))return;if(!MARK.test(String(r.status||'')))return;
+      out.push([U(r.code),String(r.name||''),String(r.status||''),iso(r.lastDay)||String(r.lastDay||''),String(r.at||'').slice(0,10),String(r.by||'')])});
+    if(!out.length)return wb;const ws=XLSX.utils.aoa_to_sheet([['RCADS SEPARATED EMPLOYEES — for RCPS (moves them to Previous Employees)'],['EMPCODE','NAME','STATUS','LAST DAY','MARKED ON','BY']].concat(out));
+    ws['!cols']=[14,30,16,12,12,22].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'SEPARATED')}catch(e){console.warn('R635',e)}return wb}}
+  window.rcadsR635={fromRcps,autoOf,marks:()=>[...marks().values()],iso};
 })();
 </script>
 </body></html>
