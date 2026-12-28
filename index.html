@@ -369,7 +369,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R638 EDIT ACS ALSO FOR THE SCHEDULE MAKERS (e.g. Ms. Rosa) • R637 PHONE BLACK BOX • R636 EDIT ACS FOR EVERY HEAD 1 • R635 MARKED = OUT OF ACTIVE LISTS</title>
+<title>Rustica RCADS App — R639 SELF SCAN AT THE GUARD TABLE QR: 2ND TRY + TYPE YOUR EMPCODE • R638 EDIT ACS FOR SCHEDULE MAKERS • R637 PHONE BLACK BOX</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -26305,7 +26305,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
   function selfPrefetch(){const gps=selfGps().then(p=>({p}),e=>({e}));
     const pull=(async()=>{try{if(navigator.onLine&&typeof window.rcadsCloudPullMerge==='function'){await Promise.race([window.rcadsCloudPullMerge(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),8000))]);PULL_AT=Date.now()}}catch(e){}})();
     PRE={gps,pull,at:Date.now()}}
-  async function selfTable(raw){
+  async function selfTable(raw){const relax=!!(window.rcadsR639&&window.rcadsR639.relax());
     const me=meFromSession();if(!me){selfBox('<b>✗ NOT RECORDED</b><span>Log in to your own RCADS first.</span>','bad');return}
     const m=String(raw||'').trim().match(/^RCADS-GTQ\|([A-Z_]+)\|(-?[\d.]+)\|(-?[\d.]+)\|(\d+)\|([0-9A-F]+)$/i);
     if(!m){selfBox('<b>✗ NOT THE GUARD TABLE QR</b><span>Scan the printed GUARD TABLE QR on the guard table.</span>','bad');return}
@@ -26315,13 +26315,13 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     if(PRE&&PRE.pull){try{await PRE.pull}catch(e){}rec=tq()}   /* R583: the cloud check already started at the button */
     else if(navigator.onLine&&Date.now()-PULL_AT>30000&&typeof window.rcadsCloudPullMerge==='function'){try{await Promise.race([window.rcadsCloudPullMerge(),new Promise(r=>setTimeout(r,8000))]);PULL_AT=Date.now()}catch(e){}rec=tq()}
     if(!rec||U(rec.k)!==k){try{if(navigator.onLine&&typeof window.rcadsCloudPullMerge==='function')await Promise.race([window.rcadsCloudPullMerge(),new Promise(r=>setTimeout(r,8000))])}catch(e){}rec=tq()}
-    if(!rec||U(rec.k)!==k){selfBox('<b>✗ OLD OR UNKNOWN TABLE QR</b><span>This is not the current Guard Table QR of '+esc(bName(b))+'. Ask the Guard to scan your QR instead.</span>','bad');return}
-    let p;try{const pre=PRE&&PRE.gps&&Date.now()-PRE.at<60000?await PRE.gps:null;PRE=null;if(pre&&pre.p)p=pre.p;else p=await selfGps()}catch(e){selfBox('<b>✗ NOT RECORDED</b><span>'+(e&&e.code===1?'Location is BLOCKED for this app. Allow Location, then try again.':'Location is OFF / not available. Turn ON Location, then try again.')+'</span>','bad');return}
-    const R=6371000,t=x=>x*Math.PI/180,dl=t(p.coords.latitude-rec.lat),dn=t(p.coords.longitude-rec.lng),h=Math.sin(dl/2)**2+Math.cos(t(rec.lat))*Math.cos(t(p.coords.latitude))*Math.sin(dn/2)**2;
-    const d=Math.round(2*R*Math.asin(Math.sqrt(h))),acc=Math.round(p.coords.accuracy||0),lim=(+rec.radius||50);
-    if(!(d<=lim+Math.min(acc,20))){selfBox('<b>✗ NOT AT THE GUARD TABLE</b><span>You are '+d+' m from the guard table of '+esc(bName(b))+' (limit '+lim+' m'+(acc>lim?', weak GPS ±'+acc+' m':'')+'). Nothing recorded.</span>','bad');return}
+    if((!rec||U(rec.k)!==k)&&!relax){selfBox('<b>✗ OLD OR UNKNOWN TABLE QR</b><span>This is not the current Guard Table QR of '+esc(bName(b))+'. Ask the Guard to scan your QR instead.</span>','bad');return}
+    let p=null;try{const pre=PRE&&PRE.gps&&Date.now()-PRE.at<60000?await PRE.gps:null;PRE=null;if(pre&&pre.p)p=pre.p;else p=relax?null:await selfGps()}catch(e){if(!relax)selfBox('<b>✗ NOT RECORDED</b><span>'+(e&&e.code===1?'Location is BLOCKED for this app. Allow Location, then try again.':'Location is OFF / not available. Turn ON Location, then try again.')+'</span>','bad');if(!relax)return}
+    let d='not checked',acc=0;if(!relax&&p&&rec){const R=6371000,t=x=>x*Math.PI/180,dl=t(p.coords.latitude-rec.lat),dn=t(p.coords.longitude-rec.lng),h=Math.sin(dl/2)**2+Math.cos(t(rec.lat))*Math.cos(t(p.coords.latitude))*Math.sin(dn/2)**2;
+    d=Math.round(2*R*Math.asin(Math.sqrt(h)));acc=Math.round(p.coords.accuracy||0);const lim=(+rec.radius||50);
+    if(!(d<=lim+Math.min(acc,20))){selfBox('<b>✗ NOT AT THE GUARD TABLE</b><span>You are '+d+' m from the guard table of '+esc(bName(b))+' (limit '+lim+' m'+(acc>lim?', weak GPS ±'+acc+' m':'')+'). Nothing recorded.</span>','bad');return}}
     let txt;try{txt=await makePayload(me.code,me.branch,'GO',null,'GUARD','OWN')}catch(e){selfBox('<b>✗ NOT RECORDED</b><span>'+esc(e.message)+'</span>','bad');return}
-    SELF={code:U(me.code),label:SELF_LABEL,branch:b,until:Date.now()+SELF_MS,geo:{ok:true,at:new Date().toISOString(),distance:d,accuracy:acc,state:'AT THE GUARD TABLE ✓ ('+d+' m)'}};
+    SELF=relax?{code:U(me.code),label:'SELF — TABLE QR (2ND SCAN)',branch:b,until:Date.now()+SELF_MS,hs:'SELF SCAN — GUARD TABLE QR, 2ND SCAN (table / location check skipped, own QR was green)',geo:{ok:true,at:new Date().toISOString(),distance:'not checked',accuracy:0,state:'2ND SCAN • own QR was GREEN'}}:{code:U(me.code),label:SELF_LABEL,branch:b,until:Date.now()+SELF_MS,geo:{ok:true,at:new Date().toISOString(),distance:d,accuracy:acc,state:'AT THE GUARD TABLE ✓ ('+d+' m)'}};
     await guardHandle(txt);
   }
   document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
@@ -26331,9 +26331,12 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     const me=meFromSession();if(!me){alert('Log in to your own RCADS first.');return}
     const c=ONES[OK(me.code)];if(!c||!c.ok){alert('Your QR must show first (you must be at the branch, Location ON).');return}
     if(!confirm('GUARD BUSY OR NO GUARD ON DUTY?\n\nUse this ONLY when no Guard can scan your QR right now.\nScan the GUARD TABLE QR on the guard table, then choose TIME IN / TIME OUT (for an early TIME OUT choose the reason).\nYour record will show “SELF — TABLE QR” to HR. Less than 8 hours = UNDERTIME.\n\nContinue?'))return;
-    try{selfPrefetch()}catch(_){}
-    window.rcadsR181Scan('SCAN THE GUARD TABLE QR (GUARD BUSY)',raw=>{void selfTable(raw).catch(err=>selfBox('<b>✗ NOT RECORDED</b><span>'+esc(err.message)+'</span>','bad'))});
+    selfStart();
   });
+  function selfStart(){try{selfPrefetch()}catch(_){}try{window.__r639on=1}catch(_){}
+    window.rcadsR181Scan('SCAN THE GUARD TABLE QR (GUARD BUSY)',raw=>{void selfTable(raw).then(()=>{try{window.rcadsR639&&window.rcadsR639.after()}catch(_){}}).catch(err=>{selfBox('<b>✗ NOT RECORDED</b><span>'+esc(err.message)+'</span>','bad');try{window.rcadsR639&&window.rcadsR639.after()}catch(_){}})})}
+  /* R639: for the 2nd try / TYPE YOUR EMPCODE */
+  window.rcadsR181Self={start:selfStart,me:()=>meFromSession(),box:(h,c)=>selfBox(h,c),closeScanner:()=>{try{closeScanner()}catch(_){}},green:c=>{const o=ONES[OK(c)];return !!(o&&o.ok)},payload:(c,b)=>makePayload(c,b,'GO',null,'GUARD','OWN'),setSelf:o=>{SELF=Object.assign({until:Date.now()+SELF_MS},o)},handle:t=>guardHandle(t)};
 
   /* ---------------- GUARD: scan the employee PASS ---------------- */
   function guardLabel(){if(selfOn())return SELF.label;try{const a556=window.rcadsR556&&window.rcadsR556.label();if(a556)return a556}catch(e){}if(window.__r335HrMode)return window.rcadsR335Label;try{return getLoggedGuardLabel()||''}catch(e){return ''}}
@@ -26360,7 +26363,7 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
     const noBreak=st.state==='WORKING'?'<div class="r181-warn">Employee is currently on duty. Choose BREAK OUT for a personal break, ERRAND OUT for an authorized work errand, or TIME OUT to end duty.</div>':'';
     const head=noBreak+'<div class="r181-who"><b>'+esc(name)+'</b><span>'+esc(p.c)+(rustId(p.c)?' • '+esc(rustId(p.c)):'')+' • '+esc(bName(v.branch))+'</span><em>'+flags.map(esc).join(' • ').replace(/&amp;/g,'&')+'</em></div>';
     const base={handshake:p.t==='GO'?'ONE SCAN (QR 1 s, employee at the branch)':'MUTUAL QR',guardToken:p.g||'',geo:p.geo,guardGeo:guardGeo.post?'POST':'OK',guardGeoCheckedAt:guardGeo.at||new Date().toISOString(),phone:p.ph||'OWN',authorizedBy:gl,authorizedDepartment:'Security / Guard',dutyBranch:curBranch()};try{if(window.rcadsR556&&window.rcadsR556.label()===gl)Object.assign(base,window.rcadsR556.base())}catch(e){}
-    if(selfOn()&&gl===SELF.label)Object.assign(base,{handshake:'SELF SCAN — employee scanned the GUARD TABLE QR (Guard busy)',authorizedDepartment:'Self scan — Guard Table QR (Guard busy)',selfScan:true,tableQrBranch:SELF.branch,guardGeo:'OK (employee phone at the guard table, '+SELF.geo.distance+' m)',dutyBranch:SELF.branch});
+    if(selfOn()&&gl===SELF.label)Object.assign(base,{handshake:SELF.hs||'SELF SCAN — employee scanned the GUARD TABLE QR (Guard busy)',authorizedDepartment:'Self scan — Guard Table QR (Guard busy)',selfScan:true,tableQrBranch:SELF.branch,guardGeo:(typeof SELF.geo.distance==='number'?'OK (employee phone at the guard table, '+SELF.geo.distance+' m)':'NOT CHECKED — '+SELF.geo.state),dutyBranch:SELF.branch});
     pendingOut={p,name,base,emp:v.emp,head};
     /* R573: no automatic TIME OUT at night — events / preparation can go late; the Guard always chooses the action */
     resultBox('r181GuardRes',guardActionMenu(head,st),'');
@@ -39032,7 +39035,7 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
     if(!L.length)return '<div class="r633-none">No employee found. Type the EMPCODE or part of the name.</div>';
     return L.map(e=>'<button type="button" class="r633-pick" data-r633-pick="'+esc(e.code)+'"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.pos?' • '+esc(e.pos):'')+(e.here?'':' • '+esc(e.branch.replace(/_/g,' ')))+'</small></button>').join('')}
   function openManual(code,why){
-    const I=inner();if(!I)return;let gl='';try{gl=I.guardLabel()}catch(e){}if(!gl)return;
+    const I=inner();if(!I)return;let gl='';try{gl=I.guardLabel()}catch(e){}if(!gl||/^SELF/.test(gl))return;
     try{I.closeScanner()}catch(e){}
     relax(MANUAL_RELAX_MS);MQ=U(code||'');MWHY=why||'';
     try{I.setPending(null)}catch(e){}
@@ -39464,6 +39467,49 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
       sec.addEventListener('input',ev=>{if(ev.target.id==='r637Q'){S.q=ev.target.value;document.getElementById('r637List').innerHTML=listHtml()}});draw()}}
   setInterval(()=>{try{ensureHr()}catch(e){}},2500);
   window.rcadsR637={rec,people,all,key,dev:()=>DEV.id,_draw:draw,_login:login,_S:S};
+})();
+</script>
+<!-- RCADS PATCH: R639 SELF SCAN AT THE GUARD TABLE QR: 2ND TRY + TYPE YOUR EMPCODE -->
+<style id="rcadsR639Css">
+.r639{text-align:left}.r639-t{display:block;font-size:16px;font-weight:900;color:#2f6b3a}.r639-s{display:block;font-size:12.5px;margin:4px 0 8px}
+#r639Code{width:100%;box-sizing:border-box;padding:12px;border:2px solid #2f6b3a;border-radius:10px;font-size:18px;font-weight:900;text-transform:uppercase}
+.r639-m{margin-top:6px;font-weight:800;color:#a1281f;font-size:12.5px}
+</style>
+<script id="rcadsR639Script">
+/* R639 — SELF SCAN AT THE GUARD TABLE QR: 2ND TRY + TYPE YOUR EMPCODE (Dec 28, 2026, Jovi)
+   For the employee's OWN attendance, when the Guard is busy / not at the table (🛡 button under the GREEN QR):
+   1st try: as before (current table QR + location at the table).
+   2nd try (within 3 min): the table QR is accepted even if the table / location check fails — the employee's QR
+     is already GREEN (= at the branch, R505).
+   Still not working (2 failed tries, or the camera cannot read the table QR for 2×5 s): 🔎 TYPE YOUR EMPCODE →
+     choose TIME IN / BREAK OUT … → recorded. Own EMPCODE only, own phone only, only while the own QR is GREEN.
+   HR sees on the record: "SELF — TABLE QR (2ND SCAN)" or "SELF — TYPED EMPCODE (TABLE QR NOT SCANNED)". */
+(function(){'use strict';
+  const U=v=>String(v??'').trim().toUpperCase();const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  let F={n:0,at:0},ON=false;const WIN=3*60000,UNREAD=5000;
+  const I=()=>window.rcadsR181Self||null;
+  function relax(){return F.n>=1&&Date.now()-F.at<WIN}
+  function fail(){if(Date.now()-F.at>WIN)F={n:0,at:0};F.n++;F.at=Date.now();if(F.n>=2){setTimeout(typed,150);return}
+    const r=document.getElementById('r580Res');if(r&&!r.querySelector('[data-r639-again]'))r.insertAdjacentHTML('beforeend','<button type="button" class="r181-btn" data-r639-again style="width:100%;margin-top:10px">📷 SCAN AGAIN (2nd try)</button>')}
+  function after(){const r=document.getElementById('r580Res');const bad=r&&/\bbad\b/.test(r.className);if(bad)fail();else{F={n:0,at:0}}}
+  function start(){const x=I();if(!x)return;const me=x.me();if(!me||!x.green(me.code)){x.box('<b>✗ NOT RECORDED</b><span>Your QR must be GREEN first (at the branch, Location ON).</span>','bad');return}ON=true;try{window.__r633cam=null}catch(_){}x.start()}
+  function typed(){const x=I();if(!x)return;try{x.closeScanner()}catch(_){}const me=x.me();if(!me)return;
+    x.box('<div class="r639"><b class="r639-t">🔎 TYPE YOUR EMPCODE</b><span class="r639-s">The Guard Table QR could not be scanned (2 tries). Type <b>YOUR</b> EMPCODE, then choose the log.</span><input type="text" id="r639Code" autocomplete="off" autocapitalize="characters" placeholder="e.g. SRF-EMP12"><button type="button" class="r181-btn" data-r639-go style="width:100%;margin-top:8px">✓ CONTINUE</button><div id="r639Msg" class="r639-m"></div></div>','');
+    setTimeout(()=>{const i=document.getElementById('r639Code');if(i)try{i.focus()}catch(_){}},120)}
+  async function go(){const x=I();if(!x)return;const me=x.me();const msg=t=>{const m=document.getElementById('r639Msg');if(m)m.textContent=t};
+    if(!me){msg('Log in to your own RCADS first.');return}const v=U((document.getElementById('r639Code')||{}).value||'').replace(/\s+/g,'');
+    if(!v){msg('Type your EMPCODE.');return}if(v!==U(me.code)&&v.replace(/-/g,'')!==U(me.code).replace(/-/g,'')){msg('✗ This is not YOUR EMPCODE. You can log only your own attendance.');return}
+    if(!x.green(me.code)){msg('✗ Your QR must be GREEN first (at the branch, Location ON).');return}
+    let txt;try{txt=await x.payload(me.code,me.branch)}catch(e){msg('✗ '+e.message);return}
+    x.setSelf({code:U(me.code),label:'SELF — TYPED EMPCODE (TABLE QR NOT SCANNED)',branch:me.branch,hs:'SELF LOG — employee TYPED the EMPCODE (Guard Table QR could not be scanned, own QR was green)',geo:{ok:true,at:new Date().toISOString(),distance:'not checked',accuracy:0,state:'TYPED EMPCODE • own QR was GREEN'}});
+    F={n:0,at:0};await x.handle(txt)}
+  document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('[data-r639-again]')){start();return}if(t.closest('[data-r639-go]')){void go();return}if(t.closest('[data-r580-close]')){ON=false;try{window.__r639on=0}catch(_){}}});
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='r639Code')void go()});
+  /* camera cannot read the table QR: 5 s → hint, 10 s → 2nd try counted, then TYPE YOUR EMPCODE */
+  setInterval(()=>{try{if(!(ON||window.__r639on))return;const cam=window.__r633cam;const sc=document.getElementById('r181Scan');if(!sc||!cam||cam.guard||!cam.at||cam.read)return;
+    const el=Date.now()-cam.at;if(!cam.r639a&&el>=UNREAD){cam.r639a=1;const m=sc.querySelector('#r181ScanMsg');if(m)m.textContent='Cannot read the table QR yet — hold it steady, closer, no glare…'}
+    if(!cam.r639b&&el>=2*UNREAD){cam.r639b=1;F={n:1,at:Date.now()};fail()}}catch(_){}},400);
+  window.rcadsR639={relax,after,read:()=>{},typed,_F:()=>F};
 })();
 </script>
 </body></html>
