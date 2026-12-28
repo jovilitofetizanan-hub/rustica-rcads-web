@@ -369,7 +369,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R639 SELF SCAN AT THE GUARD TABLE QR: 2ND TRY + TYPE YOUR EMPCODE • R638 EDIT ACS FOR SCHEDULE MAKERS • R637 PHONE BLACK BOX</title>
+<title>Rustica RCADS App — R641 BLACK BOX: WHAT THEY DID TO RCADS (MESSENGER, DATA CLEARED, STORAGE FULL, CLOSED, 2 TABS, OLD PHONE) WITH DATES • R640 • R639 SELF SCAN</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -39367,7 +39367,7 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
   window.rcadsR635={fromRcps,autoOf,marks:()=>[...marks().values()],iso};
 })();
 </script>
-<!-- RCADS PATCH: R637 PHONE BLACK BOX (HR only) -->
+<!-- RCADS PATCH: R637/R640 PHONE BLACK BOX (HR only) -->
 <style id="rcadsR637Css">
 .r637-hr{padding:14px;border-radius:14px;background:#fffaf2;border:2px solid #5b3519;color:#3d2615;margin:10px 0}
 .r637-h{font-weight:900;font-size:16px;color:#5b3519}.r637-h2{font-weight:900;font-size:14px;color:#5b3519;margin:12px 0 4px}
@@ -39394,8 +39394,8 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
   const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   const PFX='rcads_r637_bb_',DEVK='r637_dev',LASTK='r637_last_code',HRF='rustica_r167_hrdevice_pin_flag',MAX=150;
   const T={OPEN:'App opened',QR:'QR shown',OFF:'No internet',ON:'Internet back',CLOCK:'PHONE TIME IS WRONG',GPS:'Location OFF / not allowed',GPSERR:'Location failed',
-    NEWDEV:'NEW PHONE or DATA CLEARED',SHARED:'ANOTHER ACCOUNT USED THIS PHONE',BATT:'Battery very low',ERR:'RCADS error',LOGIN:'Logged in'};
-  const BAD={CLOCK:1,SHARED:1,NEWDEV:1,GPS:1};
+    NEWDEV:'NEW PHONE or DATA CLEARED',SHARED:'ANOTHER ACCOUNT USED THIS PHONE',BATT:'Battery very low',ERR:'RCADS error',LOGIN:'Logged in',QRNO:'QR NOT SHOWN — what the phone said',SELFFAIL:'Self scan (table QR) FAILED — what the phone said',SELFOK:'Self scan saved',SEE:'Message on the phone',INAPP:'OPENED INSIDE MESSENGER / FACEBOOK (not Chrome)',LOWSTORE:'PHONE STORAGE ALMOST FULL / PRIVATE MODE',SAVEFAIL:'COULD NOT SAVE — storage full',KILLED:'RCADS CLOSED SUDDENLY while on screen (crash / froze / force closed)',TABS:'RCADS OPEN TWICE (2 tabs / 2 browsers)',PHONE:'Phone / browser'};
+  const BAD={CLOCK:1,SHARED:1,NEWDEV:1,GPS:1,INAPP:1,TABS:1};
   function isHr(){try{return localStorage.getItem(HRF)==='1'||localStorage.getItem('r182_device_role')==='HR'}catch(e){return false}}
   function emp(){let e=null;try{e=currentEmployee}catch(_){}if(!e||!e.code)return null;const B=document.body&&document.body.classList;if(!B)return null;
     if(B.contains('guard-session-active')||B.contains('hr-session-active')||B.contains('manager-session-active'))return null;
@@ -39425,7 +39425,7 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
     if(DEV.fresh&&!load(c))rec('NEWDEV','first log on this phone',60);
     rec('LOGIN',ver()+' • '+ua(),300);try{window.rcadsSyncClock&&window.rcadsSyncClock()}catch(_){}setTimeout(clock,4000);gps();batt()}
   function open(){if(document.visibilityState!=='visible')return;if(!emp())return;rec('OPEN',ver()+(navigator.onLine?'':' • offline'),600);try{window.rcadsSyncClock&&window.rcadsSyncClock()}catch(_){}setTimeout(clock,4000);gps()}
-  function wrapQr(){const f=window.rcadsEmployeeRefreshQr;if(typeof f!=='function'||f.__r637)return;const w=function(){const r=f.apply(this,arguments);try{if(emp()){rec('QR',(navigator.onLine?'online':'NO INTERNET')+(GPSST?' • location '+GPSST:''),600);clock()}}catch(_){}return r};w.__r637=1;window.rcadsEmployeeRefreshQr=w;try{rcadsEmployeeRefreshQr=w}catch(_){}}
+  function wrapQr(){const f=window.rcadsEmployeeRefreshQr;if(typeof f!=='function'||f.__r637)return;const w=function(){const r=f.apply(this,arguments);try{if(emp()&&document.querySelector('#r181Pass .r181-pass svg')){rec('QR',(navigator.onLine?'online':'NO INTERNET')+(GPSST?' • location '+GPSST:''),600);clock()}}catch(_){}return r};w.__r637=1;window.rcadsEmployeeRefreshQr=w;try{rcadsEmployeeRefreshQr=w}catch(_){}}
   function wrapGeo(){try{const g=navigator.geolocation;if(!g||g.__r637)return;const W=fn=>function(ok,err,opt){const e2=function(x){try{rec('GPSERR',({1:'not allowed',2:'location off / no signal',3:'too slow'})[x&&x.code]||'failed',600)}catch(_){}if(typeof err==='function')return err.apply(this,arguments)};return fn.call(g,ok,e2,opt)};
     g.getCurrentPosition=W(g.getCurrentPosition);g.watchPosition=W(g.watchPosition);g.__r637=1}catch(e){}}
   document.addEventListener('click',ev=>{try{const b=ev.target.closest&&ev.target.closest('button,[role=button],a');if(b)lastClick=String(b.textContent||'').replace(/\s+/g,' ').trim().slice(0,40)}catch(_){}},true);
@@ -39433,6 +39433,38 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
   window.addEventListener('error',ev=>{try{const m=String(ev.message||'');if(!m||IGN.test(m))return;rec('ERR',m.slice(0,90)+(lastClick?' • after: '+lastClick:''),600)}catch(_){}});
   window.addEventListener('unhandledrejection',ev=>{try{const m=String((ev.reason&&(ev.reason.message||ev.reason))||'');if(!m||IGN.test(m))return;rec('ERR',m.slice(0,90)+(lastClick?' • after: '+lastClick:''),600)}catch(_){}});
   window.addEventListener('offline',()=>rec('OFF','',60));window.addEventListener('online',()=>{rec('ON','',60);setTimeout(clock,5000)});
+  /* R640: what the employee SAW — the reason the QR did not show (far from the branch, location off, not set up, blocked…)
+     and every failed self scan at the Guard Table QR, word for word */
+  let LQ='',LS='';
+  function txt(el){return el?String(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim():''}
+  function watchScreen(){if(!emp())return;const pass=document.getElementById('r181Pass');
+    if(pass&&pass.offsetParent!==null){const ok=!!pass.querySelector('.r181-pass canvas,.r181-pass img,.r181-pass svg');const t=txt(pass);
+      if(!ok&&t&&!/Preparing your QR/i.test(t)){const k=t.slice(0,140);if(k!==LQ){LQ=k;rec('QRNO',k,0)}else rec('QRNO',k,900)}else if(ok){LQ='';rec('QR',(navigator.onLine?'online':'NO INTERNET')+(GPSST?' • location '+GPSST:''),600)}}
+    const r=document.getElementById('r580Res');if(r&&document.getElementById('r580Box')){const t=txt(r),bad=/\bbad\b/.test(r.className);
+      if(t&&t!==LS){LS=t;if(bad)rec('SELFFAIL',t.slice(0,140),0);else if(/Saved to|RECORDED/i.test(t)&&!/NOT RECORDED/i.test(t))rec('SELFOK',t.slice(0,90),0)}}else LS=''}
+  setInterval(()=>{try{watchScreen()}catch(_){}},3000);
+  /* R641: WHAT THEY DID TO RCADS — Messenger / Facebook browser, private mode / storage full, could not save,
+     closed suddenly while on screen, RCADS open twice, old / weak phone. (Data cleared = HR sees a new RCADS id
+     on the same phone model.) */
+  function inApp(){const u=navigator.userAgent||'';return /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|MicroMessenger|TikTok|; wv\)/i.test(u)?(/Messenger|Orca/i.test(u)?'Messenger':/Instagram/i.test(u)?'Instagram':/FB/i.test(u)?'Facebook':/TikTok/i.test(u)?'TikTok':'app browser (WebView)'):''}
+  function phoneInfo(){const u=navigator.userAgent||'';const a=/Android ([\d.]+)/.exec(u),c=/Chrome\/(\d+)/.exec(u),i=/OS (\d+)_/.exec(u);const mem=navigator.deviceMemory||0,cpu=navigator.hardwareConcurrency||0;
+    const weak=(a&&parseFloat(a[1])<9)||(c&&+c[1]<90)||(mem&&mem<=2)||(i&&+i[1]<14);return {t:(a?'Android '+a[1]:i?'iOS '+i[1]:'')+(c?' • Chrome '+c[1]:'')+(mem?' • RAM '+mem+' GB':'')+(cpu?' • '+cpu+' cores':''),weak:!!weak}}
+  let PEND=[];
+  try{const os=Storage.prototype.setItem;if(!os.__r641){const w=function(k,v){try{return os.call(this,k,v)}catch(e){if(this===localStorage&&/quota|exceed|full/i.test(String(e&&(e.name+' '+e.message)))){PEND.push([Date.now(),String(k).slice(0,40)])}throw e}};w.__r641=1;Storage.prototype.setItem=w}}catch(_){}
+  async function storage(){try{if(!navigator.storage||!navigator.storage.estimate)return;const e=await navigator.storage.estimate();const q=e.quota||0,u=e.usage||0,free=(q-u)/1048576;
+    if(q&&(q<120*1048576||free<25))rec('LOWSTORE','space for RCADS: '+Math.max(0,Math.round(free))+' MB free of '+Math.round(q/1048576)+' MB',3600)}catch(_){}}
+  function flushPend(){if(!PEND.length)return;const n=PEND.length,k=PEND[PEND.length-1][1];PEND=[];rec('SAVEFAIL',n+'× (last: '+k+')',300)}
+  const ALIVE='r641_alive';
+  function alive(clean){try{localStorage.setItem(ALIVE,JSON.stringify({t:Date.now(),c:clean?1:0,code:(emp()||{}).code||''}))}catch(_){}}
+  let PREV=null;try{PREV=JSON.parse(localStorage.getItem(ALIVE)||'null')}catch(_){}
+  let TAB=null;try{TAB=new BroadcastChannel('rcads_r641');const me=Math.random().toString(36).slice(2);TAB.onmessage=ev=>{const d=ev.data||{};if(d.id===me)return;if(d.q)TAB.postMessage({id:me,a:1});if(d.a)rec('TABS','another RCADS is open on this phone',1800)};setTimeout(()=>{try{TAB.postMessage({id:me,q:1})}catch(_){}},3000)}catch(_){}
+  let DID=false;
+  function didCheck(){const e=emp();if(!e||DID)return;DID=true;const ia=inApp();if(ia)rec('INAPP',ia+' — camera / location / saving may fail; open RCADS in Chrome',0);
+    const pi=phoneInfo();rec('PHONE',pi.t+(pi.weak?' • OLD / WEAK PHONE':''),86400);
+    if(PREV&&!PREV.c&&PREV.t&&Date.now()-PREV.t<6*3600000&&(!PREV.code||U(PREV.code)===U(e.code)))rec('KILLED','last seen '+new Date(PREV.t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),0);
+    storage()}
+  setInterval(()=>{try{if(emp()){didCheck();flushPend();if(document.visibilityState==='visible')alive(false)}}catch(_){}},10000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')alive(true)});window.addEventListener('pagehide',()=>alive(true));
   document.addEventListener('visibilitychange',open);
   wrapGeo();setInterval(()=>{try{wrapQr();login()}catch(_){}},2000);setInterval(()=>{try{if(emp())clock()}catch(_){}},5*60000);
   /* --- cloud: only the HR device keeps the other phones' logs; a phone keeps only its own --- */
@@ -39440,20 +39472,21 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
   /* ---------- HR ---------- */
   const RC={SRF:'San Rafael',CAB:'Cabanatuan',SJ:'San Juan',ANG:'Angeles',SF:'San Fernando'};
   function all(){const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf(PFX)!==0)continue;try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.code)out.push(o)}catch(e){}}return out}
-  function people(days){const lim=Date.now()-days*864e5,by={};all().forEach(o=>{const ev=(o.ev||[]).filter(x=>x[0]>=lim);const p=by[o.code]||(by[o.code]={code:o.code,name:o.name,phones:new Set(),ev:[],devs:[]});p.name=o.name||p.name;p.phones.add(o.dev);p.devs.push({dev:o.dev,ua:o.ua,ver:o.ver});ev.forEach(x=>p.ev.push({t:x[0],type:x[1],d:x[2],sk:x[3],on:x[4],real:x[5],dev:o.dev}))});
+  let NEWEST=0;function people(days){const lim=Date.now()-days*864e5,by={};NEWEST=Math.max(0,...all().map(o=>+String(o.ver||'').replace(/\D/g,'')||0),+String((/\bR(\d{3,4})\b/.exec(document.title)||[])[1]||0));all().forEach(o=>{const ev=(o.ev||[]).filter(x=>x[0]>=lim);const p=by[o.code]||(by[o.code]={code:o.code,name:o.name,phones:new Set(),ev:[],devs:[]});p.name=o.name||p.name;p.phones.add(o.dev);p.devs.push({dev:o.dev,ua:o.ua,ver:o.ver,at:o.at,first:((o.ev||[])[0]||[])[0]||0});ev.forEach(x=>p.ev.push({t:x[0],type:x[1],d:x[2],sk:x[3],on:x[4],real:x[5],dev:o.dev}))});
     return Object.values(by).map(p=>{const n=t=>p.ev.filter(x=>x.type===t).length;const qrOff=p.ev.filter(x=>x.type==='QR'&&!x.on).length;
-      const f={clock:n('CLOCK'),shared:n('SHARED'),newdev:n('NEWDEV'),gps:n('GPS')+n('GPSERR'),off:n('OFF')+qrOff,err:n('ERR'),phones:p.phones.size};
-      const score=f.clock*5+f.shared*5+(f.phones>1?4*(f.phones-1):0)+f.newdev*3+f.gps*2+f.off;p.f=f;p.score=score;
-      p.verdict=(f.clock||f.shared||f.phones>1)?'⚠ PHONE WAS CHANGED / SHARED':(f.err&&!f.off&&!f.gps)?'🐞 POSSIBLE RCADS PROBLEM':(f.off||f.gps)?'📴 INTERNET / LOCATION OFF':'✓ OK';return p}).sort((a,b)=>b.score-a.score||String(a.code).localeCompare(String(b.code)))}
+      const f={clock:n('CLOCK'),shared:n('SHARED'),newdev:n('NEWDEV'),gps:n('GPS')+n('GPSERR'),off:n('OFF')+qrOff,err:n('ERR'),phones:p.phones.size,qrno:n('QRNO'),selff:n('SELFFAIL'),inapp:n('INAPP'),store:n('LOWSTORE')+n('SAVEFAIL'),killed:n('KILLED'),tabs:n('TABS'),weak:p.ev.some(x=>x.type==='PHONE'&&/OLD \/ WEAK/.test(x.d))?1:0,old:0,cleared:0};f.at={};p.ev.forEach(x=>{(f.at[x.type]=f.at[x.type]||[]).push(x.t)});(function(){const byUa={};p.devs.forEach(d=>{const k=String(d.ua||'');(byUa[k]=byUa[k]||[]).push(d.first||0)});f.clearedAt=[];Object.values(byUa).forEach(L=>{if(L.length>1){L.sort((a,b)=>a-b);f.cleared+=L.length-1;L.slice(1).forEach(t=>{if(t)f.clearedAt.push(t)})}});if(f.cleared){f.phones=Math.max(1,f.phones-f.cleared)}const vs=p.devs.map(d=>+String(d.ver||'').replace(/\D/g,'')||0);const mine=Math.max(0,...vs);if(mine&&NEWEST&&mine<NEWEST)f.old=NEWEST-mine})();
+      const score=f.clock*5+f.shared*5+(f.phones>1?4*(f.phones-1):0)+f.newdev*3+f.gps*2+f.off+f.qrno+f.selff+f.inapp*4+f.cleared*4+f.store*2+f.killed*2+f.tabs*3+(f.old?2:0)+f.weak;p.f=f;p.score=score;
+      p.verdict=(f.inapp||f.cleared||f.tabs)?'⚠ RCADS WAS MISUSED: '+[f.inapp?'opened in Messenger/Facebook':'',f.cleared?'data cleared '+f.cleared+'×':'',f.tabs?'open twice':''].filter(Boolean).join(' + '):(f.clock||f.shared||f.phones>1)?'⚠ PHONE WAS CHANGED / SHARED':(f.store||f.weak||f.killed)?'📱 PHONE PROBLEM: '+[f.store?'storage full':'',f.weak?'old / weak phone':'',f.killed?'closed suddenly '+f.killed+'×':''].filter(Boolean).join(' + '):(f.err&&!f.off&&!f.gps)?'🐞 POSSIBLE RCADS PROBLEM':(f.off||f.gps)?'📴 INTERNET / LOCATION OFF':(f.qrno||f.selff)?'🚫 QR / SCAN PROBLEM — read the TIMELINE':'✓ OK';return p}).sort((a,b)=>b.score-a.score||String(a.code).localeCompare(String(b.code)))}
   const S={days:15,br:'',sel:'',q:''};
   function fmt(t){const d=new Date(t);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
-  function chips(f){const c=[];if(f.clock)c.push('<b class="b">⏰ wrong phone time ×'+f.clock+'</b>');if(f.shared)c.push('<b class="b">👥 other account ×'+f.shared+'</b>');if(f.phones>1)c.push('<b class="b">📱 '+f.phones+' phones</b>');if(f.newdev)c.push('<b class="w">🧹 new phone / data cleared ×'+f.newdev+'</b>');if(f.gps)c.push('<b class="w">📍 location off ×'+f.gps+'</b>');if(f.off)c.push('<b class="w">📴 no internet ×'+f.off+'</b>');if(f.err)c.push('<b class="e">🐞 RCADS error ×'+f.err+'</b>');return c.join(' ')||'<span class="ok">no warning</span>'}
+  const DD=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  function chips(f){const D=L=>{L=[...new Set((L||[]).filter(Boolean).sort((a,b)=>b-a).map(DD))].slice(0,4);return L.length?' — '+L.join(', '):''};const AT=f.at||{};const c=[];if(f.clock)c.push('<b class="b">⏰ wrong phone time ×'+f.clock+D(AT.CLOCK)+'</b>');if(f.shared)c.push('<b class="b">👥 other account ×'+f.shared+D(AT.SHARED)+'</b>');if(f.phones>1)c.push('<b class="b">📱 '+f.phones+' phones</b>');if(f.newdev)c.push('<b class="w">🧹 new phone / data cleared ×'+f.newdev+D(AT.NEWDEV)+'</b>');if(f.gps)c.push('<b class="w">📍 location off ×'+f.gps+D((AT.GPS||[]).concat(AT.GPSERR||[]))+'</b>');if(f.off)c.push('<b class="w">📴 no internet ×'+f.off+D(AT.OFF)+'</b>');if(f.inapp)c.push('<b class="b">🔗 opened in Messenger/Facebook ×'+f.inapp+D(AT.INAPP)+'</b>');if(f.cleared)c.push('<b class="b">🧹 data cleared / reinstalled ×'+f.cleared+D(f.clearedAt)+'</b>');if(f.tabs)c.push('<b class="b">🗂 RCADS open twice ×'+f.tabs+D(AT.TABS)+'</b>');if(f.store)c.push('<b class="w">💾 storage full ×'+f.store+D((AT.LOWSTORE||[]).concat(AT.SAVEFAIL||[]))+'</b>');if(f.killed)c.push('<b class="w">💥 closed suddenly ×'+f.killed+D(AT.KILLED)+'</b>');if(f.old)c.push('<b class="w">📦 old version (R'+(NEWEST-f.old)+')</b>');if(f.weak)c.push('<b class="w">📱 old / weak phone</b>');if(f.qrno)c.push('<b class="w">🚫 QR not shown ×'+f.qrno+D(AT.QRNO)+'</b>');if(f.selff)c.push('<b class="w">🛡 self scan failed ×'+f.selff+D(AT.SELFFAIL)+'</b>');if(f.err)c.push('<b class="e">🐞 RCADS error ×'+f.err+D(AT.ERR)+'</b>');return c.join(' ')||'<span class="ok">no warning</span>'}
   function listHtml(){let L=people(S.days);if(S.br)L=L.filter(p=>U(p.code).split('-')[0]===S.br);if(S.q){const q=U(S.q);L=L.filter(p=>(U(p.name)+' '+U(p.code)).indexOf(q)>=0)}
     if(!L.length)return '<div class="r637-n">No phone log yet'+(S.br||S.q?' for this filter':'')+'. The logs come in when employees open RCADS with the new version (cloud sync).</div>';
     return '<table class="r637-t"><tr><th>Employee</th><th>Warnings (last '+S.days+' days)</th><th>Result</th><th></th></tr>'+L.map(p=>'<tr'+(p.code===S.sel?' class="on"':'')+'><td><b>'+esc(p.name)+'</b><br><small>'+esc(p.code)+' • '+esc(RC[U(p.code).split('-')[0]]||'')+'</small></td><td>'+chips(p.f)+'</td><td>'+esc(p.verdict)+'</td><td><button type="button" data-r637-open="'+esc(p.code)+'">TIMELINE</button></td></tr>').join('')+'</table>'}
   function tlHtml(){if(!S.sel)return '';const p=people(S.days).find(x=>x.code===S.sel);if(!p)return '';const ev=p.ev.slice().sort((a,b)=>b.t-a.t).slice(0,300);
     return '<div class="r637-tl"><div class="r637-h2">📱 '+esc(p.name)+' • '+esc(p.code)+' — '+esc(p.verdict)+'</div><div class="r637-n">Phones: '+p.devs.map(d=>'<b>'+esc(d.dev)+'</b> ('+esc(d.ua||'')+(d.ver?' • '+esc(d.ver):'')+')').join(' • ')+'</div>'
-      +'<table class="r637-t"><tr><th>When (real time)</th><th>What happened</th><th>Detail</th><th>Phone time</th><th>Internet</th><th>Phone</th></tr>'+ev.map(x=>'<tr class="'+(BAD[x.type]?'b':x.type==='ERR'?'e':(x.type==='OFF'||x.type==='GPSERR'||(x.type==='QR'&&!x.on))?'w':'')+'"><td>'+esc(fmt(x.t))+(x.real?'':' <small>(phone clock)</small>')+'</td><td>'+esc(T[x.type]||x.type)+'</td><td>'+esc(x.d)+'</td><td>'+(x.sk==null?'<small>?</small>':Math.abs(x.sk)<120?'OK':'<b>'+(x.sk>0?'+':'−')+Math.round(Math.abs(x.sk)/60)+' min</b>')+'</td><td>'+(x.on?'on':'<b>OFF</b>')+'</td><td>'+esc(x.dev)+'</td></tr>').join('')+'</table></div>'}
+      +'<table class="r637-t"><tr><th>When (real time)</th><th>What happened</th><th>Detail</th><th>Phone time</th><th>Internet</th><th>Phone</th></tr>'+ev.map(x=>'<tr class="'+(BAD[x.type]?'b':x.type==='ERR'?'e':(x.type==='LOWSTORE'||x.type==='SAVEFAIL'||x.type==='KILLED'||x.type==='OFF'||x.type==='GPSERR'||x.type==='QRNO'||x.type==='SELFFAIL'||(x.type==='QR'&&!x.on))?'w':'')+'"><td>'+esc(fmt(x.t))+(x.real?'':' <small>(phone clock)</small>')+'</td><td>'+esc(T[x.type]||x.type)+'</td><td>'+esc(x.d)+'</td><td>'+(x.sk==null?'<small>?</small>':Math.abs(x.sk)<120?'OK':'<b>'+(x.sk>0?'+':'−')+Math.round(Math.abs(x.sk)/60)+' min</b>')+'</td><td>'+(x.on?'on':'<b>OFF</b>')+'</td><td>'+esc(x.dev)+'</td></tr>').join('')+'</table></div>'}
   function secHtml(){return '<div class="r637-h">📱 PHONE BLACK BOX — HR ONLY</div><div class="r637-n">What happened on the employee\'s phone while RCADS was open: wrong phone time, internet off, location off, new phone / data cleared, another account on the same phone, RCADS errors. Use it to check a "RCADS did not work" excuse. Compare with the guard log of the same time.</div>'
     +'<div class="r637-f"><select id="r637Br"><option value="">All branches</option>'+Object.entries(RC).map(([k,v])=>'<option value="'+k+'"'+(S.br===k?' selected':'')+'>'+v+'</option>').join('')+'</select><select id="r637Days">'+[3,7,15,31,60].map(d=>'<option value="'+d+'"'+(S.days===d?' selected':'')+'>Last '+d+' days</option>').join('')+'</select><input id="r637Q" placeholder="Name or EMPCODE" value="'+esc(S.q)+'"><button type="button" id="r637Ref">↻ REFRESH</button></div>'
     +'<div id="r637List">'+listHtml()+'</div><div id="r637Tl">'+tlHtml()+'</div>'}
