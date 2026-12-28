@@ -369,7 +369,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R635 MARKED RESIGNED / AWOL / TERMINATED / END OF CONTRACT = OUT OF THE ACTIVE LISTS • R634 HEAD 1 EDITS THE ACS • R633 GUARD 2ND SCAN</title>
+<title>Rustica RCADS App — R636 ✏️ EDIT ACS SHOWS FOR EVERY HEAD 1 (APPROVER 1 OF THE BRANCH) • R635 MARKED = OUT OF ACTIVE LISTS • R633 GUARD 2ND SCAN</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -39168,7 +39168,7 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
 
 
 </script>
-<!-- RCADS PATCH: R634 HEAD 1 EDITS THE ACS IN RCADS (search name / EMPCODE) • auto-approved, HR can undo -->
+<!-- RCADS PATCH: R634/R636 HEAD 1 EDITS THE ACS IN RCADS (search name / EMPCODE) • auto-approved, HR can undo -->
 <style id="rcadsR634Css">
 .r634-card,.r634-hr{margin:10px 0;padding:12px;border-radius:14px;background:#fffaf2;border:2px solid #2f6b3a;color:#3d2615}
 .r634-h{font-weight:900;font-size:14px;color:#2f6b3a;letter-spacing:.3px;margin-bottom:4px}
@@ -39219,7 +39219,14 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
     return l.filter(e=>!/RESIGN|TERMINAT|SEPARAT|AWOL|INACTIVE/.test(U(e.status))&&!(window.rcadsIsSeparated&&window.rcadsIsSeparated(e.code)))}
   const KITCHEN_RE=/COOK|KITCHEN|DISH|PANTRY|CHEF|PREP|BAKER|BUTCHER|INVENTORY|UTILITY|STEWARD|GRILL|FRY/i;
   function deptOf(e){let d='';try{d=U(window.rcadsFormDept?window.rcadsFormDept(e):'')}catch(_){}if(d==='KITCHEN'||d==='DINING'||d==='ADMIN')return d;const x=U(e&&e.dept);if(x==='KITCHEN'||x==='DINING')return x;if(/MANAGE|ADMIN/.test(x))return 'ADMIN';return KITCHEN_RE.test((e&&e.position)||'')?'KITCHEN':'DINING'}
-  function ctx(){try{if(window.__r634Ctx)return window.__r634Ctx;const a=typeof getCurrentApproverAssignment==='function'?getCurrentApproverAssignment():null;if(!a||!document.body.classList.contains('approver-only-mode'))return null;
+  /* R636: Head 1 = the R231 "Approver 1 of each branch" list (Kitchen Head 1 / Dining Head 1), or the approver account — in the approver app OR the normal employee app */
+  function headOf(code){code=U(code);if(!code)return null;try{const m=JSON.parse(localStorage.getItem('rcads_r231_branch_heads_v1')||'{}')||{};for(const [b,x] of Object.entries(m)){if(!x||typeof x!=='object')continue;if(U(x.kitchenHead1)===code)return {b,dept:'KITCHEN'};if(U(x.diningHead1)===code)return {b,dept:'DINING'}}}catch(e){}return null}
+  function hostOf(){const app=document.getElementById('rcadsR131ApproverApp');const shell=app&&app.querySelector('.r131-shell');if(shell&&document.body.classList.contains('approver-only-mode')&&getComputedStyle(app).display!=='none')return shell;
+    const panel=document.getElementById('employeeSimplePanel');if(panel&&document.body.classList.contains('employee-simple-mode')&&getComputedStyle(panel).display!=='none')return panel;return window.__r634Host||null}
+  function ctx(){try{if(window.__r634Ctx)return window.__r634Ctx;let e=null;try{e=currentEmployee}catch(_){}if(!e||!e.code)return null;if(window.rcadsIsSeparated&&window.rcadsIsSeparated(e.code))return null;
+    const h=headOf(e.code);if(h)return {b:h.b,dept:h.dept,by:(h.dept==='KITCHEN'?'KITCHEN HEAD 1':'DINING HEAD 1')+' • '+(e.name||e.code)};
+    return ctx0()}catch(e){return null}}
+  function ctx0(){try{const a=typeof getCurrentApproverAssignment==='function'?getCurrentApproverAssignment():null;if(!a||!document.body.classList.contains('approver-only-mode'))return null;
     if(a.key!=='kitchenHead1'&&a.key!=='diningHead1')return null;const e=currentEmployee;let br=(window.rcadsHeadBranch&&window.rcadsHeadBranch(e))||'';if(!br)for(const x of branches()){if(staff(x.code).some(q=>U(q.code)===U(e.code))){br=x.code;break}}if(!br)return null;
     return {b:br,dept:a.key==='kitchenHead1'?'KITCHEN':'DINING',by:(a.key==='kitchenHead1'?'KITCHEN HEAD 1':'DINING HEAD 1')+' • '+(e.name||e.code)}}catch(e){return null}}
   /* ---------- the ACS file of the week (RCPS ACS form layout: NEW IN | NEW OUT | LONG BREAK | APRVD O.T.) ---------- */
@@ -39269,7 +39276,7 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
     +'<div class="r634-msg'+(S.ok?'':' bad')+'" id="r634Msg">'+esc(S.msg)+'</div>'+myLog(c)}
   function draw(el,c){el.innerHTML=cardHtml(c)}
   function tickHead(){const c=ctx();let el=document.getElementById('r634Card');if(!c){if(el)el.remove();return}
-    const app=document.getElementById('rcadsR131ApproverApp');const host=(app&&app.querySelector('.r131-shell'))||window.__r634Host;if(!host)return;
+    const host=hostOf();if(!host)return;
     if(!el){el=document.createElement('div');el.id='r634Card';el.className='r634-card';el.setAttribute('data-r162-tab','home');
       el.addEventListener('input',ev=>{if(ev.target.id==='r634Q'){S.q=ev.target.value;S.code='';S.msg='';const cc=ctx();if(!cc)return;document.getElementById('r634List').innerHTML=listHtml(cc);document.getElementById('r634Form').innerHTML=''}});
       el.addEventListener('change',ev=>{if(ev.target.id==='r634Day'){S.dk=ev.target.value;const cc=ctx();if(cc)document.getElementById('r634Form').innerHTML=formHtml(cc)}});
