@@ -369,7 +369,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R641 BLACK BOX: WHAT THEY DID TO RCADS (MESSENGER, DATA CLEARED, STORAGE FULL, CLOSED, 2 TABS, OLD PHONE) WITH DATES • R640 • R639 SELF SCAN</title>
+<title>Rustica RCADS App — R643 APPROVER 3 IN KITCHEN AND DINING (ALL BRANCHES) • TRANSFERRED STAFF COUNTED ONCE • R641 BLACK BOX: WHAT THEY DID TO RCADS (MESSENGER, DATA CLEARED, STORAGE FULL, CLOSED, 2 TABS, OLD PHONE) WITH DATES • R640 • R639 SELF SCAN</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -26561,7 +26561,8 @@ body.r177-hr #simpleHrAdminModal .rcads-hr-main > .rcads-dashboard-section,body.
       if(['kitchenHead1','kitchenHead2','diningHead1','diningHead2'].includes(k)){
         const f=findEmp(e.code),branch=(window.rcadsHeadBranch&&window.rcadsHeadBranch(e))||(f?f.branch:curBranch());
         const labels={kitchenHead1:'Deputy Chef 1',kitchenHead2:'Assistant Deputy Chef',diningHead1:'Dining Supervisor',diningHead2:'Captain Waiter'};
-        return {label:labels[k]+' • '+e.name,scope:branch,host:shell,after:null,tab:'approvals',code:U(e.code),department:k.startsWith('kitchen')?'Kitchen':'Dining',canUndertime:true};
+        let L3='';try{const s3=window.rcadsR231.slotOf(e.code);if(s3&&/3$/.test(s3.k))L3='Approver 3 ('+(/^k/.test(s3.k)?'Kitchen':'Dining')+')'}catch(_){}
+        return {label:(L3||labels[k])+' • '+e.name,scope:branch,host:shell,after:null,tab:'approvals',code:U(e.code),department:k.startsWith('kitchen')?'Kitchen':'Dining',canUndertime:true};
       }
     }
     return null;
@@ -30136,23 +30137,26 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
 (function(){
   'use strict';
   const K='rcads_r231_branch_heads_v1';const U=c=>String(c||'').trim().toUpperCase();
-  const ROLES=[['kitchenHead1','KITCHEN — APPROVER 1'],['diningHead1','DINING — APPROVER 1'],['kitchenHead2','KITCHEN — APPROVER 2'],['diningHead2','DINING — APPROVER 2']];
+  const ROLES=[['kitchenHead1','KITCHEN — APPROVER 1'],['diningHead1','DINING — APPROVER 1'],['kitchenHead2','KITCHEN — APPROVER 2'],['diningHead2','DINING — APPROVER 2'],['kitchenHead3','KITCHEN — APPROVER 3'],['diningHead3','DINING — APPROVER 3']];
+  /* R643: APPROVER 3 = the same access as APPROVER 2 (BREAK OUT / IN; TIME IN / OUT while no Guard is on duty) */
+  const K3={kitchenHead3:'kitchenHead2',diningHead3:'diningHead2'};
+  function slotOf(code){const c=U(code);if(!c)return null;const m=load();for(const b of Object.keys(m)){const r=m[b]||{};for(const [k] of ROLES)if(U(r[k])===c)return {b,k}}return null}
   function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
   function load(){try{return JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){return {}}}
   function branches(){let s={};try{s=window.RUSTICA_BRANCHES||(typeof RUSTICA_BRANCHES!=='undefined'?RUSTICA_BRANCHES:{})}catch(e){}return Object.values(s||{}).filter(b=>b&&b.code)}
   function staff(b){let l=[];try{l=(window.rusticaManagerLoadBranchEmployeeMaster?.(b)||[]).filter(x=>x&&x.code)}catch(e){}if(b==='SAN_RAFAEL'){try{const seen=new Set(l.map(x=>U(x.code)));Object.values(employees||{}).forEach(e=>{if(e&&!seen.has(U(e.code)))l.push(e)})}catch(e){}}
     return l.filter(e=>{try{return !(window.rcadsIsSeparated&&window.rcadsIsSeparated(e.code))}catch(_){return true}})}
-  function roleFor(emp){if(!emp||!emp.code)return '';try{if(window.rcadsMgrIsManager&&window.rcadsMgrIsManager(emp))return 'diningHead1'}catch(_){}const c=U(emp.code);const m=load();for(const b of Object.keys(m)){const r=m[b]||{};for(const [k] of ROLES)if(U(r[k])===c)return k}return ''}
+  function roleFor(emp){if(!emp||!emp.code)return '';try{if(window.rcadsMgrIsManager&&window.rcadsMgrIsManager(emp))return 'diningHead1'}catch(_){}const c=U(emp.code);const m=load();for(const b of Object.keys(m)){const r=m[b]||{};for(const [k] of ROLES)if(U(r[k])===c)return K3[k]||k}return ''}
   function ownPin(code){try{return window.rcadsR224&&window.rcadsR224.status(code)==='ACTIVE'}catch(e){return false}}
   const ORIG={};function unapply(emp){try{const id=U(emp.code)+' - '+emp.name;Object.keys(ORIG).forEach(k=>{const a=simpleHrAccounts[k];if(a&&String(a.identity||'').toUpperCase()===id.toUpperCase()){a.identity=ORIG[k];delete ORIG[k]}})}catch(e){}}function apply(k,emp){try{const a=simpleHrAccounts&&simpleHrAccounts[k];if(!a)return;if(!(k in ORIG))ORIG[k]=a.identity||'';a.identity=U(emp.code)+' - '+emp.name;a.active=true;a.employee=true}catch(e){}}
   // the Head is recognised on his / her own phone
   const prevFind=window.findAccessKeyForEmployee;
   if(typeof prevFind==='function')window.findAccessKeyForEmployee=function(emp){const k=roleFor(emp);if(k&&ownPin(emp.code)){apply(k,emp);return k}return prevFind.apply(this,arguments)};
   const prevCur=window.getCurrentApproverAssignment;
-  function stk(){try{return JSON.parse(sessionStorage.getItem('r240_sticky_head')||'null')}catch(_){return null}}function setStk(v){try{if(v)sessionStorage.setItem('r240_sticky_head',JSON.stringify(v));else sessionStorage.removeItem('r240_sticky_head')}catch(_){}}function takenByOther(st){const m=load();for(const b of Object.keys(m)){const r=m[b]||{};if(r[st.key]&&U(r[st.key])!==U(st.code)&&b===st.branch)return true}return false}if(typeof prevCur==='function')window.getCurrentApproverAssignment=function(){try{const e=currentEmployee;const k=roleFor(e);if(k&&(ownPin(e.code)||(window.rcadsMgrIsManager&&window.rcadsMgrIsManager(e)))){apply(k,e);let br='';try{br=(window.rcadsHeadBranch&&window.rcadsHeadBranch(e))||''}catch(_){}if(!br){const m=load();for(const b of Object.keys(m)){if(U((m[b]||{})[k])===U(e.code))br=b}}setStk({code:U(e.code),key:k,branch:br});return {key:k,item:simpleHrAccounts[k]}}const st=stk();const isMgr=!!(window.rcadsMgrIsManager&&window.rcadsMgrIsManager(e));if(e&&st&&st.code===U(e.code)&&(isMgr||!takenByOther(st))){apply(st.key,e);return {key:st.key,item:simpleHrAccounts[st.key]}}if(e)unapply(e)}catch(x){}return prevCur.apply(this,arguments)};document.addEventListener('click',ev=>{try{const t=ev.target;if(t&&t.closest&&t.closest('[onclick*="logout"],[data-r162-logout],[data-r162-menu="logout"]'))setStk(null)}catch(_){}},true);
+  function stk(){try{return JSON.parse(sessionStorage.getItem('r240_sticky_head')||'null')}catch(_){return null}}function setStk(v){try{if(v)sessionStorage.setItem('r240_sticky_head',JSON.stringify(v));else sessionStorage.removeItem('r240_sticky_head')}catch(_){}}function takenByOther(st){const m=load();for(const b of Object.keys(m)){const r=m[b]||{};if(r[st.key]&&U(r[st.key])!==U(st.code)&&b===st.branch)return true}return false}if(typeof prevCur==='function')window.getCurrentApproverAssignment=function(){try{const e=currentEmployee;const k=roleFor(e);if(k&&(ownPin(e.code)||(window.rcadsMgrIsManager&&window.rcadsMgrIsManager(e)))){apply(k,e);let br='';try{br=(window.rcadsHeadBranch&&window.rcadsHeadBranch(e))||''}catch(_){}if(!br){const s3=slotOf(e.code);if(s3)br=s3.b}setStk({code:U(e.code),key:k,branch:br});return {key:k,item:simpleHrAccounts[k]}}const st=stk();const isMgr=!!(window.rcadsMgrIsManager&&window.rcadsMgrIsManager(e));if(e&&st&&st.code===U(e.code)&&(isMgr||!takenByOther(st))){apply(st.key,e);return {key:st.key,item:simpleHrAccounts[st.key]}}if(e)unapply(e)}catch(x){}return prevCur.apply(this,arguments)};document.addEventListener('click',ev=>{try{const t=ev.target;if(t&&t.closest&&t.closest('[onclick*="logout"],[data-r162-logout],[data-r162-menu="logout"]'))setStk(null)}catch(_){}},true);
   // ---- HR card inside ⚙ Approver / Guard Access ----
   function html(){const m=load();
-    return '<div class="r231-h">🏢 APPROVER 1 / APPROVER 2 OF EACH BRANCH</div><div class="r231-n">Choose the Approver 1 / Approver 2 (Department Head of the day) of every branch. Absent? Choose another person any time — it takes effect right away. No Supervisor yet? Choose the Manager / Asst. Manager. The person needs his / her OWN RCADS app (QR) first. Saved automatically.</div>'
+    return '<div class="r231-h">🏢 APPROVER 1 / 2 / 3 OF EACH BRANCH</div><div class="r231-n">Choose the Approver 1 / 2 / 3 of every branch. <b>Approver 3 has the same access as Approver 2.</b> Absent? Choose another person any time — it takes effect right away. No Supervisor yet? Choose the Manager / Asst. Manager. The person needs his / her OWN RCADS app (QR) first. Saved automatically.</div>'
       +branches().map(b=>{const L=staff(b.code);const r=m[b.code]||{};
         return '<div class="r231-b"><div class="r231-bn">'+esc(b.name)+'</div><div class="r231-g">'+ROLES.map(([k,lab])=>{const cur=U(r[k]);const ok=cur&&ownPin(cur);
           return '<label>'+lab+'<select data-r231="'+esc(b.code)+'|'+k+'"><option value="">— not assigned —</option>'+L.map(e=>'<option value="'+esc(U(e.code))+'"'+(U(e.code)===cur?' selected':'')+'>'+esc(e.name)+' • '+esc(e.code)+(e.position?' • '+esc(e.position):'')+'</option>').join('')+'</select>'
@@ -30168,7 +30172,7 @@ body.r209-home #rcadsR143HrNormalQr,body.r209-home #rcadsR143HrNormalStatus{disp
     draw(el)}
   function draw(el){if(el.contains(document.activeElement))return;const h=html();if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
   setInterval(()=>{try{tick()}catch(e){}},2500);
-  window.rcadsR231={load,roleFor};
+  window.rcadsR231={load,roleFor,slotOf};
 })();
 </script>
 
@@ -36958,7 +36962,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
     const appr=!!(shell&&document.body.classList.contains('approver-only-mode')&&getComputedStyle(app).display!=='none');
     const panel=document.getElementById('employeeSimplePanel');
     const host=appr?shell:(panel&&document.body.classList.contains('employee-simple-mode')?panel:null);if(!host)return null;
-    const code=U(e.code);let hb='',hk='';const H=HEADS();Object.keys(H).forEach(b=>{const x=H[b]||{};['kitchenHead1','diningHead1','kitchenHead2','diningHead2'].forEach(k=>{if(U(x[k])===code){hb=b;hk=k}})});
+    const code=U(e.code);let hb='',hk='';const H=HEADS();Object.keys(H).forEach(b=>{const x=H[b]||{};['kitchenHead1','diningHead1','kitchenHead2','diningHead2','kitchenHead3','diningHead3'].forEach(k=>{if(U(x[k])===code){hb=b;hk=k.replace('Head3','Head2')}})});
     let mgr=false;try{mgr=!!(window.rcadsMgrIsManager&&window.rcadsMgrIsManager(e))}catch(_){}
     let isAp=false;try{isAp=!!rcadsEmployeeIsApprover()}catch(_){}
     let home='';for(const b of branches()){if(staff(b.code).some(q=>U(q.code)===code)){home=b.code;break}}
@@ -37175,7 +37179,7 @@ function add(){var e=document.getElementById('rcadsR167Css');if(e&&e.textContent
 
   /* ===================== 4) NTE writer (HR) ===================== */
   function headOptions(b,dept,sel){const H=HEADS()[b]||{};const seen=new Set();const out=[];
-    [['kitchenHead1','KITCHEN HEAD 1'],['kitchenHead2','KITCHEN HEAD 2'],['diningHead1','DINING HEAD 1'],['diningHead2','DINING HEAD 2']].forEach(([k,l])=>{const c=U(H[k]);if(c&&!seen.has(c)){seen.add(c);const e=empOf(c);out.push({c,n:e?U(e.name):c,l})}});
+    [['kitchenHead1','KITCHEN HEAD 1'],['kitchenHead2','KITCHEN HEAD 2'],['diningHead1','DINING HEAD 1'],['diningHead2','DINING HEAD 2'],['kitchenHead3','KITCHEN APPROVER 3'],['diningHead3','DINING APPROVER 3']].forEach(([k,l])=>{const c=U(H[k]);if(c&&!seen.has(c)){seen.add(c);const e=empOf(c);out.push({c,n:e?U(e.name):c,l})}});
     staff(b).forEach(e=>{const c=U(e.code);if(seen.has(c))return;if(U(e.dept||e.department)==='MANAGEMENT'||/HEAD|MANAGER|SUPERVISOR|CHEF|OIC|CAPTAIN/i.test(e.position||'')){seen.add(c);out.push({c,n:U(e.name),l:String(e.position||'').toUpperCase()})}});
     let def=sel;if(!def){const want=/KITCHEN/.test(dept)?['kitchenHead1','kitchenHead2']:['diningHead1','diningHead2'];for(const k of want){if(H[k]){def=U(H[k]);break}}}
     return '<option value="">— choose the Head who will serve it —</option>'+out.map(o=>'<option value="'+esc(o.c)+'"'+(o.c===def?' selected':'')+'>'+esc(o.n)+' • '+esc(o.l)+' • '+esc(o.c)+'</option>').join('')}
@@ -39543,6 +39547,35 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
     const el=Date.now()-cam.at;if(!cam.r639a&&el>=UNREAD){cam.r639a=1;const m=sc.querySelector('#r181ScanMsg');if(m)m.textContent='Cannot read the table QR yet — hold it steady, closer, no glare…'}
     if(!cam.r639b&&el>=2*UNREAD){cam.r639b=1;F={n:1,at:Date.now()};fail()}}catch(_){}},400);
   window.rcadsR639={relax,after,read:()=>{},typed,_F:()=>F};
+})();
+</script>
+
+<!-- RCADS PATCH: R643 transferred staff — the OLD code is hidden (HR lists + DTR Summary Log) -->
+<script id="rcadsR643Script">
+/* R643 — TRANSFERRED TO ANOTHER BRANCH (e.g. FLORES, LEILA MAE: ANG-EMP17 → CAB-EMP53)
+   Her TIME IN / OUT under the old code is already joined to the new code (R532/R540). Here the OLD code is hidden in the old branch,
+   so the same days are not counted in two branches. Only for the cut-off when the new code came into RCADS and the next ones —
+   earlier cut-offs still show the old code. Also hidden: built-in rows marked "(Transfer…)" with no punches in the cut-off.
+   HR laptop lists and the DTR Summary Log only: phones and the Guard scanner are not touched. Nothing is deleted. */
+(function(){'use strict';
+  const U=c=>String(c||'').trim().toUpperCase();let IN=false,WB=0;
+  function hr(){try{return localStorage.getItem('rustica_r167_hrdevice_pin_flag')==='1'||localStorage.getItem('r182_device_role')==='HR'}catch(e){return false}}
+  const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  function cut(){try{const c=WB?window.rcadsR158DtrExportContext().cutoff:window.getSavedHrCutoffPeriod();if(c&&c.from&&c.to)return c}catch(e){}const t=ymd(new Date());return {from:t,to:t}}
+  function since(){const m=new Map();try{const d=JSON.parse(localStorage.getItem('rcads_r190_rcps_positions_v1')||'{}')||{};(d.rows||[]).forEach(r=>{const t=new Date(r&&r.at);if(r&&r.code&&!isNaN(t))m.set(U(r.code),ymd(t))})}catch(e){}return m}
+  function punched(code,c){try{const a=JSON.parse(localStorage.getItem('rustica_srf_local_attendance_'+U(code))||'null');return ((a&&a.records)||[]).some(r=>{const t=new Date(r.date);if(isNaN(t))return false;const k=ymd(t);return k>=c.from&&k<=c.to})}catch(e){return true}}
+  function hide(e,c,LK,AT,all){const o=U(e&&e.code);if(!o)return false;
+    for(const n of Object.keys(LK)){const nc=U(n);if(nc.split('-')[0]===o.split('-')[0])continue;   /* another branch only */
+      if(!([].concat(LK[n]||[]).map(U).includes(o)))continue;const at=AT.get(nc);if(at&&c.to>=at)return true}
+    try{if(((window.rcadsR185&&window.rcadsR185.live())||[]).some(t=>U(t.code)===o))return false}catch(x){}   /* a transfer made in RCADS 🔁 Transfers still uses the old code → stays */
+    return /\(\s*TRANSFER/i.test(String(e.name||''))&&!punched(o,c)}
+  function wrap(){const cur=window.rusticaManagerLoadBranchEmployeeMaster;if(typeof cur!=='function'||cur._r643)return;
+    const w=function(){const L=cur.apply(this,arguments);if(IN||!Array.isArray(L)||!(WB||hr()))return L;IN=true;
+      try{let LK={};try{LK=JSON.parse(localStorage.getItem('rcads_r538_links_v1')||'{}')||{}}catch(e){}const c=cut(),AT=since();return L.filter(e=>!hide(e,c,LK,AT))}catch(e){return L}finally{IN=false}};
+    for(const k in cur)if(/^_r\d+$/.test(k))w[k]=cur[k];w._r643=true;window.rusticaManagerLoadBranchEmployeeMaster=w}
+  function wrapWb(){const cur=window.buildEditableDTRWorkbook;if(typeof cur!=='function'||cur.__r643)return;
+    const w=function(){WB++;try{return cur.apply(this,arguments)}finally{WB--}};for(const k in cur)w[k]=cur[k];w.__r643=1;window.buildEditableDTRWorkbook=w}
+  function go(){wrap();wrapWb()}go();setInterval(go,1500);
 })();
 </script>
 </body></html>
