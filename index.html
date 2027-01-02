@@ -369,7 +369,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Rustica RCADS App — R643 APPROVER 3 IN KITCHEN AND DINING (ALL BRANCHES) • TRANSFERRED STAFF COUNTED ONCE • R641 BLACK BOX: WHAT THEY DID TO RCADS (MESSENGER, DATA CLEARED, STORAGE FULL, CLOSED, 2 TABS, OLD PHONE) WITH DATES • R640 • R639 SELF SCAN</title>
+<title>Rustica RCADS App — R644 CATERING: TIME OUT AFTER MIDNIGHT ON THE TIME IN DAY • MANAGEMENT CATERING EXCESS (HR ONLY) USED THE DAY AFTER • R643 APPROVER 3 • R642 LIGHTER BLACK BOX SYNC</title>
 <!-- RCADS PATCH: R28 INSTALLABLE PWA APP SHELL 2026-10-04 -->
 <!-- RCADS PATCH: R29 APPROVED RCADS APP ICON 2026-10-04 -->
 <!-- RCADS PATCH: R30 MOBILE PWA ROOT START + LEGACY ROUTE FIX 2026-10-05 -->
@@ -21835,7 +21835,7 @@ R144 preserved behavior: HR-targeted rotating QR. HR selects the exact Rustica i
     return getCurrentRusticaCutoffRange();
   }
   function cutoffDates(c){const out=[];const a=new Date(c.from+'T00:00:00'),b=new Date(c.to+'T00:00:00');for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))out.push(keyOf(d));return out}
-  function recDateKey(r){let d=null;try{d=rcadsParseAttendanceDate(r?.date||r?.timestamp)}catch(e){}if(!d){const x=new Date(r?.date||r?.timestamp);d=isNaN(x)?null:x}return d?keyOf(d):''}
+  function recDateKey(r){try{const x=window.rcadsR644Day&&window.rcadsR644Day(r);if(x)return x}catch(e){} /* R644 */ let d=null;try{d=rcadsParseAttendanceDate(r?.date||r?.timestamp)}catch(e){}if(!d){const x=new Date(r?.date||r?.timestamp);d=isNaN(x)?null:x}return d?keyOf(d):''}
   function recMinutes(r){try{return rcadsMinutesFromAttendanceRecord(r)}catch(e){return null}}
   function recTime(r){if(r?.time)return r.time;let d=null;try{d=rcadsParseAttendanceDate(r?.date||r?.timestamp)}catch(e){}return d?d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'—'}
   function hhmmTo12(s){const m=String(s||'').match(/^(\d{1,2}):(\d{2})/);if(!m)return s||'';let h=+m[1];const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+m[2]+' '+ap}
@@ -34319,8 +34319,8 @@ body.r353-navoff #simpleHrAdminModal .rcads-hr-main{width:100%!important;max-wid
     return raw?'FOR REVIEW':'—';
   }
   function dtrHtml(title,branch,emp,provided,cut){const rs=records(emp);const rows=rs.length?rs:provided||[];const showDuty=dutyTypeEligible(emp)||rows.some(r=>r.dutyType);let from=cut&&cut.from||today(),to=cut&&cut.to||today();const days=[];for(let d=new Date(from+'T00:00:00');dateKey(d)<=to&&days.length<32;d.setDate(d.getDate()+1))days.push(dateKey(d));days.sort();
-    const body=days.map(day=>{const p=rows.filter(r=>dateKey(r.date||r.timestamp)===day).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));const br=U((p.find(r=>r.dutyBranch)||{}).dutyBranch||branch);const sp=scheduleParts(br,emp.code,day);let sum=null;try{sum=calculateEmployeeDtrSummary(emp,{from:day,to:day})}catch(_){}const review=sum&&sum.dtrReview||[];
-      const times=(type,kind)=>p.filter(r=>!r.errand&&!r.errandReturn&&r.type===type&&(kind==='break'?/break/i.test(r.kind||''):kind==='return'?r.kind==='Return':kind==='start'?r.kind!=='Return':!/break/i.test(r.kind||''))).map(r=>E(punchText(r))).join('<br>');
+    const body=days.map(day=>{const p=rows.filter(r=>((window.rcadsR644Day&&window.rcadsR644Day(r))||dateKey(r.date||r.timestamp))===day) /* R644 */.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));const br=U((p.find(r=>r.dutyBranch)||{}).dutyBranch||branch);const sp=scheduleParts(br,emp.code,day);let sum=null;try{sum=calculateEmployeeDtrSummary(emp,{from:day,to:day})}catch(_){}const review=sum&&sum.dtrReview||[];
+      const times=(type,kind)=>p.filter(r=>!r.errand&&!r.errandReturn&&r.type===type&&(kind==='break'?/break/i.test(r.kind||''):kind==='return'?r.kind==='Return':kind==='start'?r.kind!=='Return':!/break/i.test(r.kind||''))).map(r=>E(punchText(r))+((window.rcadsR644Day&&window.rcadsR644Day(r))?' <small>('+E(new Date(r.date).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'Asia/Manila'}))+')</small>':'')).join('<br>'); /* R644 */
       const values=[E(day),E(sp.original&&sp.original.text||'—'),E(sp.acs&&sp.acs.text||'—'),E(sp.acs&&sp.acs.breakHours!==''?sp.acs.breakHours:'—'),E(sp.acs&&sp.acs.ot!==''?sp.acs.ot:'—'),times('IN','start'),times('OUT','break'),times('IN','return'),times('OUT','end'),review.some(r=>r.late)?'FOR REVIEW':sum?hhmm(sum.lateMinutes):'—',review.some(r=>r.ut)?'FOR REVIEW':sum?hhmm(sum.undertimeMinutes):'—',E(bName(br))];
       const trips=window.rcadsErrands?window.rcadsErrands.trips(p):[];
       values.push(trips.map(t=>E(t.out?punchText(t.out):'—')).join('<br>'),trips.map(t=>E(t.back?punchText(t.back):'Not recorded')).join('<br>'),trips.map(t=>E(t.elapsed||'Pending')).join('<br>'),trips.map(t=>E(t.review||'Returned')+'<br>'+E(t.out&&t.out.errandBy||'')+' • '+E(t.out&&t.out.errandWhat||'')).join('<hr>'));
@@ -36293,10 +36293,10 @@ body.r373-doclocked #employeeSimplePanel [data-r159-doc],body.r373-doclocked #em
     let bs={};try{bs=window.RUSTICA_BRANCHES||(typeof RUSTICA_BRANCHES!=='undefined'?RUSTICA_BRANCHES:{})}catch(e){}
     for(const b of Object.values(bs||{})){try{const x=((window.rusticaManagerLoadBranchEmployeeMaster||rusticaManagerLoadBranchEmployeeMaster)(b.code)||[]).find(e=>U(e.code)===k);if(x&&x.position)return x.position}catch(e){}}return ''}
   function role(emp){const p=U(posOf(emp)).replace(/\./g,' ').replace(/\s+/g,' ');
-    return /CAPT|MANAGER|DEPUTY|SUPERVISOR/.test(p)}   /* R517: + Asst. Deputy Chef, Supervisor / Trainee Supervisor, Asst. Manager */
-  function cat(emp,dk){let s=null;try{s=getScheduleEntryForEmployeeDate(emp,dk)}catch(e){}return !!(s&&s.type==='STATUS'&&/CATERING/i.test(String(s.status||'')))}
+    if(/CAPT|MANAGER|DEPUTY|SUPERVISOR/.test(p))return true;try{return !!isManagementEmployee(emp)}catch(e){return false}} /* R644: + every Management employee */   /* R517: + Asst. Deputy Chef, Supervisor / Trainee Supervisor, Asst. Manager */
+  function cat(emp,dk){let s=null;try{s=getScheduleEntryForEmployeeDate(emp,dk)}catch(e){}return !!(s&&s.type==='STATUS'&&/CATERING/i.test(String(s.status||'')))||!!(window.rcadsR644Cat&&window.rcadsR644Cat(emp,dk))} /* R644 */
   const memo=new Map();let memoAt=0;
-  window.rcadsR516Why=function(emp,dk){if(!emp||!dk||!role(emp))return '';if(cat(emp,addDay(dk,-1)))return 'AFTER CATERING';if(cat(emp,addDay(dk,1)))return 'CATERING PREP';return ''};
+  window.rcadsR516Why=function(emp,dk){if(!emp||!dk||!role(emp))return '';if(cat(emp,addDay(dk,-1))&&!(window.rcadsR644Offset&&window.rcadsR644Offset(emp,dk)))return 'AFTER CATERING'; /* R644: Management after a logged catering = EXCESS used instead */if(cat(emp,addDay(dk,1)))return 'CATERING PREP';return ''};
   window.rcadsR515Free=function(emp,dk){try{if(Date.now()-memoAt>20000){memo.clear();memoAt=Date.now()}const k=U(emp&&emp.code)+'|'+dk;if(memo.has(k))return memo.get(k);const v=!!window.rcadsR516Why(emp,dk);memo.set(k,v);return v}catch(e){return false}};
 })();
 </script>
@@ -39412,12 +39412,15 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
   function ua(){const s=navigator.userAgent||'';const m=/Android [\d.]+|iPhone OS [\d_]+|iPad|Windows NT [\d.]+|Mac OS X [\d_]+/.exec(s);const b=/SamsungBrowser|EdgA?|CriOS|Chrome|Firefox|Safari/.exec(s);
     const st=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone?'app icon':'browser';return [(m?m[0].replace(/_/g,'.'):'?'),(b?b[0]:''),st].join(' • ')}
   function key(c){return PFX+U(c)+'_'+DEV.id}
-  function load(c){try{return JSON.parse(localStorage.getItem(key(c))||'null')}catch(e){return null}}
+  /* R642: the full log stays on the phone (r637l_…, not synced); the cloud copy is refreshed only for an important
+     event or every 30 min — less upload / download, the phone stays light */
+  const LK=c=>'r637l_'+U(c)+'_'+DEV.id;const IMP={CLOCK:1,SHARED:1,NEWDEV:1,GPS:1,GPSERR:1,ERR:1,INAPP:1,TABS:1,KILLED:1,SAVEFAIL:1,LOWSTORE:1,QRNO:1,SELFFAIL:1,LOGIN:1,PHONE:1};let SYNCAT={};
+  function load(c){try{return JSON.parse(localStorage.getItem(LK(c))||localStorage.getItem(key(c))||'null')}catch(e){return null}}
   let LAST={};
   function rec(type,detail,minGapSec){const e=emp();if(!e)return;const c=U(e.code),now=Date.now(),k=type+'|'+(detail||'');if(minGapSec&&LAST[k]&&now-LAST[k]<minGapSec*1000)return;LAST[k]=now;
     const o=load(c)||{code:c,name:e.name||'',dev:DEV.id,ua:ua(),ev:[]};o.name=e.name||o.name;o.ua=ua();o.ver=ver();
     const sk=skewSec(),tn=trueNow();o.ev.push([tn||now,type,String(detail||'').slice(0,140),sk,navigator.onLine?1:0,tn?1:0]);if(o.ev.length>MAX)o.ev=o.ev.slice(-MAX);o.at=new Date(tn||now).toISOString();
-    try{localStorage.setItem(key(c),JSON.stringify(o))}catch(_){}}
+    const J=JSON.stringify(o);try{localStorage.setItem(LK(c),J)}catch(_){}if(IMP[type]||!SYNCAT[c]||now-SYNCAT[c]>30*60000){SYNCAT[c]=now;try{localStorage.setItem(key(c),J)}catch(_){}}}
   /* --- checks --- */
   let GPSST='',lastClick='';
   async function gps(){try{if(!navigator.permissions)return;const p=await navigator.permissions.query({name:'geolocation'});GPSST=p.state;if(p.state==='denied')rec('GPS','not allowed',1800);p.onchange=()=>{GPSST=p.state;if(p.state==='denied')rec('GPS','turned to not allowed',60)}}catch(e){}}
@@ -39576,6 +39579,157 @@ html:not(.r630-hrbtn) #r617NoLink #r617Login,html:not(.r630-hrbtn):not(.r630-hrd
   function wrapWb(){const cur=window.buildEditableDTRWorkbook;if(typeof cur!=='function'||cur.__r643)return;
     const w=function(){WB++;try{return cur.apply(this,arguments)}finally{WB--}};for(const k in cur)w[k]=cur[k];w.__r643=1;window.buildEditableDTRWorkbook=w}
   function go(){wrap();wrapWb()}go();setInterval(go,1500);
+})();
+</script>
+<!-- RCADS PATCH: R644 CATERING & OVERNIGHT DUTY (TIME OUT after midnight = TIME IN day) + R642 lighter Black Box sync -->
+<script id="rcadsR644Script">
+/* R644 — CATERING & OVERNIGHT DUTY (HR rule, Jan 2, 2027)
+   1) ONE ROW: a punch after midnight that follows a TIME IN with no TIME OUT yet counts for the day of that TIME IN
+      (e.g. TIME IN Jan 2, 10:00 AM → TIME OUT Jan 3, 1:00 AM = Jan 2). Up to 20 hours after the TIME IN,
+      30 hours on a CATERING day. The saved time is NOT changed — only the day it is counted in.
+   2) CATERING day = the ACS / Schedule says CATERING, or the Guard ticked 🍽 CATERING when he recorded the log.
+   3) MANAGEMENT: catering hours = TIME IN → TIME OUT (breaks included); EXCESS = hours over 9 (HR only sees it).
+      Catering day: no late / undertime / over-break. Day before: no undertime (as before).
+      Day after: the EXCESS covers the LATE, then the UNDERTIME of that day (the rest is not carried over).
+      Absent the day after = ABSENT — HR decides if it is paid.
+   Nothing is deleted. */
+(function(){
+'use strict';
+if(window.__r644)return;window.__r644=true;
+const U=x=>String(x||'').trim().toUpperCase();
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const CPFX='rcads_r644_cat_';            /* rcads_r644_cat_<CODE> = {"2027-01-02":{by,at}} — syncs to every device */
+const H=3600000,LIM=20*H,LIM_CAT=30*H;
+function pad(n){return String(n).padStart(2,'0')}
+function addDay(dk,n){const d=new Date(dk+'T00:00:00');if(isNaN(d))return '';d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function fmtDay(dk){const d=new Date(dk+'T00:00:00');return isNaN(d)?dk:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+function fmtT(t){return new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})}
+
+/* ---------- catering ---------- */
+function marks(code){return lsGet(CPFX+U(code),{})||{}}
+function marked(code,dk){return !!marks(code)[dk]}
+function setMark(code,dk,on,by){const k=CPFX+U(code);const m=marks(code);if(on)m[dk]={by:by||'',at:new Date().toISOString()};else delete m[dk];try{localStorage.setItem(k,JSON.stringify(m))}catch(e){}try{typeof rcadsCloudFlushQueue==='function'&&rcadsCloudFlushQueue()}catch(e){}}
+function schedCat(emp,dk){let s=null;try{s=getScheduleEntryForEmployeeDate(emp,dk)}catch(e){}return !!(s&&s.type==='STATUS'&&/CATERING/i.test(String(s.status||'')))}
+function isCat(emp,dk){return !!emp&&!!dk&&(marked(emp.code,dk)||schedCat(emp,dk))}
+window.rcadsR644Cat=function(emp,dk){try{return marked(emp&&emp.code,dk)}catch(e){return false}};   /* read by R516 */
+
+/* ---------- 1) one row: which day a punch belongs to ---------- */
+const baseKey=dtrDateKey, baseMin=dtrPunchMinutes;
+const MAP=new Map();            /* saved punch date string → duty day */
+const SIG=new Map();            /* EMPCODE → signature of the records already read */
+const OWN=new Map();            /* EMPCODE → date strings this code put in MAP */
+function stampOf(r){const s=String(r&&r.date||'');if(!/T\d{2}:\d{2}/.test(s))return null;const t=Date.parse(s);return isFinite(t)?t:null}
+function isStart(r){if(String(r.type).toUpperCase()!=='IN')return false;if(r.attendanceAction)return r.attendanceAction==='TIME_IN';return r.kind==='Start'&&!r.roving}
+function isEnd(r){return String(r.type).toUpperCase()==='OUT'&&(r.attendanceAction?r.attendanceAction==='TIME_OUT':r.kind==='End Shift')}
+function scan(code,recs){
+  code=U(code);if(!code)return;
+  const last=recs.length?String(recs[recs.length-1]&&recs[recs.length-1].date||''):'';
+  const sig=recs.length+'|'+last+'|'+JSON.stringify(marks(code)).length;if(SIG.get(code)===sig)return;SIG.set(code,sig);
+  (OWN.get(code)||[]).forEach(k=>MAP.delete(k));const mine=[];OWN.set(code,mine);
+  const emp={code};
+  const ps=recs.map(r=>({r,t:stampOf(r)})).filter(x=>x.t!==null).sort((a,b)=>a.t-b.t);
+  let open=null;
+  for(const {r,t} of ps){
+    const d=baseKey(r.date);
+    if(isStart(r)){open={t0:t,d0:d,lim:isCat(emp,d)?LIM_CAT:LIM};continue}
+    if(!open)continue;
+    if(t-open.t0>open.lim){open=null;continue}
+    if(d!==open.d0){const k=String(r.date);MAP.set(k,open.d0);mine.push(k)}
+    if(isEnd(r))open=null;
+  }
+}
+function recsOf(code){try{const x=JSON.parse(localStorage.getItem('rustica_srf_local_attendance_'+U(code))||'null');return x&&Array.isArray(x.records)?x.records:[]}catch(e){return []}}
+function scanAll(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('rustica_srf_local_attendance_')===0)scan(k.slice(29),recsOf(k.slice(29)))}}catch(e){}}
+
+/* the day a punch counts in ('' = its own calendar day) */
+window.rcadsR644Day=function(r){try{return r&&MAP.get(String(r.date))||''}catch(e){return ''}};
+function wrapAll(){
+  if(!dtrDateKey.__r644){const o=dtrDateKey;const w=function(v){if(typeof v==='string'&&MAP.size){const x=MAP.get(v);if(x)return x}return o.apply(this,arguments)};w.__r644=1;dtrDateKey=w;window.dtrDateKey=w}
+  if(!dtrPunchMinutes.__r644){const o=dtrPunchMinutes;const w=function(r){const m=o.apply(this,arguments);try{if(m!=null&&r&&MAP.size&&MAP.has(String(r.date)))return m+1440}catch(e){}return m};w.__r644=1;dtrPunchMinutes=w;window.dtrPunchMinutes=w}
+  try{if(typeof rcadsMinutesFromAttendanceRecord==='function'&&!rcadsMinutesFromAttendanceRecord.__r644){const o=rcadsMinutesFromAttendanceRecord;const w=function(r){const m=o.apply(this,arguments);try{if(m!=null&&r&&MAP.size&&MAP.has(String(r.date)))return m+1440}catch(e){}return m};w.__r644=1;rcadsMinutesFromAttendanceRecord=w;window.rcadsMinutesFromAttendanceRecord=w}}catch(e){}
+  if(!getEmployeeAttendanceRecordsForDtr.__r644){const o=getEmployeeAttendanceRecordsForDtr;const w=function(emp){const out=o.apply(this,arguments);try{if(emp&&emp.code)scan(emp.code,out||[])}catch(e){}return out};w.__r644=1;getEmployeeAttendanceRecordsForDtr=w;window.getEmployeeAttendanceRecordsForDtr=w}
+}
+
+/* ---------- 3) Management: EXCESS hours of the catering day → used the day after ----------
+   Catering hours = TIME IN → TIME OUT (breaks included, one row even after midnight). EXCESS = hours over 9.
+   The catering day: no late / undertime / over-break. The day before: no undertime (R516, as before).
+   The day after: the EXCESS is used automatically for the LATE first, then the UNDERTIME of that day; what is left is
+   not carried over. Absent the day after = ABSENT — HR decides (the EXCESS shows to HR only).
+   A catering in the ACS with no logs → the day after is free as before (R516). */
+const DAYH=9*60;
+function isMgmt(emp){try{return !!isManagementEmployee(emp)}catch(e){return false}}
+function dayPunches(emp,dk){let a=[];try{a=getEmployeeAttendanceRecordsForDtr(emp)||[]}catch(e){}return a.filter(r=>dtrDateKey(r.date)===dk)}
+function spanMin(emp,dk){const P=dayPunches(emp,dk).map(r=>({r,t:stampOf(r)})).filter(x=>x.t!==null).sort((a,b)=>a.t-b.t);
+  const i=P.find(x=>isStart(x.r));const o=P.filter(x=>isEnd(x.r)).pop();if(!i||!o||o.t<=i.t)return 0;return Math.round((o.t-i.t)/60000)}
+function hasIn(emp,dk){return dayPunches(emp,dk).some(r=>String(r.type).toUpperCase()==='IN')}
+function excessOf(emp,dk){if(!emp||!isMgmt(emp)||!isCat(emp,dk))return 0;return Math.max(0,spanMin(emp,dk)-DAYH)}
+/* the day after a catering that has logs: the excess is used (R516 does not make this day free) */
+function offsetDay(emp,dk){if(!emp||!isMgmt(emp))return false;const p=addDay(dk,-1);return isCat(emp,p)&&!isCat(emp,dk)&&spanMin(emp,p)>0}
+window.rcadsR644Offset=offsetDay;window.rcadsR644Excess=excessOf;window.rcadsR644Span=spanMin;
+const USED=new Map();   /* EMPCODE|day → minutes of excess used (for the HR view) */
+function wrapPay(){
+  const cs=window.calculateEmployeeDtrSummary;if(typeof cs==='function'&&!cs.__r644){const w=function(emp,cutoff){const s=cs.apply(this,arguments);
+    try{if(s&&s.cutoff&&emp&&isMgmt(emp)&&!s.__r644u){try{Object.defineProperty(s,'__r644u',{value:1})}catch(e){}
+      let keys=[];try{keys=dtrDateRangeKeys(s.cutoff.from,s.cutoff.to)}catch(e){}const L=[];
+      keys.forEach(k=>{if(!offsetDay(emp,k)||!hasIn(emp,k))return;const ex=excessOf(emp,addDay(k,-1));if(!ex)return;let d=null;try{d=cs.call(this,emp,{from:k,to:k})}catch(e){}if(!d)return;
+        const late=Number(d.lateMinutes)||0,ut=Number(d.undertimeMinutes)||0;const uL=Math.min(ex,late),uU=Math.min(ex-uL,ut);if(!(uL+uU))return;
+        s.lateMinutes=Math.max(0,(Number(s.lateMinutes)||0)-uL);s.undertimeMinutes=Math.max(0,(Number(s.undertimeMinutes)||0)-uU);L.push([k,uL+uU]);USED.set(U(emp.code)+'|'+k,uL+uU)});
+      if(L.length){try{s.lateHHMM=dtrHHMM(s.lateMinutes);s.undertimeHHMM=dtrHHMM(s.undertimeMinutes)}catch(e){}try{Object.defineProperty(s,'r644ExcessUsed',{value:L})}catch(e){}}}}catch(e){}return s};
+    for(const k in cs)w[k]=cs[k];w.__r644=1;window.calculateEmployeeDtrSummary=w;try{calculateEmployeeDtrSummary=w}catch(e){}}
+  /* the catering day itself = no late / undertime / over-break for Management */
+  const fr=window.rcadsR515Free;if(typeof fr==='function'&&!fr._r644){const w=function(emp,dk){try{if(emp&&isMgmt(emp)&&isCat(emp,dk))return true}catch(e){}return fr.apply(this,arguments)};for(const k in fr)w[k]=fr[k];w._r644=true;window.rcadsR515Free=w}
+  /* HR only: catering hours + EXCESS under the DTR table of the employee */
+  const R=window.rcadsR373;if(R&&typeof R.dtrHtml==='function'&&!R.dtrHtml.__r644){const o=R.dtrHtml;const w=function(title,branch,emp,rows,cut){const h=o.apply(this,arguments);try{if(isHrView()&&emp&&cut){const x=hrBox(emp,cut.from,cut.to);if(x)return h+x}}catch(e){}return h};w.__r644=1;R.dtrHtml=w}
+  /* REMARKS of the DTR Summary Log */
+
+  const bw=window.buildEditableDTRWorkbook;if(typeof bw==='function'&&!bw.__r644){const w=function(){const wb=bw.apply(this,arguments);try{if(!wb||typeof XLSX==='undefined')return wb;let c=null;try{c=rcadsR158DtrExportContext().cutoff}catch(e){}if(!c)return wb;
+    wb.SheetNames.forEach(n=>{const ws=wb.Sheets[n];const a=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});const hi=a.findIndex(r=>r&&U(r[0])==='EMPCODE');if(hi<0)return;const cR=a[hi].map(U).indexOf('REMARKS');if(cR<0)return;
+      for(let i=hi+1;i<a.length;i++){const code=U(a[i][0]);if(!/^[A-Z0-9]+-/.test(code))continue;const t=remarks({code},c.from,c.to);if(!t)continue;
+        const ref=XLSX.utils.encode_cell({r:i,c:cR});const old=ws[ref]&&ws[ref].v?String(ws[ref].v):'';if(old.indexOf('R644')<0&&old.indexOf(t)<0)ws[ref]={t:'s',v:old?old+' • '+t:t}}});
+  }catch(e){console.warn('R644 export',e)}return wb};for(const k in bw)w[k]=bw[k];w.__r644=1;window.buildEditableDTRWorkbook=w;try{buildEditableDTRWorkbook=w}catch(e){}}
+}
+function hm(m){return Math.floor(m/60)+':'+pad(m%60)}
+function isHrView(){try{const B=document.body.classList;if(B.contains('employee-simple-mode')||B.contains('approver-only-mode')||B.contains('guard-session-active')||B.contains('manager-session-active'))return false;return B.contains('hr-session-active')||localStorage.getItem('rustica_r167_hrdevice_pin_flag')==='1'||localStorage.getItem('r182_device_role')==='HR'}catch(e){return false}}
+function catRows(emp,from,to){let keys=[];try{keys=dtrDateRangeKeys(from,to)}catch(e){return []}const out=[];
+  keys.forEach(k=>{if(!isCat(emp,k))return;const sp=spanMin(emp,k);const ex=Math.max(0,sp-DAYH);let used=0;try{const n=addDay(k,1);calculateEmployeeDtrSummary(emp,{from:n,to:n});used=USED.get(U(emp.code)+'|'+n)||0}catch(e){}out.push({k,sp,ex,used,next:addDay(k,1),nextIn:hasIn(emp,addDay(k,1))})});return out}
+function hrBox(emp,from,to){if(!isMgmt(emp))return '';const L=catRows(emp,from,to);if(!L.length)return '';const tot=L.reduce((a,x)=>a+x.ex,0);
+  return '<div class="r644-hr" style="margin:10px 0;padding:10px;border-radius:10px;background:#fff7e8;border:2px solid #c9a46a;color:#3d2615;font-size:13px;line-height:1.45"><b>🍽 CATERING EXCESS (HR only — not shown to the employee)</b>'
+    +L.map(x=>'<div>'+esc(fmtDay(x.k))+': catering <b>'+hm(x.sp)+' h</b> (TIME IN → TIME OUT, break included) — EXCESS over 9 h: <b>'+hm(x.ex)+' h</b>'+(x.used?' • used for late / undertime on '+esc(fmtDay(x.next))+': '+hm(x.used)+' h':'')+(!x.nextIn&&x.next<today()?' • <b>'+esc(fmtDay(x.next))+': ABSENT</b> — HR decides if paid':'')+'</div>').join('')
+    +'<div style="margin-top:4px"><b>TOTAL CATERING EXCESS this cut-off: '+hm(tot)+' h</b></div></div>'}
+function remarks(emp,from,to){const out=[];
+  const code=U(emp.code);scan(code,recsOf(code));
+  const night=[...new Set((OWN.get(code)||[]).map(k=>MAP.get(k)).filter(d=>d>=from&&d<=to))].sort();
+  if(night.length)out.push('TIME OUT AFTER MIDNIGHT (counted on the TIME IN day): '+night.map(k=>k.slice(5)).join(', '));
+  try{const e2=(function(){for(const b of ['SAN_RAFAEL','CABANATUAN','ANGELES','SAN_JUAN','SAN_FERNANDO']){const x=(rusticaManagerLoadBranchEmployeeMaster(b)||[]).find(z=>U(z.code)===code);if(x)return x}return emp})();
+    if(isMgmt(e2)){const L=catRows(e2,from,to);L.forEach(x=>out.push('CATERING '+x.k.slice(5)+': '+hm(x.sp)+' h, EXCESS '+hm(x.ex)+' h'+(x.used?' (used '+hm(x.used)+' on '+x.next.slice(5)+')':'')+(!x.nextIn&&x.next<today()?' — '+x.next.slice(5)+' ABSENT (HR decides)':'')));
+      if(L.length)out.push('TOTAL CATERING EXCESS: '+hm(L.reduce((a,x)=>a+x.ex,0))+' h')}
+    else{let keys=[];try{keys=dtrDateRangeKeys(from,to)}catch(e){}const cm=keys.filter(k=>marked(code,k));if(cm.length)out.push('CATERING (Guard): '+cm.map(k=>k.slice(5)).join(', '))}}catch(e){}
+  return out.join(' • ')}
+window.rcadsR644Remarks=remarks;
+
+/* ---------- 2) Guard: 🍽 CATERING + the open duty of yesterday ---------- */
+function openDuty(code){const recs=recsOf(code);const ps=recs.map(r=>({r,t:stampOf(r)})).filter(x=>x.t!==null).sort((a,b)=>a.t-b.t);let open=null;
+  for(const {r,t} of ps){if(isStart(r))open={t,d:baseKey(r.date)};else if(open&&isEnd(r))open=null}
+  if(!open)return null;const now=Date.now();const lim=isCat({code},open.d)?LIM_CAT:LIM;if(now-open.t>lim||open.d===today())return null;return open}
+function pendingCode(){try{const p=window.rcadsR633Inner&&window.rcadsR633Inner.getPending();return p&&p.p&&p.p.c?U(p.p.c):''}catch(e){return ''}}
+function guardName(){try{return window.rcadsR633Inner.guardLabel()||''}catch(e){return ''}}
+function decorate(){const box=document.getElementById('r181GuardRes');if(!box)return;const acts=box.querySelector('.r181-acts');if(!acts||box.querySelector('#r644Box'))return;
+  const code=pendingCode();if(!code)return;const od=openDuty(code);const dk=od?od.d:today();
+  const el=document.createElement('div');el.id='r644Box';el.dataset.code=code;el.dataset.dk=dk;
+  el.style.cssText='margin:8px 0;padding:10px;border-radius:12px;background:#fff7e8;border:2px solid #c9a46a;color:#3d2615;font-size:14px;line-height:1.35';
+  el.innerHTML=(od?'<div style="margin-bottom:6px;display:block">🌙 <span style="font-weight:900">DUTY OF '+esc(fmtDay(od.d).toUpperCase())+'</span> — TIME IN '+esc(fmtT(od.t))+'. A TIME OUT now counts for <span style="font-weight:900">'+esc(fmtDay(od.d))+'</span> (one row).</div>':'')
+    +'<label style="display:flex;gap:8px;align-items:center;font-weight:800"><input type="checkbox" id="r644Cat" style="width:22px;height:22px"'+(marked(code,dk)?' checked':'')+'> 🍽 CATERING duty'+(od?' ('+esc(fmtDay(od.d))+')':' today')+'</label>';
+  acts.parentNode.insertBefore(el,acts)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r391-action]');if(!b)return;const el=document.getElementById('r644Box');const cb=document.getElementById('r644Cat');if(!el||!cb)return;
+  const code=el.dataset.code,dk=el.dataset.dk;if(!code||!dk)return;if(cb.checked!==marked(code,dk))setMark(code,dk,cb.checked,guardName())},true);
+try{new MutationObserver(()=>{try{decorate()}catch(e){}}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+
+wrapAll();wrapPay();scanAll();
+setInterval(()=>{try{wrapAll();wrapPay()}catch(e){}},2000);
+setInterval(()=>{try{scanAll()}catch(e){}},15000);
+window.rcadsR644={MAP,scan,scanAll,isCat,setMark,marked,openDuty,excessOf,offsetDay,spanMin,remarks,hrBox};
 })();
 </script>
 </body></html>
